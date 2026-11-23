@@ -39,6 +39,7 @@
     ram: '<rect x="2" y="7" width="20" height="10" rx="1.5"></rect><line x1="6" y1="10" x2="6" y2="14"></line><line x1="10" y1="10" x2="10" y2="14"></line><line x1="14" y1="10" x2="14" y2="14"></line><line x1="18" y1="10" x2="18" y2="14"></line><line x1="5" y1="17" x2="5" y2="20"></line><line x1="12" y1="17" x2="12" y2="20"></line><line x1="19" y1="17" x2="19" y2="20"></line>',
     branch: '<line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path>',
     atom: '<circle cx="12" cy="12" r="1.6"></circle><ellipse cx="12" cy="12" rx="10" ry="4.2"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"></ellipse>',
+    speech: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="13" y2="12"></line>',
     topology: '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>',
   };
   const svg = (name) =>
@@ -258,7 +259,8 @@
       .map((w) => `<li>${md(w)}</li>`).join("");
     const drills = (s.drills || [])
       .map((d) => `<li>${md(d)}</li>`).join("");
-    const langLabel = LANG_LABEL[s.lang] || "shell";
+    // a stage may name its own block (the language module labels it per language)
+    const langLabel = s.langLabel ? esc(s.langLabel) : (LANG_LABEL[s.lang] || "shell");
 
     // documents attached to this stage (e.g. ISO 27001 templates)
     const tplDocs = (s.templates || [])
@@ -747,8 +749,22 @@
     // fleet language switch: re-render the open course so its JS-built
     // chrome picks up the new dictionary (static chrome is handled by i18n.js)
     window.addEventListener("carino:langchange", () => {
+      // a module with translated content renames its own tile
+      courseList().forEach((c) => {
+        const tile = $(`.slice[data-id="${c.id}"]`);
+        if (!tile) return;
+        $(".s-text", tile).textContent = c.title;
+        $(".s-blurb", tile).textContent = c.blurb;
+      });
       if (active && window.COURSES[active]) renderCourse(window.COURSES[active]);
       else refreshProgress();
+    });
+    // a module whose content depends on a choice made inside it (the language
+    // being learned) asks for a redraw; its ticks may have changed with it
+    window.addEventListener("learn:rerender", () => {
+      if (!active || !window.COURSES[active]) return;
+      done = doneFor(active);
+      renderCourse(window.COURSES[active]);
     });
     CarinoUI.slices({ menu: $("#sliceMenu"), onRoute: route });
   });
