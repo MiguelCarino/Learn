@@ -40,6 +40,12 @@ capstone that ties the pieces together. **190 stages across 15 courses, more tha
 Networking and Web Browsers courses expand every acronym on first use and include an
 "acronyms & jargon" glossary reference card.
 
+## Dependencies per platform
+
+Use: any current browser on Linux, macOS or Windows, nothing to install.
+
+Serving a copy locally needs Python 3: Fedora and Debian/Ubuntu have it, `brew install python` on a Mac, `winget install --id Python.Python.3.13` on Windows (where the command is `py -m http.server 8000`).
+
 ## Run it
 
 Static site, no build step:
