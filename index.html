@@ -33,6 +33,7 @@
        (shared across *.carino.systems) > localStorage > Gold & Black. -->
   <meta name="theme-color" content="#050505" id="carinoThemeColor">
   <script>
+  // @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0-or-later
   (function () {
     var d = document.documentElement, t = null;
     function pick(v) { return v === 'gold' ? 'gold' : (v === 'color' || v === 'colour') ? 'color' : null; }
@@ -45,6 +46,7 @@
     var meta = document.getElementById('carinoThemeColor');
     if (meta) meta.content = t === 'gold' ? '#050505' : (dark ? '#0e1420' : '#eef3fc');
   })();
+  // @license-end
   </script>
   <link rel="stylesheet" href="fonts/carino-fonts.css">
   <link rel="stylesheet" href="carino-ui.css">
@@ -149,6 +151,7 @@
 
   <div data-carino-about hidden>
     <p data-i18n>Progress is saved in this browser only. No account, nothing sent anywhere.</p>
+    <p><a href="jslicense.html" rel="jslicense" data-i18n>JavaScript licence information</a></p>
   </div>
 
   <!-- Reset confirmation (Branding modal; toggled with [hidden]) -->
