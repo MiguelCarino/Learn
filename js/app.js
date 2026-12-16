@@ -243,6 +243,39 @@
   /* Course rendering                                                    */
   /* =================================================================== */
   const courseList = () => Object.values(window.COURSES || {});
+
+  /* A course may load most of its files only when it is opened:
+     course.lazy = { css: [...], js: [...] } (in order), course.stageCount = its
+     full stage count, used for the menu and progress until then. */
+  const isLoaded = (c) => !c.lazy || c.lazy.loaded === true;
+  const stageTotal = (c) => (isLoaded(c) ? c.stages.length : c.stageCount || c.stages.length);
+  const stageNums = (c) => isLoaded(c)
+    ? c.stages.map((s) => s.n)
+    : Array.from({ length: stageTotal(c) }, (_, i) => i);
+  function loadLazy(c) {
+    if (isLoaded(c)) return Promise.resolve();
+    if (c.lazy.loading) return c.lazy.loading;
+    const add = (el) => new Promise((ok, fail) => {
+      el.onload = ok;
+      el.onerror = () => fail(new Error("could not load " + (el.src || el.href)));
+      document.head.appendChild(el);
+    });
+    const css = (c.lazy.css || []).map((href) => {
+      const l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = href;
+      return add(l);
+    });
+    // async = false: every script downloads at once but they run in list order
+    const js = (c.lazy.js || []).map((src) => {
+      const sc = document.createElement("script");
+      sc.src = src; sc.async = false;
+      return add(sc);
+    });
+    c.lazy.loading = Promise.all([...css, ...js])
+      .then(() => { c.lazy.loaded = true; })
+      .catch((err) => { c.lazy.loading = null; throw err; });
+    return c.lazy.loading;
+  }
   let active = null;          // current course id
   let done = new Set();       // current course progress
 
@@ -555,14 +588,14 @@
     let n = 0, total = 0;
     courseList().forEach((c) => {
       const d = c.id === active ? done : doneFor(c.id);
-      n += d.size; total += c.stages.length;
+      n += d.size; total += stageTotal(c);
     });
     return { n, total, pct: total ? Math.round((n / total) * 100) : 0 };
   }
 
   function refreshProgress() {
     const course = window.COURSES[active];
-    const total = course ? course.stages.length : 0;
+    const total = course ? stageTotal(course) : 0;
     const n = done.size;
     const pct = total ? Math.round((n / total) * 100) : 0;
     const all = overallProgress();
@@ -596,7 +629,7 @@
       const tile = $(`.slice[data-id="${c.id}"]`);
       if (!tile) return;
       const d = c.id === active ? done : doneFor(c.id);
-      const total = c.stages.length;
+      const total = stageTotal(c);
       const pct = total ? Math.round((d.size / total) * 100) : 0;
       const f = $(".progress > span", tile); if (f) f.style.width = pct + "%";
       const complete = total > 0 && d.size === total;
@@ -621,7 +654,7 @@
         <span class="s-icon" aria-hidden="true">${svg(c.icon)}</span>
         <span class="s-text">${esc(c.title)}</span>
         <span class="s-blurb">${esc(c.blurb)}</span>
-        <span class="s-count">0 / ${c.stages.length}</span>
+        <span class="s-count">0 / ${stageTotal(c)}</span>
         <span class="progress fluid s-prog"><span style="width:0%"></span></span>`;
       menu.appendChild(slice);
     });
@@ -631,10 +664,28 @@
      .active + aria-current). A stage or the lab is a place inside the module,
      #bash/stage-3 or #bash/lab, and arrives as params.path. */
   function selectCourse(id, anchor) {
-    if (!window.COURSES[id]) return showOverview();
+    const course = window.COURSES[id];
+    if (!course) return showOverview();
     active = id;
     done = doneFor(id);
-    renderCourse(window.COURSES[id]);
+    if (!isLoaded(course)) {
+      const host = $("#courseHost");
+      host.innerHTML = `<section class="mod-hero"><div class="hero-inner">
+        <span class="kicker">${esc(course.tag)}</span><h1>${esc(course.title)}</h1>
+        <p class="lede" role="status">${tt("Loading this module…")}</p></div></section>`;
+      refreshProgress();
+      window.scrollTo(0, 0);
+      loadLazy(course).then(
+        () => { if (active === id) selectCourse(id, anchor); },
+        (err) => {
+          if (active !== id) return;
+          console.error("[learn] lazy load failed for " + id, err);
+          const lede = $("#courseHost .lede");
+          if (lede) lede.textContent = tt("This module could not load. Check your connection and reload the page.");
+        });
+      return;
+    }
+    renderCourse(course);
     // scroll to anchor if any, else top of course
     requestAnimationFrame(() => {
       const target = anchor && $("#" + anchor);
@@ -718,12 +769,12 @@
     courseList().forEach((c) => {
       const list = prog[c.id];
       if (!Array.isArray(list)) return;
-      const valid = new Set(c.stages.map((s) => s.n));
+      const valid = new Set(stageNums(c));
       saveDone(c.id, new Set(list.map(Number).filter((n) => valid.has(n))));
       modules++;
     });
-    if (active) { done = doneFor(active); renderCourse(window.COURSES[active]); }
-    else refreshProgress();
+    if (active && isLoaded(window.COURSES[active])) { done = doneFor(active); renderCourse(window.COURSES[active]); }
+    else { if (active) done = doneFor(active); refreshProgress(); }
     showAlert("ok", tt("Progress imported for {n} modules.").replace("{n}", modules));
   }
   function wireTransfer() {
@@ -759,13 +810,13 @@
         $(".s-text", tile).textContent = c.title;
         $(".s-blurb", tile).textContent = c.blurb;
       });
-      if (active && window.COURSES[active]) renderCourse(window.COURSES[active]);
+      if (active && window.COURSES[active] && isLoaded(window.COURSES[active])) renderCourse(window.COURSES[active]);
       else refreshProgress();
     });
     // a module whose content depends on a choice made inside it (the language
     // being learned) asks for a redraw; its ticks may have changed with it
     window.addEventListener("learn:rerender", () => {
-      if (!active || !window.COURSES[active]) return;
+      if (!active || !window.COURSES[active] || !isLoaded(window.COURSES[active])) return;
       done = doneFor(active);
       renderCourse(window.COURSES[active]);
     });
