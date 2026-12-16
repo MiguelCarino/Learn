@@ -72,6 +72,12 @@ async function load(hash) {
   });
   await new Promise((r) => (dom.window.document.readyState === "complete" ? r() : dom.window.addEventListener("load", r)));
   await new Promise((r) => setTimeout(r, 400));
+  // the GNU course loads most of its files only when opened (course.lazy in gnu.js)
+  if (hash.startsWith("#gnu")) {
+    for (let i = 0; i < 300 && !(dom.window.COURSES.gnu.lazy && dom.window.COURSES.gnu.lazy.loaded); i++) await new Promise((r) => setTimeout(r, 100));
+    if (!dom.window.COURSES.gnu.lazy.loaded) errors.push("the GNU course's lazy files did not load within 30 s");
+    await new Promise((r) => setTimeout(r, 300));
+  }
   // record every terminal: wrap mountTerminal, then re-render the course
   const G = dom.window.GNUSH;
   if (G && G.mountTerminal && hash.startsWith("#gnu")) {
@@ -214,6 +220,14 @@ async function load(hash) {
   const o = await load("");
   const slices = o.d.querySelectorAll("#sliceMenu > *").length;
   (!o.errors.length && slices >= 15) ? good("overview: " + slices + " modules, no errors") : bad("overview slices " + slices + " errors " + o.errors);
+  // lazy loading: the overview must not have fetched the GNU files, yet show the full count
+  o.w.GNUSH || o.w.GNU_ATLAS ? bad("overview loaded the GNU course's lazy files") : good("overview did not load the GNU files");
+  const gnuTile = o.d.querySelector('.slice[data-id="gnu"] .s-count');
+  gnuTile && /\/ 28$/.test(gnuTile.textContent) ? good("GNU tile counts 28 stages before loading") : bad("GNU tile count: " + (gnuTile && gnuTile.textContent));
+  const linked = [...o.d.querySelectorAll("script[src], link[rel=stylesheet]")].map((e) => e.getAttribute("src") || e.getAttribute("href"));
+  const lazyAll = [...o.w.COURSES.gnu.lazy.css, ...o.w.COURSES.gnu.lazy.js];
+  lazyAll.every((f) => fs.existsSync(path.join(ROOT, f))) ? good("every lazy file exists (" + lazyAll.length + ")") : bad("missing lazy files: " + lazyAll.filter((f) => !fs.existsSync(path.join(ROOT, f))));
+  lazyAll.some((f) => linked.includes(f)) ? bad("index.html still links lazy files") : good("index.html links none of the lazy files");
   console.log(fails ? "\n" + fails + " FAILURES" : "\nALL OK");
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
