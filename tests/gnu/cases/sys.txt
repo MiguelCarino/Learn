@@ -1,0 +1,692 @@
+# Differential cases for js/gnu/cmd-sys.js (system, user and process commands).
+# Run: tests/gnu/difftest.sh tests/gnu/cases/sys.txt
+# Cases whose output depends on the machine (the clock, the kernel, the
+# container having no utmp, its CPU count, its process table) or on a
+# program the Fedora test image lacks (procps-ng, hostname) are marked
+# "# skip-diff": they only have to run cleanly in the sandbox.
+
+# ---- date: fixed dates and formats
+date -d "2026-12-16 09:00:00"
+date -d "2026-12-16 09:00:00" +%s
+date -u -d @1700000000
+date -d @1700000000 +%F_%T
+date -d @0 '+%Y %m %d %H %M %S %s %j %a %A %b %B %F %T %Z %z %u %V %e %N'
+date -d "2024-02-29 13:05:09" '+%I %l %k %p %P %r %R %T %D %x %X %c %C %y %g %G %U %W %V %q %w %u'
+date -d "2021-01-03" '+%G-W%V-%u %U %W %j'
+date -d "2026-12-31" '+%G %V %j %U %W'
+date -d "2026-03-01 07:08:09" '+[%-d] [%_d] [%0e] [%^a] [%#a] [%#Z] [%^B] [%10A] [%-H] [%_M] [%3N] [%6N]'
+date -d "2026-03-01" '+%:z %::z %:::z %%|%n|%t|'
+date -d @0 +%Q
+date -d "2026-01-31 +1 month" +%F
+date -d "2026-12-16 09:00:00 2 days ago" '+%F %T'
+date -d "2026-12-16 3 weeks" +%F
+date -d "2026-12-16 -1 year" +%F
+date -d "2026-12-16 1 fortnight ago" +%F
+date -d "2026-12-16 10:00 5 hours ago" '+%F %T'
+date -d "2026-12-16 10:00 +1 hour" '+%F %T'
+date -d "2026-12-16 10:00 90 minutes" '+%F %T'
+date -d "2026-12-16 10:00:00 -30 seconds" '+%F %T'
+date -d "Dec 25 2026" +%F
+date -d "25 Dec 2026" +%F
+date -d "December 25, 2026 10:30" '+%F %T'
+date -d "12/25/2026" +%F
+date -d "2026/12/25" +%F
+date -d "25-Dec-2026" +%F
+date -d "20261225" +%F
+date -d "2026-12-25T10:30:00Z" '+%F %T %Z'
+date -d "2026-12-25 10:30:00 +0530" '+%F %T'
+date -d "2026-12-25 10:30 EST" '+%F %T'
+date -d "2026-12-25 10:30 UTC+2" '+%F %T'
+date -d "2026-12-25 5pm" '+%F %T'
+date -d "2026-12-25 12am" '+%F %T'
+date -d "2026-12-25 12:30 pm" '+%F %T'
+date -d "Wed, 16 Dec 2026 09:00:00 +0000" +%s
+date -d "@1700000000.5" +%s.%N
+date -d "17.6.1992" +%F
+date -d "foo"
+date -d "2026-02-30"
+date -d "25:00"
+date -d "2026-12-25 13pm"
+date -u -d "2026-07-01 12:00" '+%F %T %Z'
+TZ=America/New_York date -d "2026-07-01 12:00 UTC" '+%F %T %Z %z'
+TZ=America/New_York date -d "2026-01-15 12:00" '+%F %T %Z %z %s'
+TZ=Europe/Paris date -d @1700000000
+TZ=Asia/Kolkata date -d @1700000000 '+%T %z %Z'
+TZ=EST5 date -d @0
+TZ=UTC0 date -d @86400 '+%F %Z'
+date -d "2026-12-16" -I
+date -d "2026-12-16 09:10:11" -Ihours
+date -d "2026-12-16 09:10:11" -Iminutes
+date -d "2026-12-16 09:10:11" -Iseconds
+date -d "2026-12-16 09:10:11" -Ins
+date -d "2026-12-16 09:10:11" --iso-8601=sec
+date -d "2026-12-16 09:10:11" -R
+date -d "2026-12-16 09:10:11" --rfc-3339=seconds
+date -d "2026-12-16 09:10:11" --rfc-3339=date
+date -d "2026-12-16" -Ifoo
+date -r notes.txt
+date -r notes.txt +%s
+date -r nope
+date -d now -r notes.txt
+date 1 2
+date -d now foo
+date --resolution
+date 010100002020
+date -s "2020-01-01 10:00"
+printf '2026-01-01\nbad\n2026-06-30 12:00\n' > d.txt; date -f d.txt +%F; echo "status $?"
+date  # skip-diff
+date -d tomorrow  # skip-diff
+date -d "next friday"  # skip-diff
+date -d "last monday" +%A  # skip-diff
+
+# ---- expr
+expr 1 + 2
+expr 10 - 3 \* 2
+expr \( 10 - 3 \) \* 2
+expr 7 / 2; expr -7 / 2; expr 7 % 3; expr -7 % 3
+expr 2 \< 10; expr a \< b; expr 10 \> 9; expr abc = abc
+expr 1 != 1; echo $?
+expr 3 \>= 3; expr 2 \<= 1
+expr 0 \| 5; expr 3 \| 5; expr 0 \& 5; expr 3 \& 0
+expr '' \| ''; echo $?
+expr length "hello world"
+expr substr hello 0 2; echo $?
+expr substr hello 4 10; expr substr hello 2 -1; echo $?
+expr index abcdef fd; expr index abc z
+expr match abc123 'abc\([0-9]*\)'
+expr abc : 'x*'; echo $?
+expr abc : 'a\(z*\)'; echo $?
+expr 99999999999999999999 + 1
+expr a + 1; echo $?
+expr 1 +; echo $?
+expr \( 1; echo $?
+expr 1 \); echo $?
+expr 1 2; echo $?
+expr; echo $?
+expr -- 5
+expr + match
+expr 00; echo $?
+expr -0; echo $?
+expr 5 : '\('; echo $?
+expr hello : 'h.*o'; expr hello : '.*l'; expr 'a*b' : 'a\*b'
+expr 12 : '[0-9]\{2\}'; expr abc : '[[:alpha:]]*'
+expr 4 / 0; echo $?
+expr foo = bar \| baz
+
+# ---- test and [ (the coreutils programs, not bash's builtins)
+/usr/bin/test -f notes.txt; echo $?
+/usr/bin/test -d data; echo $?
+/usr/bin/test -e nope; echo $?
+/usr/bin/test -s notes.txt -a -r notes.txt; echo $?
+/usr/bin/test -k /tmp; echo $?
+/usr/bin/test -c /dev/null; echo $?
+/usr/bin/test -L notes.txt; echo $?
+/usr/bin/test -w /etc/passwd; echo $?
+/usr/bin/test -x /usr/bin; echo $?
+/usr/bin/test -O notes.txt; echo $?
+/usr/bin/test -G notes.txt; echo $?
+/usr/bin/test -z ""; echo $?
+/usr/bin/test -n ""; echo $?
+/usr/bin/test abc; echo $?
+/usr/bin/test; echo $?
+/usr/bin/test ""; echo $?
+/usr/bin/test 3 -lt 10; echo $?
+/usr/bin/test " 3 " -eq 3; echo $?
+/usr/bin/test +3 -eq 3; echo $?
+/usr/bin/test x -eq 1; echo $?
+/usr/bin/test 1 -eq; echo $?
+/usr/bin/test a = a -o b = c; echo $?
+/usr/bin/test ! a = b; echo $?
+/usr/bin/test \( a = a \) -a \( 1 -gt 2 \); echo $?
+/usr/bin/test -l abc -eq 3; echo $?
+/usr/bin/test a \< b; echo $?
+/usr/bin/test a b; echo $?
+/usr/bin/test a b c d; echo $?
+/usr/bin/test -q x; echo $?
+/usr/bin/test \( a; echo $?
+/usr/bin/test notes.txt -nt /etc/passwd; echo $?
+/usr/bin/test notes.txt -ot nope; echo $?
+/usr/bin/test notes.txt -ef ./notes.txt; echo $?
+/usr/bin/test --help; echo $?
+/usr/bin/[ 1 -lt 2 ]; echo $?
+/usr/bin/[ 1 -lt 2; echo $?
+/usr/bin/[ ]; echo $?
+/usr/bin/[ --version | head -n 1
+env test -t 0 </dev/null; echo $?
+
+# ---- true, false, sleep
+/usr/bin/true x y; echo $?
+/usr/bin/false; echo $?
+/usr/bin/false --version | head -n 1; /usr/bin/false --help >/dev/null; echo $?
+/usr/bin/true --version | head -n 1
+sleep 0; echo $?
+sleep 0.05 0.05s; echo $?
+sleep x; echo $?
+sleep; echo $?
+sleep 1x; echo $?
+sleep -1; echo $?
+
+# ---- timeout, nice, nohup, stdbuf, env, printenv
+timeout 0.2 sleep 1; echo $?
+timeout -v 0.1 sleep 1; echo $?
+timeout 2 sleep 0.1; echo $?
+# bash reports the killed timeout job with its real PID:
+timeout -s KILL 0.1 sleep 1; echo $?  # skip-diff
+timeout --preserve-status 0.1 sleep 1; echo $?
+timeout -s FOO 1 sleep 1; echo $?
+timeout x sleep 1; echo $?
+timeout 1 nope; echo $?
+timeout 1 /etc/passwd; echo $?
+timeout; echo $?
+timeout 1; echo $?
+timeout 1 false; echo $?
+timeout 1 sh -c 'echo inside; exit 3'; echo $?
+nice
+nice -n 5 nice
+nice -5 nice
+nice --adjustment=2 nice
+nice -n -5 nice; echo $?
+nice -n x true; echo $?
+nice -n 3; echo $?
+nice nope; echo $?
+nohup echo hi </dev/null >o.txt 2>e.txt; echo $?; cat o.txt e.txt
+nohup; echo $?
+nohup nope </dev/null >o.txt 2>e.txt; echo $?; cat e.txt
+stdbuf -oL echo hi
+stdbuf true; echo $?
+stdbuf; echo $?
+stdbuf -iL true; echo $?
+stdbuf -o x true; echo $?
+stdbuf -o0 nope; echo $?
+env -i A=1 B=2 env
+env -i env; echo $?
+env -i PATH=/usr/bin printenv
+env -u HOME printenv HOME; echo $?
+env A=1 printenv A
+env -C /tmp pwd
+env -C /nope pwd; echo $?
+env -C /tmp; echo $?
+env nope; echo $?
+env =x true; echo $?
+env -0 A=1 true; echo $?
+env -i A=1 B=2 env -0 | while IFS= read -r -d '' x; do echo "[$x]"; done
+env -S'printenv HOME USER'
+env -v -i A=1 true
+env -i bash -c 'echo "[$A]"'
+env -- printenv USER
+printenv HOME USER
+printenv NOPE; echo $?
+printenv HOME NOPE; echo $?
+printenv -0 HOME | while IFS= read -r -d '' x; do echo "<$x>"; done
+printenv A=B; echo $?
+env -i X=1 printenv
+printenv | grep -c '^HOME='  # skip-diff
+env  # skip-diff
+
+# ---- who am I
+id
+id -u; id -g; id -G
+id -un; id -gn; id -Gn
+id -ur; id -gnr
+id root
+id -nG root
+id learner root
+id nope; echo $?
+id -n; echo $?
+id -ug; echo $?
+id -z; echo $?
+id -Z; echo $?
+id -uz | while IFS= read -r -d '' x; do echo "[$x]"; done
+whoami
+whoami x; echo $?
+groups
+groups root
+groups learner root
+groups nope; echo $?
+pinky -l learner
+pinky -l root
+pinky -l nope
+pinky -l; echo $?
+tty </dev/null; echo $?
+tty -s </dev/null; echo $?
+tty x; echo $?
+logname  # skip-diff
+users  # skip-diff
+who  # skip-diff
+who -b  # skip-diff
+who -H -u  # skip-diff
+who -q  # skip-diff
+who am i  # skip-diff
+pinky  # skip-diff
+tty  # skip-diff
+
+# ---- stty (standard input is not a terminal here)
+stty </dev/null; echo $?
+stty -a </dev/null; echo $?
+stty -F /etc/passwd; echo $?
+stty -F /nope; echo $?
+stty -a -g </dev/null; echo $?
+stty  # skip-diff
+stty -a  # skip-diff
+stty -g  # skip-diff
+stty size  # skip-diff
+stty -echo; stty; stty sane; stty  # skip-diff
+
+# ---- system information
+uname
+uname -s; uname -m; uname -o; uname -p; uname -i; uname -n
+uname -snm
+uname x; echo $?
+arch
+arch x; echo $?
+OMP_NUM_THREADS=3 nproc
+OMP_NUM_THREADS=3 nproc --ignore=1
+OMP_NUM_THREADS=8 OMP_THREAD_LIMIT=2 nproc
+nproc --ignore=x; echo $?
+nproc x; echo $?
+hostid x; echo $?
+uname -a  # skip-diff
+uname -r  # skip-diff
+nproc  # skip-diff
+nproc --all  # skip-diff
+hostid  # skip-diff
+hostname  # skip-diff
+hostname -i  # skip-diff
+hostname foo  # skip-diff
+uptime  # skip-diff
+uptime -p  # skip-diff
+uptime -s  # skip-diff
+free  # skip-diff
+free -h  # skip-diff
+free -m -t -w  # skip-diff
+free -c 2 -s 1  # skip-diff
+ps  # skip-diff
+ps -ef  # skip-diff
+ps aux  # skip-diff
+ps -u learner -o pid,comm  # skip-diff
+ps -p 1 -o comm=  # skip-diff
+ps x --sort=-pid  # skip-diff
+watch -n 5 date  # skip-diff
+watch -t -x echo hi  # skip-diff
+
+# ---- chroot, chcon, runcon (no SELinux in the sandbox)
+chroot /tmp; echo $?
+chroot /nope; echo $?
+chroot notes.txt; echo $?
+chroot; echo $?
+chcon; echo $?
+chcon foo; echo $?
+chcon -t foo nope; echo $?
+runcon -t foo true; echo $?
+runcon foo; echo $?
+chcon -t foo notes.txt  # skip-diff
+chcon system_u:object_r:etc_t:s0 notes.txt  # skip-diff
+runcon  # skip-diff
+
+# ---- which, GNU time, kill
+which ls
+which -a ls bash
+which nope; echo $?
+which ls nope foo; echo $?
+which --skip-dot ls
+which --version | head -n 1
+which; echo $?
+/usr/bin/time -f "%C %x" sleep 0.1
+/usr/bin/time -f "%e %E" sleep 0.1  # skip-diff
+/usr/bin/time -p true
+/usr/bin/time -f "%C|%x" false; echo $?
+/usr/bin/time -f %x nope; echo $?
+/usr/bin/time -o t.txt -f "%x %C" true; cat t.txt
+/usr/bin/time -o t.txt -f first true; /usr/bin/time -a -o t.txt -f second true; cat t.txt
+/usr/bin/time -q -f %x false; echo $?
+/usr/bin/time; echo $?
+/usr/bin/time --version | head -n 1
+/usr/bin/time -f 'a\tb\n%%|%Z' true
+/usr/bin/time true  # skip-diff
+/usr/bin/time -v true  # skip-diff
+/usr/bin/kill -l
+/usr/bin/kill -l 9; /usr/bin/kill -l KILL; /usr/bin/kill -l 143
+/usr/bin/kill -L
+/usr/bin/kill 99999; echo $?
+/usr/bin/kill -0 99999; echo $?
+/usr/bin/kill abc; echo $?
+/usr/bin/kill; echo $?
+/usr/bin/kill -s FOO 1; echo $?
+/usr/bin/kill -9 1; echo $?
+/usr/bin/kill --version  # skip-diff
+
+# ---- more date strings and formats (explicit dates only, so the real clock does not matter)
+date -d '2026-12-16' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 00:00' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16T23:59:59' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 23:59:60' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-1-5' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '26-12-16' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '12/16/26' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '1/2/3' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-13-01' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'jan 1, 2027' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '1 january 2027 noon' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'sept 3 2026' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'Sep 3 2026' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '1 month ago 2026-03-31' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-03-31 1 month ago' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-03-31 -1 month' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'last month 2026-12-16' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 last month' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '@-1' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '@1e3' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '@ 5' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '@1700000000 + 1 day' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '1700000000' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '20260101 +3 days' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '20260101 3 days' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '0930' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '10:30:45.123456789' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 Z' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 z' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 J' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 A' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 N' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 -05:00' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 +5:30' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 +123' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 -2500' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 GMT-3' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 CEST' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 PDT' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 EST DST' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:30 UTC UTC' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '10:30 2026-12-16' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'Dec 16 10:30 2026' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'Wed Dec 16 09:00:00 UTC 2026' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'Wed Dec 16 09:00:00 2026' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'Thu, 01 Jan 2026 00:00:00 GMT' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 (comment) 10:00' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 10:00 # x' '+%F %T %z' 2>&1; echo "[$?]"
+# these four depend on today's date (midnight today), so they only run:
+date -d '' '+%F %T %z' 2>&1; echo "[$?]"  # skip-diff
+date -d '  ' '+%F %T %z' 2>&1; echo "[$?]"  # skip-diff
+date -d 'garbage' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 garbage' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'TZ="Asia/Tokyo" 2026-12-16 10:00' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 fortnight' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 next fortnight' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'midnight' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'noon' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 +1 week -2 days' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026/02/29' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2024/02/29' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '02/29/2025' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '31 Apr 2026' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-04-31' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '1969-12-31 23:59:59' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '1900-01-01' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '9999-12-31' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '10000-01-01' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '0001-01-01' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 24:00' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 23:60' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 1:2:3' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 01:02:03 am' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 13:00 pm' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 12 pm' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 0 am' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 6 a.m.' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'mon, 14 dec 2026' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'dec-25-2026' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '25 dec 26' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '1 jan 69' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '1 jan 68' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 next' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'next' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'last' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'ago' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2 ago' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 +2' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '-' '+%F %T %z' 2>&1; echo "[$?]"  # skip-diff
+date -d '2026-12-16 -' '+%F %T %z' 2>&1; echo "[$?]"
+date -d 'T' '+%F %T %z' 2>&1; echo "[$?]"  # skip-diff
+date -d '2026-12-16T10' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16T' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-12-16 T 10:00' '+%F %T %z' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%G%V' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%-j' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%_j' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%04d' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%-5d|' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%_5H' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%^p' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%#p' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%^Z' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%#A' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%10N' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%E' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%Ec' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%Oy' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%+Y' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%+6Y' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%_Y' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%-y' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%c%' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%:' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%::Z' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%5z' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%_10z' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%-10z' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%0_d' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%^#b' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%k%l' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%s%N' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%3s' 2>&1; echo "[$?]"
+date -d '2026-07-04 05:06:07' '+%-N' 2>&1; echo "[$?]"
+
+# ---- more edge cases: expr, test, env, id, sleep, timeout, nice, nohup, stdbuf, chroot, chcon, runcon, which, time, kill, date options
+expr 1 + 2 + 3 \* 4 - 5 / 2 % 3; echo $?
+expr 5 \> 3 \& 2 \< 1; echo $?
+expr 0 \| 0; echo $?
+expr '' \& 1; echo $?
+expr -5 + 0; expr - 5; echo $?
+expr 007 + 1; expr 007; expr +5; echo $?
+expr 10 \< 9; expr 10 \< 9a; expr 9a \< 10
+expr length ''; echo $?
+expr length; echo $?
+expr substr abc; echo $?
+expr substr abc 1; echo $?
+expr index; echo $?
+expr match abc; echo $?
+expr abc : 'b'; echo $?
+expr abc : '.*b'; echo $?
+expr abc : '\(b\)'; echo $?
+expr aaa : 'a*'; expr 'a.b' : 'a\.b'; expr ab : '\(a\)\(b\)'
+expr abcabc : '\(abc\)\1'; expr xyz : '[^x]*'; expr 'x]' : '[]x]*'
+expr abc : '^abc$'; expr 'a$' : 'a\$'; expr '^a' : '^^a'
+expr abc : 'a\{1,2\}'; expr aaa : 'a\{2\}'; expr abc : 'a\{x\}'; echo $?
+expr abc : '[[:upper:]]*'; expr ABC : '[[:upper:]]*'; expr abc : '[[:foo:]]'; echo $?
+expr abc : 'a\|b'; expr bc : 'a\|b'; expr abc : 'x\|abc'
+expr ab : 'a\+'; expr ab : 'ab\?'; expr '*ab' : '*a'; expr 'ab' : '\(*\)'
+expr hello : '\(h\)\(e\)\(l\)'; expr 'a b' : 'a b'
+expr 1 \( 2 \); echo $?
+expr \( \); echo $?
+expr \( 1 + 2 \) \* \( 3 + 4 \)
+expr 2 \* \( 3; echo $?
+expr 9223372036854775807 + 1; expr -9223372036854775808 - 1
+expr 12 / 5 \* 5; expr 3 - 2 - 1
+expr substr hello 1 0; expr substr hello 6 1; expr substr héllo 2 2; expr length héllo; expr index héllo é
+expr a = a = 1; expr 1 = 1 = 1
+expr -- -5; expr -- --help
+expr --version | head -n 1
+expr --he | head -n 1
+expr --foo; echo $?
+expr -5; echo $?
+expr ! = !; expr = = =; echo $?
+/usr/bin/test -n; echo $?
+/usr/bin/test -z; echo $?
+/usr/bin/test !; echo $?
+/usr/bin/test ! !; echo $?
+/usr/bin/test ! ! a; echo $?
+/usr/bin/test \( \); echo $?
+/usr/bin/test \( ! \); echo $?
+/usr/bin/test a -a; echo $?
+/usr/bin/test -a a; echo $?
+/usr/bin/test a -o b -a ''; echo $?
+/usr/bin/test '' -o '' -o x; echo $?
+/usr/bin/test 1 -eq 1 -a 2 -gt 1 -o 3 -lt 0; echo $?
+/usr/bin/test -l abc -gt -l ab; echo $?
+/usr/bin/test 1 -eq -l a; echo $?
+/usr/bin/test abc -nt -l x; echo $?
+/usr/bin/test 99999999999999999999 -gt 1; echo $?
+/usr/bin/test -99 -lt 3; echo $?
+/usr/bin/test '' -eq 0; echo $?
+/usr/bin/test 1.0 -eq 1; echo $?
+/usr/bin/test a == a; echo $?
+/usr/bin/test b \> a; echo $?
+/usr/bin/test \( a = a \); echo $?
+/usr/bin/test \( a = a; echo $?
+/usr/bin/test a = a \); echo $?
+/usr/bin/test \( \( a \) \); echo $?
+/usr/bin/test ! \( a = b \) -a x; echo $?
+/usr/bin/test -t; echo $?
+/usr/bin/test -t x; echo $?
+/usr/bin/test -t 1 > /dev/null; echo $?
+/usr/bin/test -r /etc/shadow; echo $?
+/usr/bin/test -e /etc/shadow; echo $?
+/usr/bin/test -s /dev/null; echo $?
+/usr/bin/test -p /dev/null; echo $?
+/usr/bin/test -u /usr/bin/ls; echo $?
+/usr/bin/test -N notes.txt; echo $?
+/usr/bin/test data -ot notes.txt; echo $?
+/usr/bin/test nope1 -nt nope2; echo $?
+/usr/bin/[ -f notes.txt ] ]; echo $?
+/usr/bin/[ ] ]; echo $?
+/usr/bin/[ --help x; echo $?
+/usr/bin/[ ! ]; echo $?
+env -i; echo $?
+env -i -- A=1 env
+env - A=1 env
+env -u; echo $?
+env -u A=B true; echo $?
+env -iu HOME env; echo $?
+env -S; echo $?
+env -S 'A=1 printenv A'
+env -S"printenv \"HOME\" 'USER'"
+env -S 'echo ${HOME} \t x'
+env -S 'echo "a\_b"'
+env -S 'printenv "\q"'; echo $?
+env -S "'unterminated"; echo $?
+env -a foo printenv HOME
+env -C nope true; echo $?
+env -C notes.txt true; echo $?
+env /etc; echo $?
+env ./notes.txt; echo $?
+env "a b"; echo $?
+env -v A=1 printenv A
+printenv --foo; echo $?
+printenv ""; echo $?
+id -G root; id -g root; id -u root; id -nu root learner
+id -a; id -r; echo $?
+id ''; echo $?
+id 0; id 65534
+groups 0; echo $?
+whoami --foo; echo $?
+tty -s x; echo $?
+tty --quiet </dev/null; echo $?
+uname --kernel-name --machine
+uname -x; echo $?
+nproc --all x; echo $?
+OMP_NUM_THREADS=0 nproc | grep -c .
+OMP_NUM_THREADS=2,3 nproc
+OMP_NUM_THREADS=abc nproc | grep -c .
+OMP_NUM_THREADS=5 nproc --ignore=10
+sleep 0x0.1p1; echo $?
+sleep .1 .1m; echo $?
+sleep 0 1e-1 0.01; echo $?
+sleep inf & echo started
+sleep -- 0; echo $?
+timeout --kill-after=1 0.1 sleep 1; echo $?
+timeout -k x 1 true; echo $?
+timeout 0 true; echo $?
+timeout 1d true; echo $?
+timeout 1x true; echo $?
+timeout -- 1 true; echo $?
+timeout 1 -- true; echo $?
+timeout 1 env A=1 printenv A
+nice -n 100 nice
+nice -n -100 nice; echo $?
+nice --adj=3 nice
+nice -n+2 nice
+nice -n 1 -n 2 nice
+nice -- nice
+nice -n; echo $?
+nice --foo; echo $?
+nice -x; echo $?
+nohup --foo; echo $?
+nohup false </dev/null >/dev/null 2>&1; echo $?
+nohup sh -c 'echo out; echo err >&2' </dev/null >o.txt 2>e.txt; cat o.txt; cat e.txt
+stdbuf -i0 -o1K -eL echo ok
+stdbuf -o 1M true; echo $?
+stdbuf -o; echo $?
+stdbuf -x; echo $?
+stdbuf -oL; echo $?
+stdbuf --output=L printenv USER
+chroot / true; echo $?
+chroot --userspec=x / true; echo $?
+chroot --skip-chdir /tmp true; echo $?
+chroot --foo; echo $?
+chcon --reference=nope notes.txt; echo $?
+chcon -R --dereference -t x notes.txt; echo $?
+runcon -r a -r b true; echo $?
+runcon --foo; echo $?
+which -a sh; which bash ls
+which --all ls; which --show-tilde ls; which --tty-only ls
+which -i ls </dev/null; echo $?
+which --read-functions ls </dev/null
+which --foo; echo $?
+which -x; echo $?
+which /usr/bin/ls; which /etc/passwd; echo $?
+which ../../../usr/bin/ls
+/usr/bin/time -f "%%" true
+/usr/bin/time -f "%Q" true
+/usr/bin/time -f "a\nb\tc\\d\q" true
+/usr/bin/time -f "" true; echo $?
+/usr/bin/time --format="%x" sh -c 'exit 7'; echo $?
+/usr/bin/time -o /nope/x true; echo $?
+/usr/bin/time -x true; echo $?
+/usr/bin/time -p false; echo $?
+/usr/bin/time -f "%C" env A=1 printenv A
+/usr/bin/kill -l 0; echo $?
+/usr/bin/kill -l 65; echo $?
+/usr/bin/kill -l FOO; echo $?
+/usr/bin/kill -l SIGTERM; /usr/bin/kill -l term; /usr/bin/kill -l 15
+/usr/bin/kill -p 1; echo $?
+/usr/bin/kill -s; echo $?
+/usr/bin/kill -TERM 99999; echo $?
+/usr/bin/kill -SIGTERM 99999; echo $?
+/usr/bin/kill -- -99999; echo $?
+/usr/bin/kill -z; echo $?
+date -d; echo $?
+date --iso-8601=d; echo $?
+date --rfc-3339; echo $?
+date --rfc-3339=x; echo $?
+date -d @0 --utc +%Z
+date -d @0 -u +%Z
+date -d @0 --universal +%z
+date -f nope; echo $?
+date -f - +%F <<< "2026-05-05"
+date -d @0 -r notes.txt; echo $?
+date -s x; echo $?
+date 13010000; echo $?
+date 1201000026; echo $?
+date 120100002026.30; echo $?
+date +%F +%T; echo $?
+date -R +%F; echo $?
+date -x; echo $?
+date --date=@5 +%s
+date --da=@5 +%s
+date -d@5 +%s
+
+# environment-specific in the test container (SELinux labels there, no utmp, real clock):
+chcon --reference=notes.txt notes.txt; echo $?  # skip-diff
+runcon -c; echo $?  # skip-diff
+date -I -R; echo $?  # skip-diff
+printenv -0; echo $?  # skip-diff

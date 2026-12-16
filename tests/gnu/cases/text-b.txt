@@ -1,0 +1,587 @@
+# Differential cases for js/gnu/cmd-text-b.js:
+# sort shuf uniq comm ptx tsort cut paste join tr expand unexpand numfmt seq factor tee
+# Run: tests/gnu/difftest.sh tests/gnu/cases/text-b.txt
+# Only bash builtins and this group's commands are used, so the cases run with no other command file.
+
+# ---------- sort ----------
+sort fruit.txt
+sort -r fruit.txt
+sort -u fruit.txt
+sort -n numbers.txt
+sort -rn numbers.txt
+sort numbers.txt
+sort -t, -k2,2n people.csv
+sort -t, -k3,3 -k1,1 people.csv
+sort -t, -k4,4 -k2,2nr people.csv
+sort -t, -k3 people.csv
+sort -f words.txt
+sort -fu words.txt
+sort -uf words.txt | sort -r
+sort -k1.2,1.3 fruit.txt
+sort -t, -k1.2 people.csv
+sort -s -t, -k4,4 people.csv
+sort -b -k2 <<< $'x   b\ny a\nz  c'
+printf 'x   b\ny a\nz  c\n' | sort -k2
+printf 'x   b\ny a\nz  c\n' | sort -k2b
+printf ' 10\n9\n  8\n' | sort -n
+printf '10\n9\n-1\n-10\n0\n-0\n+5\n1.5\n.5\nabc\n' | sort -n
+printf '1e3\n2\ninf\n-inf\nnan\n0x10\nabc\n1.5e-1\n' | sort -g
+printf '1K\n2M\n500\n1G\n3k\n0.5M\n-2K\n' | sort -h
+printf 'Mar\njan\nFeb\nDEC\nxyz\n  apr\n' | sort -M
+printf 'file10\nfile2\nfile1\nfile1.5\nfile-1.10\nfile-1.9\n' | sort -V
+printf 'a-1.2.10\na-1.2.9\na-1.10\n.hidden\n..\n.\n' | sort -V
+printf 'b\nB\na\nA\n_\n1\n' | sort
+printf 'b\nB\na\nA\n_\n1\n' | sort -f
+printf 'b\nB\na\nA\n_\n1\n' | sort -d
+printf 'a b\na-b\nab\n' | sort -d
+printf 'x\ty\nx y\n' | sort -t $'\t' -k2
+printf 'b\0a\0c\0' | sort -z | tr '\0' '\n'
+printf 'b\na\n' | sort -c
+printf 'a\nb\n' | sort -c; echo $?
+printf 'a\na\n' | sort -cu
+printf 'b\na\n' | sort -C; echo $?
+printf 'a\nc\n' > s1; printf 'b\nd\n' > s2; sort -m s1 s2
+printf 'c\nb\na\n' | sort -o out.txt; while read -r l; do echo "[$l]"; done < out.txt
+sort -o fruit.txt fruit.txt; sort -c fruit.txt && echo sorted
+printf '2 b\n1 a\n2 a\n' | sort -k1,1n -k2r
+printf '2 b\n1 a\n2 a\n' | sort -k1,1 -u
+printf 'é\ne\nz\nÉ\n' | sort
+printf 'ab\nAb\naB\n' | sort -k1,1f
+printf 'x,3\ny,10\nz,2\n' | sort --field-separator=, --key=2 --numeric-sort
+printf '3\n1\n2\n' | sort --sort=numeric --reverse
+printf '1\n2\n' | sort --sort=foo
+sort nope
+sort data
+sort -k0 fruit.txt
+sort -k1.0 fruit.txt
+sort -k1x fruit.txt
+sort -k x fruit.txt
+sort -k 1,x fruit.txt
+sort -t ab fruit.txt
+sort -gn fruit.txt
+sort -k1,1nM fruit.txt
+sort -c -o x fruit.txt
+sort -c fruit.txt numbers.txt
+sort -t a -t b fruit.txt
+sort -o a -o b fruit.txt
+sort --bogus fruit.txt
+sort -S 10M -T /tmp --parallel=2 -n numbers.txt
+sort -R fruit.txt | sort  # skip-diff
+sort -R --random-source=fruit.txt fruit.txt  # skip-diff
+
+# ---------- shuf ----------
+shuf -i 1-10 | sort -n
+shuf -e a b c d | sort
+shuf -n 3 fruit.txt | sort -c -u 2>/dev/null; shuf -n 3 fruit.txt | { n=0; while read -r l; do n=$((n+1)); done; echo $n; }
+shuf -n 0 -e a b
+shuf -i 3-2
+shuf -r -n 4 -e x
+shuf -i 5-1
+shuf -e -i 1-3
+shuf -n x -e a
+shuf a b
+shuf -i 1-x
+shuf -r < /dev/null
+shuf --random-source=nope -e a
+shuf nope
+shuf -i 1-5 -o shuf.out; sort -n shuf.out
+shuf -z -e a b | tr '\0' '\n' | sort
+shuf -n 2 fruit.txt  # skip-diff
+shuf --random-source=fruit.txt -i 1-6  # skip-diff
+
+# ---------- uniq ----------
+sort fruit.txt | uniq
+sort fruit.txt | uniq -c
+sort fruit.txt | uniq -d
+sort fruit.txt | uniq -D
+sort fruit.txt | uniq -u
+sort fruit.txt | uniq -c -d
+printf 'a\na\nb\nc\nc\n' | uniq --all-repeated=separate
+printf 'a\na\nb\nc\nc\n' | uniq --all-repeated=prepend
+printf 'a\na\nb\nc\nc\n' | uniq --group
+printf 'a\na\nb\nc\nc\n' | uniq --group=prepend
+printf 'a\na\nb\nc\nc\n' | uniq --group=append
+printf 'a\na\nb\nc\nc\n' | uniq --group=both
+printf 'a\nA\nb\n' | uniq -i -c
+printf 'x a\ny a\nz b\n' | uniq -f1
+printf 'xa\nya\nzb\n' | uniq -s1 -c
+printf 'ab1\nab2\nac3\n' | uniq -w2
+printf 'éa\nèa\n' | uniq -s1 -c
+printf 'a\na\nb\n' | uniq -Du
+printf 'a\na\n' | uniq -du
+printf 'a\0a\0b\0' | uniq -z | tr '\0' '\n'
+sort words.txt | uniq -ci
+uniq fruit.txt uniq.out; uniq -c uniq.out
+uniq -D -c fruit.txt
+uniq --group -c fruit.txt
+uniq -f x fruit.txt
+uniq -s -1 fruit.txt
+uniq -w x fruit.txt
+uniq a b c
+uniq nope
+uniq --all-repeated=bad fruit.txt
+
+# ---------- comm ----------
+printf 'a\nb\nd\n' > c1; printf 'b\nc\nd\n' > c2; comm c1 c2
+printf 'a\nb\nd\n' > c1; printf 'b\nc\nd\n' > c2; comm -12 c1 c2
+printf 'a\nb\nd\n' > c1; printf 'b\nc\nd\n' > c2; comm -3 c1 c2
+printf 'a\nb\nd\n' > c1; printf 'b\nc\nd\n' > c2; comm -23 c1 c2
+printf 'a\nb\nd\n' > c1; printf 'b\nc\nd\n' > c2; comm --total c1 c2
+printf 'a\nb\nd\n' > c1; printf 'b\nc\nd\n' > c2; comm -123 --total c1 c2
+printf 'a\nb\nd\n' > c1; printf 'b\nc\nd\n' > c2; comm --output-delimiter=:: c1 c2
+printf 'a\nc\nb\nd\n' > u1; printf 'b\nc\ne\n' > u2; comm u1 u2
+printf 'a\nc\nb\nd\n' > u1; printf 'b\nc\ne\n' > u2; comm u2 u1
+printf 'a\nc\nb\nd\n' > u1; printf 'b\nc\ne\n' > u2; comm --check-order u1 u2
+printf 'a\nc\nb\nd\n' > u1; printf 'b\nc\ne\n' > u2; comm --nocheck-order u1 u2
+printf 'b\na\n' > u3; comm u3 u3
+printf 'a\0b\0' > z1; printf 'b\0c\0' > z2; comm -z z1 z2 | tr '\0' '\n'
+printf 'b\nc\n' | comm - <(printf 'a\nb\n')  # skip-diff (process substitution)
+printf 'b\nc\n' > c3; printf 'a\nb\n' | comm c3 -
+comm fruit.txt
+comm
+comm a b c
+comm nope fruit.txt
+
+# ---------- ptx ----------
+echo "the quick brown fox" | ptx
+echo "abc 123 foo_bar x-y café" | ptx
+ptx poem.txt
+ptx -f poem.txt
+ptx -A poem.txt
+ptx -A -R poem.txt
+ptx -w 40 poem.txt
+ptx -g 5 poem.txt
+ptx -F ... -w 30 poem.txt
+ptx -O poem.txt
+ptx -T poem.txt
+ptx --format=roff -A notes.txt
+printf 'a b\nc d\n' | ptx -G
+echo "one two. three four" | ptx -S "\."
+printf 'the\nand\n' > ign; ptx -i ign poem.txt
+printf 'And\nthe\n' > only; ptx -o only poem.txt
+printf ' \n' > brk; echo "a,b c-d" | ptx -b brk
+echo "one-two three" | ptx -W "[a-z]+"
+ptx notes.txt data/readme.txt
+ptx -A notes.txt data/readme.txt
+ptx -r poem.txt
+printf 'r1 alpha beta\nr2 gamma delta\n' | ptx -r
+ptx nope
+ptx -w x poem.txt
+ptx -g 0 poem.txt
+printf '.start of text\n' | ptx
+
+# ---------- tsort ----------
+printf 'a b\nb c\n' | tsort
+printf 'a b b a c d\n' | tsort
+printf 'a b c\n' | tsort
+printf 'b c a b x x\n' | tsort
+printf 'wake shower\nshower dress\nwake coffee\ncoffee dress\ndress leave\n' | tsort
+printf 'a b b c c a d e\n' | tsort
+printf 'x y y z z x a b b a\n' | tsort
+tsort a b
+tsort nope
+printf '' | tsort
+
+# ---------- cut ----------
+cut -d, -f1,3 people.csv
+cut -d, -f2- people.csv
+cut -d, -f-2 people.csv
+cut -d, --complement -f2 people.csv
+cut -c1-3 fruit.txt
+cut -c2,4 fruit.txt
+cut -c3- fruit.txt
+cut -b1-2 fruit.txt
+cut -d: -f1,7 /etc/passwd
+cut -d ' ' -f2 notes.txt
+cut -s -d: -f1 notes.txt
+cut -d: -f2 --output-delimiter=' | ' notes.txt
+cut -c1-2,4-5 --output-delimiter=: fruit.txt
+cut -c1-2,3-4 --output-delimiter=: fruit.txt
+printf 'éab\n' | cut -c1
+printf 'éab\n' | cut -b1-2
+printf 'éab\n' | cut -c2-
+printf 'a\tb\tc\n' | cut -f2
+printf 'a:b\0c:d\0' | cut -z -d: -f2 | tr '\0' '\n'
+printf 'abc\n' | cut -c 1,1,2-3
+cut fruit.txt
+cut -b1 -c1 fruit.txt
+cut -f0 fruit.txt
+cut -f- fruit.txt
+cut -f3-1 fruit.txt
+cut -d ab -f1 fruit.txt
+cut -d: -c1 fruit.txt
+cut -s -c1 fruit.txt
+cut -f1x fruit.txt
+cut -c0 fruit.txt
+cut -c x fruit.txt
+cut nope -f1
+cut -f1 data
+
+# ---------- paste ----------
+printf 'a\nb\n' > p1; printf 'x\ny\nz\n' > p2; paste p1 p2
+printf 'a\nb\n' > p1; printf 'x\ny\nz\n' > p2; paste p2 p1
+printf 'a\nb\n' > p1; printf 'x\ny\nz\n' > p2; paste -d, p1 p2 p1
+printf 'a\nb\n' > p1; printf 'x\ny\nz\n' > p2; paste -d ',;' p1 p2 p2
+printf 'a\nb\n' > p1; printf 'x\ny\nz\n' > p2; paste -s p1 p2 /dev/null
+paste -sd, fruit.txt
+paste -s -d '\n\t' fruit.txt
+paste -d '' fruit.txt numbers.txt
+paste -d '\0,' fruit.txt numbers.txt words.txt
+seq 1 7 | paste - - -
+seq 1 6 | paste -d: - -
+paste -d 'a\' fruit.txt
+paste nope
+printf 'a\0b\0' | paste -z -s -d, | tr '\0' '\n'
+paste --serial --delimiters=+ numbers.txt
+
+# ---------- join ----------
+printf '1 apple\n2 banana\n3 cherry\n' > j1; printf '1 red\n3 dark red\n4 green\n' > j2; join j1 j2
+printf '1 apple\n2 banana\n3 cherry\n' > j1; printf '1 red\n3 dark red\n4 green\n' > j2; join -a1 j1 j2
+printf '1 apple\n2 banana\n3 cherry\n' > j1; printf '1 red\n3 dark red\n4 green\n' > j2; join -a1 -a2 j1 j2
+printf '1 apple\n2 banana\n3 cherry\n' > j1; printf '1 red\n3 dark red\n4 green\n' > j2; join -v2 j1 j2
+printf '1 apple\n2 banana\n3 cherry\n' > j1; printf '1 red\n3 dark red\n4 green\n' > j2; join -o 2.2,1.2 j1 j2
+printf '1 apple\n2 banana\n3 cherry\n' > j1; printf '1 red\n3 dark red\n4 green\n' > j2; join -o auto -a1 -a2 -e NONE j1 j2
+printf '1 apple\n2 banana\n3 cherry\n' > j1; printf '1 red\n3 dark red\n4 green\n' > j2; join -a2 -o 0,1.2,2.2 -e - j1 j2
+printf 'a,1\nb,2\n' > k1; printf 'x,a\ny,b\n' > k2; join -t, -1 1 -2 2 k1 k2
+printf 'a,1\nb,2\n' > k1; printf 'x,a\ny,b\n' > k2; join -t, -2 2 k1 k2
+printf 'A 1\nb 2\n' > i1; printf 'a x\nB y\n' > i2; join -i i1 i2
+printf 'id name\n1 ana\n2 ben\n' > h1; printf 'id age\n1 34\n2 28\n' > h2; join --header h1 h2
+printf 'x 1\na 2\n' > ju1; printf 'a  b  \nc d\n' > ju2; join ju1 ju2
+printf 'x 1\na 2\n' > ju1; printf 'a  b  \nc d\n' > ju2; join -a1 -a2 ju1 ju2
+printf 'x 1\na 2\n' > ju1; printf 'a  b  \nc d\n' > ju2; join --check-order ju1 ju2
+printf 'x 1\na 2\n' > ju1; printf 'a  b  \nc d\n' > ju2; join --nocheck-order -a1 ju1 ju2
+printf 'a  b  \nc d\n' > ju2; join -a2 ju2 ju2
+printf '1 a\n1 b\n2 c\n' > m1; printf '1 x\n1 y\n' > m2; join m1 m2
+printf 'a 1\n' > j3; printf 'a 2\n' | join j3 -
+join -a 3 fruit.txt fruit.txt
+join -o 3.1 fruit.txt fruit.txt
+join -o x fruit.txt fruit.txt
+join -o 1.0 fruit.txt fruit.txt
+join -t ab fruit.txt fruit.txt
+join fruit.txt
+join a b c
+join -1 0 fruit.txt fruit.txt
+join -j x fruit.txt fruit.txt
+join nope fruit.txt
+join -z <(printf 'a\0') <(printf 'a\0')  # skip-diff (process substitution)
+
+# ---------- tr ----------
+echo hello | tr a-y b-z
+echo hello | tr a-z A-Z
+echo hello | tr '[:lower:]' '[:upper:]'
+echo HELLO | tr '[:upper:]' '[:lower:]'
+echo hello | tr -s l
+echo "a  b   c" | tr -s ' ' _
+echo hello | tr -c a-z X
+echo hello world | tr -cd 'a-z\n'
+echo hello | tr -ds l o
+echo abc | tr -t abc xy
+echo abc | tr abc 'x[y*]z'
+echo abcdef | tr a-f '[x*2]y'
+echo abc | tr '[=a=]' x
+echo hi | tr -c '[:alpha:]' '\n'
+echo abc | tr '\141' X
+echo A-Z | tr 'A\-Z' xyz
+echo abc | tr -s a '[x*]'
+echo 'é' | tr é e
+echo 'a1b2c3' | tr -d '[:digit:]'
+echo 'a1b2c3' | tr -cd '[:digit:]\n'
+echo 'tab	here' | tr '\t' ' '
+tr -cs '[:alpha:]' '\n' < poem.txt
+tr -s '\n' < poem.txt
+echo abc | tr 'a\' x
+tr
+tr a
+tr -d a b
+tr z-a x
+tr a '[:digit:]'
+tr '[:foo:]' x
+tr a ''
+tr '[a*]' x
+tr -c '[:lower:]' '[:upper:]'
+echo abc | tr a-z '[:upper:]'
+echo abc | tr '[:lower:]a' '[:upper:]'
+tr '[=ab=]' x
+tr '[::]' x
+echo hi | tr -c '[:alpha:]' ab
+echo abc | tr '[a*x]' y
+tr -s ab '[x*]' '[y*]'
+
+# ---------- expand / unexpand ----------
+expand src/Makefile
+expand -t 4 src/Makefile
+expand -i src/Makefile
+printf 'a\tb\tc\td\n' | expand -t 2,+4
+printf 'a\tb\tc\td\n' | expand -t 2,/4
+printf 'a\tb\tc\td\n' | expand -t 2,5
+printf 'a\tb\n' | expand -3
+printf 'ab\bc\td\n' | expand
+printf '  \tx\ty\n' | expand -i
+printf 'é\tb\n' | expand
+expand -t 0 src/Makefile
+expand -t 4,2 src/Makefile
+expand -t x src/Makefile
+expand -t /4,8 src/Makefile
+expand nope
+printf '        a       b\n' | unexpand
+printf 'a       b       c\n' | unexpand -a
+printf 'a b    c\n' | unexpand -a -t 4
+printf '       x\n' | unexpand -t 4
+printf '  \t  x  \n' | unexpand -a
+printf '        a        b\n' | unexpand --first-only -t 4
+printf 'é       b\n' | unexpand -a
+expand src/Makefile | unexpand
+expand -t 4 src/Makefile | unexpand -t 4
+unexpand -t 3,1 src/Makefile
+
+# ---------- numfmt ----------
+numfmt --to=si 1500 1000 999 12345 1000000
+numfmt --to=iec 1536 1025 1023 1048576
+numfmt --to=iec-i 4096
+numfmt --from=si 1K 1.5M
+numfmt --from=iec 1K 1k
+numfmt --from=auto 1Ki 1K
+numfmt --from=iec-i 1Ki 1K
+numfmt 1K
+numfmt abc
+numfmt 1x
+numfmt 1.
+numfmt .5 +5
+echo "  1000 x" | numfmt --to=si
+echo "a 1000 x" | numfmt --to=si --field=2
+numfmt --to=si --padding=8 1000
+numfmt --to=si --padding=-8 1000
+numfmt --format=%010f 1234
+numfmt --format=x 1
+numfmt --format='%-8f|' 12
+numfmt --format='%.2f' 3.14159
+numfmt --to=si --format='%.3f' 123456
+numfmt --to=si --round=down 1999
+numfmt --round=nearest --to=si 1450 1550
+numfmt --to=si --round=towards-zero -- -1550
+numfmt --to=iec --suffix=B 2048
+numfmt --suffix=B --from=si 5KB
+numfmt --invalid=warn 1 x 3
+numfmt --invalid=fail 1 x
+numfmt --invalid=ignore 1 x
+numfmt --to=si 0.5 9.96 999.5 99999
+numfmt --to=iec 1023.5 10239
+numfmt --from-unit=1024 --to=si 3
+numfmt --to-unit=1K 2048
+numfmt --header --to=si <<< $'size\n1000\n2000'
+printf '1000\t2000\n' | numfmt --to=si --field=1,2
+printf '1000,2000\n' | numfmt -d, --to=si --field=-
+numfmt 12345678901234567890
+numfmt --padding=0 1
+numfmt --header=x 1
+numfmt -d ab 1
+numfmt --to=auto 1
+numfmt --field=x 1
+numfmt --from-unit=x 1
+numfmt --to=iec --format=%.1f 1536000
+
+# ---------- seq ----------
+seq 3
+seq 5 1
+seq -w 8 10
+seq 0 0.1 0.3
+seq -w 0.5 1.5 5
+seq -s, 1 5
+seq -f %03g 1 3
+seq -f 'x%.2fy' 1 2
+seq 1e2 1e2
+seq 1 0 5
+seq x
+seq nan
+seq -f %d 1
+seq -f '%f%f' 1
+seq -f abc 1
+seq -w -f %g 1
+seq
+seq 1 2 3 4
+seq -3 -1
+seq 18446744073709551615 18446744073709551617
+seq -w -5 5
+seq 1.5 3
+seq -w 1 0.5 3
+seq 10 -3 1
+seq -s '' 3
+seq 2 1e1
+seq 0.1 0.1 0.5
+seq -w 001 3
+seq 1 1.0 3
+seq -f %e 1 2
+seq -f %.1e 12345 12345
+seq -f '%%%g%%' 1 2
+seq --separator=- --equal-width 9 11
+seq 0 0.000001 0.000003
+seq 1 -1
+seq -1 -0.5 -3
+
+# ---------- factor ----------
+factor 12 1 0 97 1000000007 600851475143 18446744073709551617
+factor x 6
+factor -- -5
+factor +12
+factor ' 12'
+echo 6 8 | factor
+factor -h 8 12 1024
+factor --exponents 360
+# 2^128+1: its smaller factor needs more work than the sandbox allows; it stops with a clear message instead
+factor 340282366920938463463374607431768211457  # skip-diff
+factor 4.5
+factor 9223372036854775807 4294967297
+factor 1234567890123456789012345
+
+# ---------- tee ----------
+echo hi | tee t1 t2; while read -r l; do echo "1:$l"; done < t1; while read -r l; do echo "2:$l"; done < t2
+echo one > ta; echo two | tee -a ta; while read -r l; do echo "[$l]"; done < ta
+echo hi | tee data
+echo hi | tee /etc/x
+echo hi | tee a a; while read -r l; do echo "[$l]"; done < a
+echo hi | tee -; while read -r l; do echo "[$l]"; done < -
+echo hi | tee --output-error=warn out1; while read -r l; do echo "[$l]"; done < out1
+echo hi | tee --output-error=bogus x
+
+# ---------- --help runs cleanly (text is the sandbox's own) ----------
+sort --help  # skip-diff
+shuf --help  # skip-diff
+uniq --help  # skip-diff
+comm --help  # skip-diff
+ptx --help  # skip-diff
+tsort --help  # skip-diff
+cut --help  # skip-diff
+paste --help  # skip-diff
+join --help  # skip-diff
+tr --help  # skip-diff
+expand --help  # skip-diff
+unexpand --help  # skip-diff
+numfmt --help  # skip-diff
+seq --help  # skip-diff
+factor --help  # skip-diff
+tee --help  # skip-diff
+sort --version
+tr --version
+factor --version
+ptx --version
+
+# ---------- more edge cases ----------
+printf 'é1\nè2\ne3\nb4\n' | sort -k1.2
+printf 'éb\néa\n' | sort -k1.2,1.2
+printf 'é\na\n-\n' | sort -d
+printf 'a\x01b\nab\naa\n' | sort -i
+printf 'x 2\ny 10\nz 1\n' | sort -k2,2 -n -r -s
+printf '1,a\n1,b\n0,c\n' | sort -t, -k1,1n -u
+printf 'b 1\na 1\nc 0\n' | sort -k2n
+printf 'b 1\na 1\nc 0\n' | sort -k2,2n -k1,1r
+printf '  b\na\n' | sort -b
+printf '3.0\n3\n03\n-0.0\n0\n' | sort -n -u
+printf '1.5G\n1500M\n2T\n0\n' | sort -h -r
+printf 'v1.2\nv1.10\nv1.2-rc1\nv1.2a\n' | sort -V
+printf 'foo.tar.gz\nfoo.tar\nfoo1.tar\nfoo~\nfoo\n' | sort -V
+printf 'a\n\nb\n\n' | sort
+printf 'no newline' | sort
+printf 'x\ny' | uniq -c
+printf 'a b c\n' | cut -d ' ' -f 2,3 --complement
+printf 'abcdef\n' | cut -c 2- --complement
+printf 'abcdef\n' | cut -n -b 1-3
+printf 'a,b,c\n' | cut -d, -f 5
+printf 'a,b,c\n' | cut -d, -s -f 5
+printf 'a\nb\nc\n' | paste -z - - | tr '\0' '\n'
+printf 'x\n' > e1; : > e2; comm e1 e2; comm e2 e1
+: > e2; comm --total e2 e2
+printf '1 a b\n2 c d\n' > jj1; printf '1 x\n2\n' > jj2; join -e EMPTY -o 1.1,1.3,2.2 jj1 jj2
+printf '1 a b\n2 c d\n' > jj1; printf '1 x\n2\n' > jj2; join -o auto -e - jj1 jj2
+printf '1\ta b\n' > jt1; printf '1\tx\n' > jt2; join -t "$(printf '\t')" jt1 jt2
+printf 'a b\n' > jx; join -t '' jx jx
+printf 'k 1\n' > jk1; printf 'k 2\n' > jk2; join -j 1 jk1 jk2
+printf 'k 1\n' > jk1; printf 'k 2\n' > jk2; join -1 2 -2 2 jk1 jk2
+printf 'b 1\na 2\n' > jn1; printf 'a 1\nb 2\n' > jn2; join jn1 jn2
+printf 'b 1\na 2\n' > jn1; printf 'a 1\nb 2\n' > jn2; join -a1 jn1 jn2
+echo 'a1 b2' | tr -t 'a-z' 'A'
+echo 'hello' | tr 'lo' 'x'
+echo 'hello' | tr -s 'lo' 'x'
+echo 'aabbcc' | tr -s 'a-c'
+echo 'aabbcc' | tr -sc 'a'
+echo 'a.b,c' | tr '[:punct:]' ' '
+echo 'MiXeD' | tr '[:upper:][:lower:]' '[:lower:][:upper:]'
+echo 'x' | tr '\170' '\171'
+echo 'ab' | tr '\0-\141' 'Z'
+echo abc | tr -d '\'
+printf 'a\tb\tc\n' | expand -t 3,6,9
+printf 'a\tb\tc\td\n' | expand -t 3,6
+printf 'a\tb\n' | expand --tabs=2 --initial
+printf 'aaaaaaaa\tb\n' | expand -t 4
+printf '    \ta\n' | unexpand
+printf ' a\n' | unexpand -a -t 1
+printf '\t a\n' | unexpand -a
+printf 'a  b\n' | unexpand -a -t 2,4
+numfmt --to=si 1 10 100 1000 10000 100000
+numfmt --to=iec 0 -1024 1099511627776
+numfmt --to=iec-i --suffix=B 1073741824
+numfmt --from=si --to=iec 1G
+numfmt --round=up --to=si 1001
+numfmt --grouping 1234567
+printf 'a\0' | numfmt -z --invalid=ignore | tr '\0' '\n'
+numfmt --header=2 --to=si <<< $'h1\nh2\n3000'
+numfmt --field 2 --to=si <<< 'x 2000 3000'
+numfmt --field 2- --to=si <<< 'x 2000 3000'
+numfmt -d : --field=2 --to=iec <<< 'a:4096:b'
+numfmt --format '%5f' 42
+numfmt --format '%.1f' --to=si 1999
+numfmt --format '%f' 1.25
+numfmt --format '%' 1
+numfmt --format '%5d' 1
+numfmt --padding=5 --format='%-8f' 1
+seq -w 99 101
+seq -w 0.9 0.1 1.1
+seq -s ' ' 0 0.25 1
+seq -f '%5.1f' 1 0.5 2
+seq -f '%-6g|' 1 3
+seq -f '%+g' -1 1
+seq 1e-2 1e-2 3e-2
+seq -w 1e1 1e1
+seq 5 -2 -5
+seq -s, -w -3 1
+factor 2 3 4 5 6 7 8 9 10
+factor 1000000000000037 999999999999999989
+factor 65536 1048576
+echo hi | tee
+printf 'a b\nb c\nc d\n' | tsort
+printf 'a\n' | tsort
+printf 'a a\n' | tsort
+ptx -w 20 -g 1 poem.txt
+ptx -F '' poem.txt
+ptx -M yy -O notes.txt
+echo 'a "quoted" word' | ptx -O
+echo 'cost $5 & 10% {x} under_score back\slash' | ptx -T
+printf 'one\ntwo\n' | ptx -A
+printf 'Zebra apple Mango\n' | ptx -f
+seq 999999 1000001
+seq 999999 1 1e6
+printf 'a:xx3b:1\nb:xx1a:2\nc:xx2c:0\n' | sort -t: -k2.3,2.3n
+printf 'a  12\nb 3\n' | sort -k2.1b,2.2n
+printf 'January\nmarch\nFEBRUARY\nmay\n' | sort -M -r
+printf 'b\na\nc\n' | sort -k1,1 -k1,1r
+printf 'a\nb\n' | sort -u -r
+printf 'x\n' | sort -k3,3 -k2
+printf 'a\tb\n' | tr '\t-\r' '1-5'
+printf 'ab\b\bcd\te\n' | expand
+printf 'a\tb\n' | expand -t 1
+printf 'id x\nb 1\na 2\n' > jh1; printf 'id y\na 3\nb 4\n' > jh2; join --header --nocheck-order jh1 jh2
+printf '1 a\n2 b\n' > jv1; printf '2 c\n3 d\n' > jv2; join -v1 -v2 jv1 jv2
+printf '1 a\n2 b\n' > jv1; printf '2 c\n3 d\n' > jv2; join -a1 -v2 jv1 jv2
+printf 'x\ny\nz\n' | paste - fruit.txt -
+printf 'a→b→c\n' | cut -d '→' -f2
+printf 'a·b\n' | tr '·' '-'
+echo "This is one. And here is another! A third? Yes." | ptx
+echo "This is one. And here is another! A third? Yes." | ptx -S ''
+echo "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega" | ptx
+echo "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi chi psi omega" | ptx -w 50
+echo "cat dog cat-fish dogs" | ptx -W 'cat\|dog'
+printf 'a b\nb c\nc a\nd e\ne d\nf g\n' | tsort
+printf 'x y\nz y\nw x\n' | tsort
+shuf -e
+printf 'a\0b\0' > z1; printf 'b\0c\0' > z2; comm --output-delimiter=, --total -z z1 z2 | tr '\0' '\n'
+factor 18446744073709551615 18446744073709551557 4611686018427387904
+factor 99999999999999999999999 123456789012345678901

@@ -1,0 +1,139 @@
+/* Carino Learn — GNU course, stages 22 and 23 labs (classes prefixed g22-).
+   Uses only the tokens declared in carino-ui.css; raw colours appear only as fallbacks. */
+
+.g22-lab { display: grid; gap: 14px; min-width: 0; }
+.g22-lab code { font-family: var(--mono); }
+.g22-muted { color: var(--text-muted); font-size: var(--fs-sm); }
+.g22-gold { color: var(--accent); }
+.g22-lab button:focus-visible,
+.g22-lab input:focus-visible,
+.g22-lab select:focus-visible,
+.g22-lab textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.g22-toy {
+  margin: 0; padding: 10px 12px; border: 1px dashed var(--accent-dim, var(--border)); border-radius: 8px;
+  background: var(--accent-faint, transparent); color: var(--text-sec); font-size: var(--fs-sm); line-height: 1.5;
+}
+.g22-toy b { color: var(--accent); }
+
+/* keypair cards */
+.g22-keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.g22-key { border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elev); padding: 10px 12px; min-width: 0; }
+.g22-key-h {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .14em; text-transform: uppercase; color: var(--text-sec);
+}
+.g22-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+.g22-key-bob .g22-dot { background: var(--info, #38bdf8); }
+.g22-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; margin: 0; font-size: var(--fs-sm); }
+.g22-dl dt { color: var(--text-muted); font-family: var(--mono); font-size: var(--fs-micro); text-transform: uppercase; letter-spacing: .1em; padding-top: 2px; }
+.g22-dl dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
+
+/* the four steps */
+.g22-step { border-top: 1px solid var(--border); padding-top: 12px; display: grid; gap: 8px; min-width: 0; }
+.g22-h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); color: var(--text); }
+.g22-n {
+  display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 999px;
+  border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: var(--fs-micro);
+}
+.g22-field { display: grid; gap: 4px; min-width: 0; }
+.g22-field > span {
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);
+}
+.g22-field textarea,
+.g22-field select {
+  font: inherit; font-family: var(--mono); font-size: var(--fs-sm);
+  background: var(--bg-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+  padding: 7px 9px; width: 100%; max-width: 100%; box-sizing: border-box; resize: vertical;
+}
+.g22-field select { width: auto; min-height: 34px; }
+.g22-field textarea:hover, .g22-field select:hover { border-color: var(--accent); }
+.g22-field textarea:disabled { opacity: .55; }
+.g22-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.g22-diff {
+  font-family: var(--mono); font-size: var(--fs-sm); color: var(--text-sec); overflow-wrap: anywhere; min-height: 0;
+}
+.g22-diff:empty { display: none; }
+.g22-diff mark { background: var(--err, #ef4444); color: var(--bg, #050505); border-radius: 3px; padding: 0 1px; }
+
+.g22-radios { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--fs-sm); color: var(--text-sec); }
+.g22-radios legend {
+  padding: 0; margin-bottom: 4px; font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .12em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.g22-radios label, .g22-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.g22-radios input, .g22-check input { accent-color: var(--accent); }
+
+.g22-math {
+  display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--text-sec); min-width: 0;
+}
+.g22-math:empty { display: none; }
+.g22-math > div { overflow-wrap: anywhere; }
+.g22-k {
+  display: inline-block; min-width: 13em; color: var(--text-muted); font-family: var(--mono); font-size: var(--fs-micro);
+  letter-spacing: .06em;
+}
+.g22-math code { color: var(--text); }
+.g22-math b { color: var(--text); }
+.g22-math .g22-gold { color: var(--accent); }
+.g22-hash { word-break: break-all; color: var(--text-sec) !important; }
+.g22-plain { white-space: pre-wrap; }
+.g22-garbage { color: var(--err) !important; }
+
+.g22-verdict {
+  margin: 0; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+  font-size: var(--fs-sm); color: var(--text-sec); background: var(--bg-elev); line-height: 1.5;
+}
+.g22-verdict:empty { display: none; }
+.g22-ok { border-color: var(--ok); color: var(--text); }
+.g22-ok::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+.g22-bad { border-color: var(--err); color: var(--text); }
+.g22-bad::before { content: "✕ "; color: var(--err); font-weight: 700; }
+
+/* parallel Gantt chart */
+.g22-ctrls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
+.g22-range input { width: 180px; max-width: 100%; accent-color: var(--accent); }
+.g22-range b { color: var(--accent); font-weight: 700; letter-spacing: 0; text-transform: none; }
+.g22-check { font-size: var(--fs-sm); color: var(--text-sec); min-height: 34px; }
+.g22-par .gnu-cmdline { margin-bottom: 0; }
+.g22-figure { border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.g22-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 6px; }
+.g22-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.g22-svg { display: block; width: 100%; min-width: 460px; height: auto; font-family: var(--mono); }
+.g22-grid { stroke: var(--border); stroke-width: 1; }
+.g22-tick { fill: var(--text-muted); font-size: 10px; }
+.g22-slot { fill: var(--text-sec); font-size: 11px; }
+.g22-bar-bg { fill: var(--bg-elev); stroke: var(--accent-dim, var(--border)); stroke-width: 1; }
+.g22-bar-fill { fill: var(--accent-glow, rgba(234, 179, 8, .15)); }
+.g22-done .g22-bar-fill { fill: var(--accent-dim, rgba(234, 179, 8, .3)); }
+.g22-run .g22-bar-bg { stroke: var(--accent); }
+.g22-long .g22-bar-bg { stroke: var(--accent); stroke-width: 1.6; }
+.g22-bar-t { fill: var(--text); font-size: 11px; pointer-events: none; }
+.g22-wall { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.g22-wall-t { fill: var(--accent); font-size: 11px; }
+.g22-head { stroke: var(--text); stroke-width: 1.5; }
+.g22-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.g22-stat {
+  display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elev);
+}
+.g22-stat span {
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);
+}
+.g22-stat b { font-family: var(--mono); font-size: var(--fs-lg, 1.1rem); color: var(--text); }
+.g22-stat b.g22-gold { color: var(--accent); }
+
+.g22-fallback {
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-elev);
+  color: var(--text-sec); font-size: var(--fs-sm);
+}
+.g22-fallback b { color: var(--text); }
+
+@media (max-width: 520px) {
+  .g22-k { min-width: 0; display: block; }
+  .g22-range input { width: 100%; }
+  .g22-ctrls > * { flex: 1 1 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .g22-bar-bg, .g22-verdict { transition: stroke .2s ease, border-color .2s ease; }
+}

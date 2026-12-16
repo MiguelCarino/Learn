@@ -1,0 +1,605 @@
+# gawk / awk differential cases (run: tests/gnu/difftest.sh tests/gnu/cases/awk.txt)
+# Only awk and shell builtins are used, so the cases do not depend on other command files.
+
+# --- basics: fields, patterns, actions
+awk '{ print $1 }' fruit.txt
+awk '{ print NR ": " $0 }' notes.txt
+awk 'NR == 3' fruit.txt
+awk 'NR >= 2 && NR <= 4 { print NR, $0 }' numbers.txt
+awk '/apple/' fruit.txt
+awk '!/a/' fruit.txt
+awk '$1 ~ /^b/' fruit.txt
+awk '$1 !~ /e/ { print }' fruit.txt
+awk 'END { print NR }' access.log
+awk '{ print NF }' poem.txt
+awk '{ print $NF }' notes.txt
+awk '{ print $(NF-1) }' poem.txt
+awk 'length($0) > 25' notes.txt
+awk 'length > 30 { print length, $0 }' poem.txt
+awk 'NF' poem.txt
+awk 'NR % 2 == 0' fruit.txt
+awk '{ $2 = ""; print }' notes.txt
+awk '{ print $1, $3 }' access.log
+awk '{ print $1 > "/dev/stderr" }' fruit.txt
+
+# --- -F and FS
+awk -F, '{ print $1 }' people.csv
+awk -F, 'NR > 1 { print $1, $2 }' people.csv
+awk -F, '$4 == "Engineering" { print $1 }' people.csv
+awk -F, 'NR > 1 && $2 > 35 { print $1 " is " $2 }' people.csv
+awk -F: '{ print $1, $NF }' /etc/passwd
+awk -F: -v OFS=: '{ $2 = "*"; print }' /etc/passwd
+awk -F'[,-]' 'NR > 1 { print $1, $2, $3 }' data/sales.csv
+awk -Ft '{ print $1 }' <<< "atb"
+awk -F'\t' '{ print $2 }' <<< $'one\ttwo\tthree'
+awk 'BEGIN { FS = "," } { print $3 }' people.csv
+awk -F '|' '{ print $2 }' <<< 'a|b|c'
+awk -F. '{ print NF }' <<< 'a.b.c.d'
+awk -F '' '{ print $1, $3, NF }' <<< 'hello'
+awk -F ', *' '{ print $2 }' <<< 'a,   b, c'
+awk '{ print $1 "|" $2 }' <<< '   lead   and trail   '
+awk -F' ' '{ print $2 }' <<< '  x   y  '
+awk -F'[ ]' '{ print NF; print $3 }' <<< '  x   y  '
+awk --field-separator=, 'NR==2 { print $3 }' people.csv
+
+# --- variables, -v, OFS, ORS
+awk -v name=World 'BEGIN { print "Hello, " name }'
+awk -v n=3 'NR <= n' fruit.txt
+awk -v 'msg=tab\there' 'BEGIN { print msg }'
+awk --assign x=5 'BEGIN { print x * 2 }'
+awk 'BEGIN { OFS = "-" } { $1 = $1; print }' <<< 'a b c'
+awk 'BEGIN { ORS = ";" } { print $1 } END { printf "\n" }' fruit.txt
+awk '{ $1 = $1; OFS = "-"; print }' <<< 'a b c'
+awk 'BEGIN { x; print x + 0, x "" , length(x) }'
+awk '{ print x }' x=1 fruit.txt x=2 fruit.txt
+awk 'END { print v }' v=last /dev/null
+awk 'BEGIN { print ARGC; for (i = 0; i < ARGC; i++) print i, ARGV[i] }' a b c
+awk 'BEGIN { print ENVIRON["HOME"], ENVIRON["USER"] }'
+awk '{ print FILENAME, FNR, NR }' fruit.txt numbers.txt
+awk 'FNR == 1 { print FILENAME }' fruit.txt numbers.txt words.txt
+awk 'NR == FNR { a[$1]; next } $1 in a' words.txt fruit.txt
+echo 'a b' | awk '{ print FILENAME "|" $2 }'
+
+# --- NF and $0 rebuilding
+awk '{ NF = 2; print }' notes.txt
+awk '{ $5 = "E"; print; print NF }' <<< 'a b c'
+awk '{ $0 = "x y z"; print $2, NF }' <<< 'a'
+awk '{ NF++; $NF = "end"; print }' <<< 'a b'
+awk '{ $3 = ""; print NF ":" $0 ":" }' <<< 'a b c d'
+awk 'BEGIN { $0 = "one two"; print $2; $3 = "three"; print }'
+awk '{ print $(1+1) }' <<< 'a b c'
+awk '{ i = 1; print $i++ ; print i }' <<< '5 6'
+
+# --- numbers and strings
+awk 'BEGIN { print 1/3, 2^10, 2**3, 7 % 3, -7 % 3, int(-3.9), int("12abc") }'
+awk 'BEGIN { print 1e6, 1e16, 123456789012, 0.000001, 1e-7, 17/7, 100/3*3 }'
+awk 'BEGIN { print 2^53, 2^53 + 1, 1e30, -0, 0.1 + 0.2 }'
+awk 'BEGIN { print log(0), -log(0), exp(1), sqrt(2), atan2(0, -1), sin(0), cos(0) }'
+awk 'BEGIN { print log(-1) }'
+awk 'BEGIN { CONVFMT = "%.2g"; a = 3.14159; b = a ""; print b; OFMT = "%.3f"; print a, 10, 3.0 }'
+awk 'BEGIN { print 011, 0x11, "0x11" + 0, "1e3" + 0, ".5" + 0, "+inf" + 0, "inf" + 0, "-nan" + 0 }'
+awk 'BEGIN { print 1 == 1.0, "a" < "b", "10" < "9", 10 < 9, x == 0, x == "" }'
+echo '10 9' | awk '{ print ($1 < $2), ($1 < "9"), ($1 == 10), ($1 == "10.0") }'
+echo '0.0 0 +0 abc' | awk '{ for (i = 1; i <= NF; i++) print i, ($i ? "true" : "false") }'
+awk 'BEGIN { print 1 " " -1; print 1 " " (-1); print 2 - 1 "x" }'
+awk 'BEGIN { x = "3x"; y = x + 2; print y, x * 1 }'
+awk 'BEGIN { print -2^2, 2^-1, 2^3^2, !0, !1, !"", !"a" }'
+awk 'BEGIN { a = 5; a += 2; a -= 1; a *= 3; a /= 2; a %= 5; a ^= 3; print a }'
+awk 'BEGIN { i = 5; print i++, i, ++i, i--, --i }'
+awk 'BEGIN { print length(12345), length(1/4), substr(123456, 2, 3) }'
+awk 'BEGIN { print 1,2 ; print 1 2 ; print (1)(2) }'
+awk 'BEGIN { print 100000 * 100000, 2147483648 * 2, -2147483649 }'
+awk 'BEGIN { x = 0.1; s = 0; for (i = 0; i < 10; i++) s += x; print s, (s == 1) }'
+
+# --- printf and sprintf
+awk 'BEGIN { printf "%d %i %5.2f %e %g %x %o %c %c|%-5s|%.3s\n", -3.9, 7, 3.14159, 12345.678, 0.0001234, 255, 8, 65, "hello", "ab", "abcdef" }'
+awk 'BEGIN { printf "%5s|%-5d|%05d|%+d|% d|%.3d|%#o|%#x|%5%|\n", "ab", 3, 42, 5, 5, 7, 8, 255 }'
+awk 'BEGIN { printf "%*d|%-*d|%.*f\n", 5, 42, 4, 7, 2, 3.14159 }'
+awk 'BEGIN { printf "%s %s %s\n", "a", "b" }'
+awk 'BEGIN { printf "%2$s %1$s\n", "world", "hello" }'
+awk 'BEGIN { printf "%c%c%c\n", 72, "i!", 233 }'
+awk 'BEGIN { printf "%.0f %.0f %.0f %.0f %.2f\n", 0.5, 1.5, 2.5, -0.5, 1.005 }'
+awk 'BEGIN { printf "%e %E %G %g %g\n", 0, 1234567, 0.000012345, 1e100, 123456789 }'
+awk 'BEGIN { printf "%x %X %u %o\n", -1, 3000000000, 42, -8 }'
+awk 'BEGIN { printf "%d %f %s\n", log(-1), -log(0), log(0) }'
+awk 'BEGIN { s = sprintf("%-10s|%10s|", "left", "right"); print s; print length(s) }'
+awk -F, 'NR > 1 { printf "%-8s %3d %s\n", $1, $2, $3 }' people.csv
+awk 'BEGIN { printf "no newline" }'
+awk 'BEGIN { printf "%d%%\n", 50 }'
+awk 'BEGIN { printf "%s\n" }'
+awk 'BEGIN { printf "[%10.4s]\n", "abcdefgh" }'
+
+# --- strings and built-in functions
+awk 'BEGIN { print length("hello"), length(""), length("héllo") }'
+awk 'BEGIN { print substr("hello", 2, 3), substr("hello", 0, 2), substr("hello", -1, 3), substr("hello", 2), substr("hello", 1.5, 2), substr("hello", 2, 1.5), substr("hello", 10), substr("hello", 2, -1) "|" }'
+awk 'BEGIN { print index("hello", "ll"), index("hello", "z"), index("héllo", "l") }'
+awk 'BEGIN { print toupper("abc Déjà"), tolower("ABC Straße") }'
+awk 'BEGIN { n = split("a:b:c", arr, ":"); print n, arr[1], arr[3] }'
+awk 'BEGIN { n = split("  a  b  ", arr); print n, "[" arr[1] "]", "[" arr[2] "]" }'
+awk 'BEGIN { n = split("a1b22c333d", arr, /[0-9]+/, seps); print n, arr[4], seps[1], seps[3] }'
+awk 'BEGIN { n = split("", arr); print n, length(arr) }'
+awk 'BEGIN { n = split("abc", arr, ""); print n, arr[1], arr[3] }'
+awk 'BEGIN { n = split("a.b.c", arr, "."); print n, arr[2] }'
+awk 'BEGIN { s = "hello world"; n = sub(/o/, "0", s); print n, s; n = gsub(/o/, "0", s); print n, s }'
+awk 'BEGIN { s = "aaa"; gsub(/a/, "[&]", s); print s; t = "aaa"; gsub(/a/, "\\&", t); print t }'
+awk 'BEGIN { s = "abc"; gsub(/x*/, "-", s); print s; t = "xaxb"; gsub(/x*/, "-", t); print t }'
+awk 'BEGIN { s = "hello"; gsub(//, "-", s); print s }'
+awk 'BEGIN { s = "a.b.c"; gsub(".", "X", s); print s; t = "a.b.c"; gsub(/\./, "X", t); print t }'
+awk '{ gsub(/[aeiou]/, "#"); print }' fruit.txt
+awk '{ n += gsub(/the/, "THE") } END { print n }' poem.txt
+awk 'BEGIN { print gensub(/(a)(b)/, "\\2\\1", "g", "abab"); print gensub(/o/, "0", 2, "foo boo") }'
+awk 'BEGIN { print gensub(/([0-9]+)-([0-9]+)/, "\\2/\\1 [\\0]", 1, "x 12-34 y") }'
+awk 'BEGIN { $0 = "one two"; print gensub(/o/, "O", "g"); print }'
+awk 'BEGIN { print match("foobar", /o+/), RSTART, RLENGTH; print match("abc", /z/), RSTART, RLENGTH }'
+awk 'BEGIN { print match("abcd", /ab|abcd/), RSTART, RLENGTH }'
+awk 'BEGIN { if (match("key=value", /([a-z]+)=([a-z]+)/, m)) print m[0], m[1], m[2], m[2, "start"], m[2, "length"] }'
+awk 'BEGIN { print sprintf("%03d", 7), sprintf("%s", 3.0), sprintf("%s", 0.1) }'
+awk 'BEGIN { print strtonum("0x1F"), strtonum("017"), strtonum("12.5"), strtonum("abc") }'
+awk 'BEGIN { print and(12, 10), or(12, 10), xor(12, 10), lshift(1, 4), rshift(256, 2), compl(0) }'
+awk 'BEGIN { print strftime("%Y-%m-%d %H:%M:%S %j %a %b", 0), strftime("%A %B %e %u %w %y", 1000000000, 1) }'
+awk 'BEGIN { print mktime("2026 12 16 09 00 00"), mktime("1970 01 01 00 00 00"), mktime("2024 02 30 00 00 00"), mktime("bad") }'
+awk 'BEGIN { print strftime("%F %T", mktime("2000 01 01 12 30 45")) }'
+awk 'BEGIN { print typeof(x), typeof(1), typeof("s"), typeof(a[1]), typeof(a), typeof(@/re/) }'
+echo 5 | awk '{ print typeof($1), typeof($0 "") }'
+awk 'BEGIN { print isarray(a), isarray(x); a[1]; print isarray(a) }'
+
+# --- regular expressions
+awk '/^The/' words.txt
+awk '/[[:upper:]]/' words.txt
+awk '/o{2}/' <<< $'foo\nfo\nfooo'
+awk '/^(fox|dog)$/' words.txt
+awk '$0 ~ "^[a-c]"' fruit.txt
+awk 'BEGIN { re = "^a.*e$" } $0 ~ re' fruit.txt
+awk 'BEGIN { IGNORECASE = 1 } /^the$/' words.txt
+awk '/\<the\>/ { n++ } END { print n }' poem.txt
+awk '/\yfox\y/' words.txt
+awk 'BEGIN { print "a.b" ~ /a\.b/, "axb" ~ /a\.b/, "axb" ~ "a.b", "a+b" ~ /a\+b/ }'
+awk 'BEGIN { print "abc" ~ /^[^a]/, "]" ~ /[]]/, "a-b" ~ /a[-]b/, "tab\there" ~ /\t/ }'
+awk 'BEGIN { print "x" ~ /\d/ }'
+awk 'BEGIN { print "aaa" ~ /a{2,}/, "a" ~ /a{2,}/, "{" ~ /{/, "ab" ~ /a|b{/ }'
+awk '/GET .*404/ { print $1, $7 }' access.log
+awk '$9 == 200 { n++ } END { print n " ok" }' access.log
+
+# --- ranges
+awk '/banana/,/date/' fruit.txt
+awk 'NR==2, NR==4 { print NR, $0 }' fruit.txt
+awk '/apple/,/apple/ { print NR }' fruit.txt
+awk '/^$/,/^$/ { print NR ": [" $0 "]" }' poem.txt
+
+# --- arrays
+awk '{ count[$1]++ } END { for (w in count) print w, count[w] }' fruit.txt
+awk '{ count[$1]++ } END { for (w in count) print w, count[w] }' words.txt
+awk -F, 'NR > 1 { sum[$4] += $2; n[$4]++ } END { for (d in sum) printf "%s %.1f\n", d, sum[d] / n[d] }' people.csv
+awk -F, 'NR > 1 { total[$2] += $3 } END { for (r in total) print r, total[r] }' data/sales.csv
+awk 'BEGIN { for (i = 1; i <= 12; i++) a[i] = i * i; for (k in a) printf "%s ", k; print "" }'
+awk 'BEGIN { a[3]; a[1]; a[20]; a[2]; for (k in a) printf "%s ", k; print "" }'
+awk 'BEGIN { a["x"]; a[5]; a["y"]; a[1]; for (k in a) printf "%s ", k; print "" }'
+awk 'BEGIN { a[-1]; a[-5]; a[2]; for (k in a) printf "%s ", k; print "" }'
+awk 'BEGIN { split("z y x w v u t s r q p o n m l", a); for (k in a) b[a[k]] = k; for (k in b) printf "%s ", k; print "" }'
+awk 'BEGIN { a[1, 2] = 3; for (k in a) { split(k, p, SUBSEP); print p[1], p[2], a[k] }; print ((1, 2) in a), ((2, 1) in a) }'
+awk 'BEGIN { a["x"] = 1; delete a["x"]; print length(a), ("x" in a); a["y"]; delete a; print length(a) }'
+awk 'BEGIN { if ("k" in a) print "yes"; else print "no"; print length(a) }'
+awk 'BEGIN { x = a["new"]; print length(a) }'
+awk 'BEGIN { n = split("banana apple cherry", a); asort(a); for (i = 1; i <= n; i++) print a[i] }'
+awk 'BEGIN { a["b"] = 2; a["a"] = 3; a["c"] = 1; n = asorti(a, k); for (i = 1; i <= n; i++) print k[i], a[k[i]] }'
+awk 'BEGIN { split("10 9 100 2", a); n = asort(a); for (i = 1; i <= n; i++) printf "%s ", a[i]; print "" }'
+awk 'BEGIN { PROCINFO["sorted_in"] = "@ind_str_asc"; a["b"]; a["a"]; a["c"]; for (k in a) print k }'
+awk 'BEGIN { PROCINFO["sorted_in"] = "@val_num_desc"; a["x"] = 5; a["y"] = 50; a["z"] = 7; for (k in a) print k, a[k] }'
+awk '{ lines[NR] = $0 } END { for (i = NR; i > 0; i--) print lines[i] }' numbers.txt
+
+# --- control flow
+awk 'BEGIN { for (i = 1; i <= 5; i++) { if (i == 2) continue; if (i == 4) break; print i } }'
+awk 'BEGIN { i = 0; while (i < 3) print i++; do { print "do", i } while (i-- > 2) }'
+awk 'BEGIN { if (1) print "a"; else print "b" }'
+awk 'BEGIN { x = 3; if (x > 5) print "big"; else if (x > 2) print "medium"; else print "small" }'
+awk 'NR == 2 { next } { print }' numbers.txt
+awk 'FNR == 2 { nextfile } { print FILENAME, $0 }' fruit.txt numbers.txt
+awk '{ print } NR == 3 { exit }' fruit.txt
+awk 'BEGIN { exit 3 } END { print "end runs" }'; echo "status $?"
+awk '{ exit 4 } END { print "in end"; exit }' fruit.txt; echo "status $?"
+awk 'BEGIN { switch (2) { case 1: print "one"; break; case 2: print "two"; case 3: print "three"; break; default: print "d" } }'
+awk '{ switch ($1) { case /^a/: print "A:" $1; break; case "fig": print "FIG"; break } }' fruit.txt
+awk 'BEGIN { print 1 > 2 ? "yes" : "no"; close("2"); while ((getline l < "2") > 0) print "file 2:", l }'
+awk 'BEGIN { print (1 > 2) ? "yes" : "no" }'
+
+# --- user functions
+awk 'function max(a, b) { return a > b ? a : b } { m = max(m, $1) } END { print m }' numbers.txt
+awk 'function fact(n) { return n <= 1 ? 1 : n * fact(n - 1) } BEGIN { print fact(10), fact(20) }'
+awk 'function fib(n) { return n < 2 ? n : fib(n-1) + fib(n-2) } BEGIN { print fib(20) }'
+awk 'function fill(arr, n,   i) { for (i = 1; i <= n; i++) arr[i] = i * 10 } BEGIN { fill(a, 3); print length(a), a[2], i "" }'
+awk 'function f(x) { x = 5 } BEGIN { y = 1; f(y); print y }'
+awk 'function swap(a, i, j,  t) { t = a[i]; a[i] = a[j]; a[j] = t } BEGIN { a[1] = "x"; a[2] = "y"; swap(a, 1, 2); print a[1], a[2] }'
+awk 'function noret() { } BEGIN { v = noret(); print "[" v "]", length(v) }'
+
+# --- getline
+awk 'BEGIN { while ((getline line < "fruit.txt") > 0) n++; print n, NR }'
+awk 'BEGIN { getline; print "first:", $0, NR }' fruit.txt
+awk 'NR == 1 { getline x; print "after", $0, "got", x, NR }' fruit.txt
+awk '{ getline; print }' numbers.txt
+awk 'BEGIN { "echo hi there" | getline; print $2, NR; "echo a b" | getline v; print v, NR }'
+awk 'BEGIN { print (getline line < "nope"), ERRNO }'
+awk 'BEGIN { while (("printf \"3\\n1\\n2\\n\"" | getline n) > 0) s += n; print s }'
+awk 'BEGIN { cmd = "echo hi; exit 3"; cmd | getline x; print x, close(cmd); print close("nothing") }'
+
+# --- output redirection and pipes
+awk '{ print $1 > "out.txt" } END { close("out.txt"); while ((getline l < "out.txt") > 0) print "got", l }' numbers.txt
+awk 'BEGIN { print "one" > "f.txt"; print "two" > "f.txt"; close("f.txt"); print "three" >> "f.txt"; close("f.txt"); while ((getline l < "f.txt") > 0) print l }'
+awk '{ print > ($1 ".out") } END { close("apple.out"); while ((getline l < "apple.out") > 0) print "apple file:", l }' fruit.txt
+awk 'BEGIN { cmd = "read l; echo got $l"; print "x" | cmd; close(cmd); print "after" }'
+awk 'BEGIN { print "first"; system("echo sys"); r = system("exit 3"); print "after", r }'
+awk 'BEGIN { cmd = "read l; echo $l; exit 4"; print "x" | cmd; print close(cmd) }'
+awk '{ print $1 | "read a; read b; echo $b $a" } END { print "end" }' numbers.txt | awk 1
+awk 'BEGIN { print "to stdout" > "/dev/stdout"; print "to stderr" > "/dev/stderr" }'
+awk 'BEGIN { printf "%s\n", "err" > "/dev/stderr"; print "out" }'
+awk 'BEGIN { print "x" > "/tmp" }'
+awk 'BEGIN { print "x" > "nodir/file" }'
+awk 'BEGIN { print "a" > "-" }'
+awk 'BEGIN { print "b"; fflush(); print "c" }'
+
+# --- RS, paragraph mode, RT
+awk 'BEGIN { RS = "" } { print NR ": " $1, NF }' poem.txt
+awk 'BEGIN { RS = ""; FS = "\n" } { print $1 }' poem.txt
+awk 'BEGIN { RS = "," } { print NR, $0 }' <<< 'a,b,c'
+awk 'BEGIN { RS = "[0-9]+" } { print NR ":" $0 ":" RT }' <<< 'a1b22c'
+awk 'BEGIN { RS = ";" ; ORS = "|" } { print }' <<< 'x;y;z'
+printf 'a\nb' | awk '{ print NR, $0 }'
+printf '' | awk '{ print } END { print NR }'
+
+# --- BEGINFILE / ENDFILE, FPAT, FIELDWIDTHS, CSV
+awk 'BEGINFILE { print "start", FILENAME } ENDFILE { print "end", FILENAME, FNR }' fruit.txt numbers.txt
+awk 'BEGIN { FPAT = "([^,]+)|(\"[^\"]+\")" } { print $2 }' <<< 'a,"b,c",d'
+awk 'BEGIN { FIELDWIDTHS = "2 3 1" } { print $1 "|" $2 "|" $3 }' <<< 'abcdefgh'
+awk --csv '{ print $2 "|" NF }' <<< 'a,"b,c",d'
+awk -k '{ print $2 }' <<< '1,"say ""hi""",3'
+awk 'BEGIN { n = patsplit("a12b345c6", a, /[0-9]+/, s); print n, a[1], a[2], a[3], s[0], s[1] }'
+
+# --- misc options
+awk -f /dev/null fruit.txt; echo "status $?"
+awk -e 'BEGIN { print 1 }' -e 'BEGIN { print 2 }'
+awk -n '{ print $1 + 0 }' <<< '0x1A'
+awk '{ print $1 + 0 }' <<< '0x1A'
+awk -S 'BEGIN { system("echo hi") }'
+awk -S 'BEGIN { print 1 > "f" }'
+awk -d/dev/stdout 'BEGIN { x = 1; y = "two" }' | awk '/^[xy]:/'
+awk --version
+gawk --version
+awk -V | awk 'NR == 1'
+awk --copyright | awk 'NR == 1'
+awk --help
+awk -h | awk 'NR <= 2'
+awk -W foo 'BEGIN { print "ok" }'
+awk -z 'BEGIN {}'
+awk --bogus 'BEGIN {}'
+awk
+awk -v x 'BEGIN {}'
+awk -v 1x=3 'BEGIN {}'
+awk -f nope.awk
+awk -F
+
+# --- errors
+awk 'BEGIN { print 1 +* 2 }'
+awk '{ print $1'
+awk 'BEGIN { print "abc }'
+awk 'BEGIN { x = /abc }'
+awk 'BEGIN { x = 1 / 0 }'
+echo a | awk '{ x = 1 / 0 }'
+awk 'BEGIN { x = 5 % 0 }'
+awk '{ print }' nope
+awk '{ print }' nope fruit.txt
+awk '{ n++ } END { print n }' /tmp fruit.txt
+awk 'BEGIN { a[1] = 1; a = 2 }'
+awk 'BEGIN { x = 1; x[1] = 2 }'
+awk 'BEGIN { foo(1) }'
+awk 'function f(a) { a[1] = 1 } BEGIN { f(x); print length(x); print x }'
+awk 'BEGIN { print $-1 }'
+awk 'BEGIN { next }'
+awk 'BEGIN { return 1 }'
+awk 'BEGIN { break }'
+awk 'BEGIN { continue }'
+awk 'BEGIN { if (1) { continue } }'
+awk 'BEGIN { print length(1, 2) }'
+awk 'BEGIN { print "a\qb" }'
+awk 'BEGIN {
+> print 1
+> print 2 +
+> }'
+awk 'BEGIN { getline line < "nope"; print "still running" }'
+awk 'BEGIN { printf "%d items\n" }'
+awk 'BEGIN { print substr("hello") }'
+awk 'BEGIN { print index("abc") }'
+awk 'BEGIN { exit 1 }'; echo "status $?"
+
+# --- multi-line programs and -f files
+printf 'BEGIN { print "from file" }\n{ n++ }\nEND { print n }\n' > prog.awk; awk -f prog.awk fruit.txt
+printf '#!/usr/bin/awk -f\n{ print FNR ": " $0 }\n' > num.awk; awk -f num.awk numbers.txt
+printf 'BEGIN { print 1 +* 2 }\n' > bad.awk; awk -f bad.awk
+awk '
+> # comment line
+> BEGIN { x = 1 }   # trailing comment
+> {
+>   total += $1 \
+>     * 2
+> }
+> END { print total, x }' numbers.txt
+awk 'BEGIN { s = "a" "b" \
+> "c"; print s }'
+
+# --- more corners
+awk 'BEGIN { a[0.1 + 0.2] = 1; for (k in a) print k; b[1.0] = 1; for (k in b) print k; CONVFMT = "%.2f"; c[3.14159] = 1; for (k in c) print k }'
+awk 'BEGIN { a["1"] = "s"; print (1 in a), ("01" in a), (1.0 in a) }'
+awk 'BEGIN { for (i = 0; i < 5; i++) a[i]; for (k in a) { delete a[k]; n++ } print n, length(a) }'
+awk 'BEGIN { x["a"] = 1; x["b"] = 2; s = ""; for (k in x) s = s k; print length(s) }'
+awk 'BEGIN { print length() }' < /dev/null
+awk '{ print length() }' <<< 'abc'
+awk 'BEGIN { print substr("héllo wörld", 2, 4), length("ñandú"), index("ñandú", "d") }'
+awk 'BEGIN { printf "%c|%c|%5c|\n", 256, 8364, "x" }'
+awk 'BEGIN { printf "%-5s|%5s|\n", "é", "ü" }'
+awk 'BEGIN { print "a" > "/dev/stdout"; print "b" }'
+awk 'BEGIN { x = "A"; x = x x; x = x x; print x }'
+awk 'BEGIN { print 1 2 3, 1 " " 2, -1 -1, 1 - -1 }'
+awk 'BEGIN { print 1==1, 1<2<3, 3>2>1, "x" > "y" }'; echo; awk 'BEGIN { close("y"); getline l < "y"; print l }'
+awk 'BEGIN { a = "10"; b = 9; print (a < b), ("10" < 9), (a + 0 < b) }'
+awk '{ print ($1 > $2) }' <<< 'abc 10'
+awk '{ print $1 == $2 }' <<< '1e2 100'
+awk '{ print $1 == $2 }' <<< '0x10 16'
+awk 'BEGIN { $3 = "c"; print NF, "[" $0 "]" }'
+awk '{ $(NF + 2) = "X"; print; print NF }' <<< 'a b'
+awk '{ NF = 0; print "[" $0 "]", NF }' <<< 'a b'
+awk '{ print; NF = 5; print; $7 = ""; print NF }' OFS=, <<< 'a b'
+awk '{ sub(/b/, "B", $2); print; print $0 }' <<< 'abc bcd'
+awk '{ gsub(/x/, "y", $3); print }' OFS=- <<< 'a b c'
+awk '{ $2 = $2; print }' OFS=- <<< 'a b c'
+awk 'BEGIN { s = "foo.bar"; sub("\\.", "-", s); print s; t = "a&b"; sub(/&/, "and", t); print t }'
+awk 'BEGIN { s = "hello"; sub(/l+/, "[&][\\&][\\\\&]", s); print s }'
+awk 'BEGIN { s = "path/to/file"; n = gsub("/", "\\", s); print n, s }'
+awk 'BEGIN { s = "aaa"; print gsub(/^a/, "b", s), s }'
+awk 'BEGIN { s = "abcabc"; print gsub(/b|bc/, "X", s), s }'
+awk 'BEGIN { print toupper(substr("word", 1, 1)) substr("word", 2) }'
+awk '{ printf "%s%s", (NR > 1 ? "," : ""), $1 } END { print "" }' fruit.txt
+awk '!seen[$0]++' fruit.txt
+awk '{ a[NR] = $1 } END { n = asort(a); print a[1], a[n] }' numbers.txt
+awk '{ s += $1; ss += $1 * $1 } END { m = s / NR; printf "mean %.2f sd %.2f\n", m, sqrt(ss / NR - m * m) }' numbers.txt
+awk 'NR == 1 { max = min = $1 } { if ($1 > max) max = $1; if ($1 < min) min = $1 } END { print min, max }' numbers.txt
+awk '{ print length($0), $0 }' words.txt
+awk '{ $1 = toupper(substr($1, 1, 1)) substr($1, 2) } 1' words.txt
+awk 'BEGIN { while ("echo x y z" | getline) n += NF; print n }'
+awk '{ print NR, NF, $1 }' RS= poem.txt
+awk 'BEGIN { RS = "\n\n" } { print NR ": " substr($0, 1, 10) }' poem.txt
+awk 'BEGIN { RS = "e" } END { print NR, RT }' fruit.txt
+awk -v RS=' ' '{ print }' <<< 'one two three'
+awk -v FS=, -v OFS='\t' '{ $1 = $1 } 1' data/sales.csv
+awk -F, -v OFS=, '{ print $2, $1 }' data/sales.csv
+awk -F: '$3 >= 1000 { print $1 }' /etc/passwd
+awk -F: '{ shells[$NF]++ } END { for (s in shells) print s, shells[s] }' /etc/passwd
+awk '{ ip[$1]++ } END { for (i in ip) print ip[i], i }' access.log
+awk '{ bytes += $10 } END { print bytes }' access.log
+awk '$9 >= 400 { print $9, $7 }' access.log
+awk 'BEGIN { printf "%s %s\n", strftime("%Y", 0), strftime("%H:%M", 3600 * 5 + 60 * 7) }'
+awk 'BEGIN { print srand(7), srand(9), srand(); r = srand(); print (r > 1700000000) }'
+awk 'BEGIN { srand(42); print rand(), rand(); srand(42); print rand() }'
+awk 'BEGIN { srand(1); for (i = 0; i < 5; i++) printf "%d ", int(rand() * 100); print "" }'
+awk 'BEGIN { print int(3.999), int(-0.5), int("4.7xyz"), int("") }'
+awk 'BEGIN { printf "%.3e %.10g %g %g\n", 123456, 1/3, 1e-5, 123456.7 }'
+awk 'BEGIN { printf "%i|%5.1s|%-+5d|%+.2e\n", "42abc", "xyz", 3, 12345 }'
+awk 'BEGIN { x = sprintf("%c", ""); print length(x) }'
+awk 'BEGIN { OFMT = "%.2f"; x = 3.14159; print x; y = x ""; print y; print x + 0 }'
+awk 'BEGIN { CONVFMT = "%d"; a = 3.9; b = a ""; print b }'
+awk 'BEGIN { getline x < "fruit.txt"; getline y < "fruit.txt"; print x, y; close("fruit.txt"); getline z < "fruit.txt"; print z }'
+awk 'BEGIN { while ((getline < "numbers.txt") > 0) s += $1; print s, NR, FNR }'
+awk '{ while ((getline line) > 0) last = line } END { print NR, last }' fruit.txt
+awk 'END { getline; print "x" $0 "x"; print (getline) }' fruit.txt
+awk 'BEGIN { "echo 2026" | getline y; print (y > 2000) }'
+awk 'BEGIN { printf "a\n" | "read x; echo [$x]"; printf "b\n" | "read x; echo [$x]" }' | awk 1
+awk 'BEGIN { system(""); print "ok" }'
+awk 'BEGIN { print system("true"), system("false"), system("exit 7") }'
+awk 'BEGIN { print length(ENVIRON) > 0, ("PATH" in ENVIRON) }'
+awk 'BEGIN { print PROCINFO["version"], PROCINFO["uid"] }'
+awk 'BEGIN { print ARGV[1]; ARGV[1] = "" } { n++ } END { print n }' nope fruit.txt
+awk 'BEGIN { ARGV[1] = "numbers.txt"; ARGC = 2 } END { print NR }' fruit.txt
+awk 'BEGIN { ARGV[2] = "fruit.txt"; ARGC = 3 } END { print NR }' numbers.txt
+awk 'function f(a,   i) { i = a * 2; return i } BEGIN { print f(4), i "" }'
+awk 'function g(arr) { return length(arr) } BEGIN { x[1]; x[2]; print g(x) }'
+awk 'function h(n) { if (n <= 0) return; print n; h(n - 1) } BEGIN { h(3) }'
+awk 'function add(a, b) { return a + b } BEGIN { print add(1), add(1, 2) }'
+awk 'func old(x) { return x * 3 } BEGIN { print old(5) }'
+awk 'function f(x) { x[1] = 1 } BEGIN { f(1) }'
+awk 'function f(f) { return 1 } BEGIN { print f(1) }'
+awk 'BEGIN { x = 1; print x++ + ++x, x }'
+awk 'BEGIN { a = 1; b = 2; print a " " b, a b, a+b "" }'
+awk 'BEGIN { print index("foo", ""), substr("", 1), length(12.50) }'
+awk 'BEGIN { print 3 " " 4 == 3 " " 4 }'
+awk 'BEGIN { print (1, 2) in a }'
+awk 'BEGIN { print 1; exit; print 2 }'
+awk 'BEGIN { exit -1 }'; echo "status $?"
+awk 'BEGIN { exit 256 + 3 }'; echo "status $?"
+awk 'BEGIN { exit "2abc" }'; echo "status $?"
+awk 'BEGIN { print "unterminated }'
+awk 'BEGIN { print ( 1 }'
+awk 'BEGIN { if (1) }'
+awk '{ print $1 } }'
+awk 'BEGIN { x = "a" ~ "[" }'
+awk 'BEGIN { print 1 } @'
+awk 'BEGIN { printf }'
+awk 'BEGIN { getline < "fruit.txt" "x"; print }'
+printf '{ print $1\n' > e.awk; awk -f e.awk fruit.txt
+printf 'BEGIN { x = 1/0 }\n' > z.awk; awk -f z.awk
+awk 'BEGIN { print substr("hello", 2, 3) }' extra args here
+awk -- 'BEGIN { print "dashdash" }'
+awk -F: -- '{ print $1; exit }' /etc/passwd
+awk -f /dev/stdin fruit.txt <<< '{ n++ } END { print n }'
+awk -v OFS=: 'BEGIN { $0 = "a b c"; $1 = $1; print }'
+awk -i nope.awk 'BEGIN {}'
+awk -l ordchr 'BEGIN {}'
+awk -l nosuch 'BEGIN {}'
+awk '@load "ordchr"; BEGIN { print ord("A"), chr(66) }'
+awk '@load "nosuch"; BEGIN { }'
+awk '@include "nosuch"; BEGIN { }'
+printf 'function twice(x) { return 2 * x }\n' > lib.awk; awk '@include "lib"; BEGIN { print twice(21) }'
+printf 'function twice(x) { return 2 * x }\n' > lib.awk; awk -i lib.awk 'BEGIN { print twice(4) }'
+awk 'BEGIN { x = /(abc/ }'
+awk 'BEGIN { x = /abc)/; print "ok" }'
+awk 'BEGIN { x = /a{2/ }'
+awk 'BEGIN { x = "a" ~ "(" }'
+awk 'BEGIN { x = "a" ~ "[[:foo:]]" }'
+awk 'BEGIN { x = /[[:foo:]]/ }'
+awk 'BEGIN { x = /[abc/ }'
+awk 'BEGIN { print 1==2==3 }'
+awk 'BEGIN { x = 1 <2 <3 }'
+awk 'BEGIN { OFMT = "%d"; print 3.5 }'
+awk 'function f(a) { a = 1; a[1] = 2 } BEGIN { f() }'
+awk 'function f(a) { a[1] = 2; a = 1 } BEGIN { f() }'
+awk 'BEGIN { getline x < "/tmp"; print "r" (getline y < "/tmp"), ERRNO }'
+awk 'BEGIN { print "a" > "/dev/null"; print "ok" }'
+awk 'BEGIN { printf "%s %s", 1 }'
+awk 'BEGIN { print 1 } }'
+
+# --- batch 3: everyday idioms and more corners
+awk '{ print $2 }' data/big.log | awk '{ c[$1]++ } END { for (k in c) print k, c[k] }'
+awk 'END { print NR, $0 }' data/big.log
+awk '/ERROR/ { n++ } END { print n + 0 }' data/big.log data/app.log
+awk '{ print length }' fruit.txt | awk '{ s += $1 } END { print s }'
+awk -F'|' '{ print $2 }' <<< 'a|b|c'
+awk -F'\\|' '{ print $2 }' <<< 'a|b|c'
+awk -F'[|]' '{ print $3 }' <<< 'a|b|c'
+awk -F. '{ print $2 }' <<< 'www.example.com'
+awk 'BEGIN { FS = "." } { print $1 }' <<< 'x.y'
+awk 'BEGIN { n = split("a|b|c", p, "|"); print n, p[2] }'
+awk 'BEGIN { n = split("a.b.c", p, /./); print n }'
+awk 'BEGIN { n = split("2026-12-16", d, "-"); print d[3] "/" d[2] "/" d[1] }'
+awk 'BEGIN { s = "a.b"; print (s ~ "a\\.b"), (s ~ "a\.b") }'
+awk -v 're=^b' '$0 ~ re' fruit.txt
+awk -v 'path=C:\\dir' 'BEGIN { print path }'
+awk 'BEGIN { IGNORECASE = 1; print index("Hello", "LL"), ("ABC" == "abc"), split("aXbxc", p, "x") }'
+awk 'BEGIN { IGNORECASE = 1; s = "Hello"; gsub(/l/, "L", s); print s; print match("xHELLO", /hel/) }'
+awk 'BEGIN { print substr(12345, 2, 3) + 1, length(0.5) }'
+awk 'BEGIN { printf("%s-%s\n", "a", "b"); print("x", "y") }'
+awk 'BEGIN { print(1)(2) }'
+awk 'BEGIN { print -1 " " -1 }'
+awk 'BEGIN { x = "5"; y = x + 0; print (x == 5), (x == "5.0"), (y == "5.0") }'
+awk '{ print ($1 == 5), ($1 == "5.0") }' <<< '5.0'
+awk 'function qsort(A, left, right,   i, last) { if (left >= right) return; swap(A, left, left + int((right-left+1)*rand())); last = left; for (i = left+1; i <= right; i++) if (A[i] < A[left]) swap(A, ++last, i); swap(A, left, last); qsort(A, left, last-1); qsort(A, last+1, right) } function swap(A, i, j,   t) { t = A[i]; A[i] = A[j]; A[j] = t } { a[NR] = $1 } END { qsort(a, 1, NR); for (i = 1; i <= NR; i++) printf "%s ", a[i]; print "" }' numbers.txt
+awk 'function f(n) { if (n > 2) exit 5; f(n + 1) } BEGIN { f(0) } END { print "end" }'; echo "status $?"
+awk '{ NF--; print }' <<< 'a b c'
+awk '{ $NF = ""; NF--; print NF, $0 }' <<< 'a b c'
+awk '{ $1 = ""; sub(/^ /, ""); print }' <<< 'drop the first'
+awk 'BEGIN { ENVIRON["FOO"] = "bar"; print ENVIRON["FOO"]; system("echo [$FOO]") }'
+awk -v NR=10 '{ print NR }' <<< 'x'
+awk '{ print NR }' NR=5 - <<< 'x'
+awk 'BEGIN { printf "%s\n", "file" > "p.txt"; printf "%d\n", 2 >> "p.txt"; close("p.txt"); while ((getline l < "p.txt") > 0) print l }'
+awk 'BEGIN { print close("never"), fflush("never") }'
+awk 'BEGIN { print "x" > "a.txt"; print close("a.txt"), close("a.txt") }'
+awk '{ print > "/dev/stderr" } END { print "done" }' numbers.txt 2>/dev/null
+awk 'BEGIN { getline l < "/etc/hostname"; print l }'
+awk '{ getline line < FILENAME; print $0, line }' fruit.txt
+awk 'BEGIN { while ((getline line < ARGV[1]) > 0) n++; print n }' numbers.txt
+awk 'NR == 1, /^$/' poem.txt
+awk '/^$/ { n++; next } { p[n] = p[n] $1 " " } END { for (i = 0; i <= n; i++) print i, p[i] }' poem.txt
+awk 'BEGIN { a["x"] = 1; for (k in a) delete a[k]; print length(a) }'
+awk 'BEGIN { a[1]; a[2]; for (k in a) { a[k + 10] = 1 }; print length(a) }'
+awk 'BEGIN { s = "x"; for (i = 0; i < 10; i++) s = s s; print length(s) }'
+awk 'BEGIN { print length("a\tb"), "a\tb", "q\"q", "back\\slash", "\101\x42", "\/" }'
+awk 'BEGIN { print "\a\b\f\v" }' | awk '{ print length }'
+awk "BEGIN { print \"it's\" }"
+awk 'BEGIN { print 1e3 == "1000", 1e3 "" }'
+awk 'BEGIN { x[1] = 1; print length(x), isarray(x) }'
+awk 'BEGIN { print 10 % 3, -10 % 3, 10 % -3, 5.5 % 2 }'
+awk 'BEGIN { print 2 ^ 0.5, (-8) ^ (1/3), 0 ^ 0 }'
+awk 'BEGIN { print 1 / 3 * 3 == 1, 0.1 * 3 == 0.3 }'
+awk 'BEGIN { print length(sprintf("%c", 256)), sprintf("%c", "") == "" }'
+awk 'BEGIN { printf "%o %x %X %#X\n", 64, 3735928559, 48879, 48879 }'
+awk 'BEGIN { printf "|%8.3f|%-8.2e|%08.3f|%+.1f|\n", 3.14159, 31415.9, -3.14159, 2.25 }'
+awk 'BEGIN { printf "%s %d %.2f\n", "1.5", "1.5", "1.5" }'
+awk 'BEGIN { printf "%5.3d|%-05d|%.0d|\n", 7, 7, 0 }'
+awk 'BEGIN { printf "%c", 10 }' | awk 'END { print NR }'
+awk 'BEGIN { RS = "\n|," } { print NR, $0 }' <<< $'a,b\nc'
+awk 'BEGIN { RS = "x" } { print "[" $0 "]" }' <<< 'axbx'
+awk 'BEGIN { RS = "" } END { print NR }' <<< $'\n\n\na\nb\n\n\n\nc\n\n'
+awk 'BEGIN { RS = ""; FS = ":" } { for (i = 1; i <= NF; i++) printf "<%s>", $i; print "" }' <<< $'a:b\nc:d\n\ne'
+awk -v RS='\n\n' 'END { print NR }' poem.txt
+awk 'BEGIN { FS = "," } { $2 = "X"; print }' <<< 'a,b,c'
+awk 'BEGIN { FS = ","; OFS = ";" } { $1 = $1 } 1' <<< 'a,b,c'
+awk '{ print $1 > "out1.txt"; print $1 >> "out1.txt" } END { close("out1.txt"); while ((getline l < "out1.txt") > 0) print "L", l }' <<< $'p\nq'
+awk 'BEGIN { "echo one; echo two" | getline a; "echo one; echo two" | getline b; print a, b }'
+awk 'BEGIN { c = "echo x"; c | getline v; close(c); c | getline w; print v, w }'
+awk 'BEGIN { print "data" | "read l; echo got:$l >&2" }' 2>&1
+awk 'BEGIN { x = 1; x += x += 2; print x }'
+awk 'BEGIN { a = b = c = 4; print a, b, c }'
+awk 'BEGIN { print (x = 5) * 2, x }'
+awk 'BEGIN { $0 = "3 4"; $1 *= 2; $2 ^= 2; print }'
+awk 'BEGIN { n = 3; print n " items", n "" + 1, (n "") + 1 }'
+awk 'BEGIN { print "a" < "B", "a" < "b", "" < "a", "abc" < "abd" }'
+awk 'BEGIN { print index("abc", "c") ? "has" : "no" }'
+awk 'BEGIN { s = "The Quick"; print toupper(s) tolower(s) }'
+awk 'BEGIN { print substr("abcdef", 3); print substr("abcdef", 0); print substr("abcdef", -5, 7) }'
+awk 'BEGIN { str = "a b c"; n = split(str, arr, " "); print n; m = split(" a  b ", arr2, / /); print m }'
+awk 'BEGIN { print match("aaa", /a*/), RLENGTH; print match("xyz", //), RLENGTH }'
+awk 'BEGIN { print gensub(/(.)(.)/, "\\2\\1", "g", "abcdef"), gensub(/x/, "y", "g", "none") }'
+awk 'BEGIN { s = gensub(/a/, "\\\\&", "g", "banana"); print s }'
+awk 'BEGIN { s = "banana"; gsub(/a/, "\\\\&", s); print s }'
+awk 'BEGIN { s = "banana"; gsub(/an/, "<&&>", s); print s }'
+awk 'BEGIN { s = "a b"; gsub(" ", "_", s); print s }'
+awk 'BEGIN { s = "x^y"; gsub(/\^/, "**", s); print s }'
+awk 'BEGIN { s = "1,234,567"; gsub(",", "", s); print s + 1 }'
+awk 'BEGIN { n = patsplit("2026-12-16 10:30", p, /[0-9]+/); print n, p[1], p[5] }'
+awk 'BEGIN { print and(5, 3, 1), xor(1, 2, 4), lshift(3, 2), rshift(-1, 60) }'
+awk 'BEGIN { print strftime("%I %p %M %S %Z %%", 13 * 3600 + 5 * 60 + 9) }'
+awk 'BEGIN { print strftime("%U %V %W %G %g %C %D %R %T %e", 1704067200) }'
+awk 'BEGIN { print strftime("%c|%x|%X|%h|%n|%t|%k|%l|%s", 0) }'
+awk 'BEGIN { print mktime("2026 1 1 0 0 0") - mktime("2025 12 31 0 0 0") }'
+
+# --- batch 4
+awk 'BEGIN { n = split("  a b  ", arr, " ", seps); print n, "[" seps[0] "]", "[" seps[1] "]", "[" seps[2] "]", length(seps) }'
+awk 'BEGIN { n = split("a:b:c", arr, ":", seps); print n, seps[1], seps[2], length(seps) }'
+awk -v FS=: '{ print $1; exit }' /etc/passwd
+printf '{ print FILENAME }\n' > p2.awk; awk -f p2.awk -- numbers.txt | awk 'NR == 1'
+awk 'BEGIN { getline line < "-"; print "got", line }' <<< 'from stdin'
+awk '{ print FILENAME ":" $0 }' - <<< 'dash'
+awk 'BEGIN { delete ARGV[1] } { n++ } END { print n }' nope numbers.txt
+awk '$0 ~ 1' numbers.txt
+awk 'BEGIN { a["x"]; print "x" in a, ("y" in a) }'
+awk 'BEGIN { print "v" > "o" "ut.txt"; close("out.txt"); getline l < "out.txt"; print l }'
+awk 'BEGIN { printf("%d\n", 3) > "f3"; close("f3"); getline l < "f3"; print l + 1 }'
+awk 'BEGIN { print (getline l < "/tmp"), (getline l < "data") }'
+awk '{ NF = -1 }' <<< 'a'
+awk '{ $100 = "x"; print NF }' <<< 'a'
+awk 'BEGIN { printf "%c%c\n", 300, 0x263A }'
+awk 'BEGIN { print toupper(123) + 1, tolower("ÀÉÎ") }'
+awk 'BEGIN { IGNORECASE = 1; FS = "x" } { print $2 }' <<< 'aXbxc'
+awk 'BEGIN { IGNORECASE = 1; FS = "[x]" } { print $2 }' <<< 'aXbxc'
+awk -v RS= '{ print NR ": " $1 }' poem.txt
+awk 'BEGIN { ORS = "!\n" } { print > "ors.txt" } END { close("ors.txt"); while ((getline l < "ors.txt") > 0) print l }' <<< 'q'
+awk 'BEGIN { print x; print typeof(x) }'
+awk 'BEGIN { FIELDWIDTHS = "2:3 2" } { print $1 "|" $2 }' <<< 'abcdefghij'
+awk 'BEGIN { FIELDWIDTHS = "3 *" } { print $2 }' <<< 'abcdefghij'
+awk '{ print $1 }' FS=, people.csv | awk 'NR == 2'
+awk 'BEGIN { x = "abc"; print x ~ "b", x ~ /^a/, "b" ~ x }'
+awk 'BEGIN { print length(a = "xyz"), a }'
+awk 'BEGIN { s = "x"; s = s "y" s; print s }'
+awk 'BEGIN { print "a" "b" > "/dev/stdout" }'
+awk 'BEGIN { printf "%s|%s|%s\n", 1e300 * 10, -1e300 * 10, 1e300 * 1e300 - 1e300 * 1e300 }'
+awk 'BEGIN { print int("0x1A"), int("1e2"), int(" 12 "), "3" * "4" }'
+awk 'BEGIN { print 0.1 + 0.7, 1.1 * 3, 1e21, 1e-300 * 1e-300 }'
+awk 'BEGIN { x = 1e21; print x "", x + 0 }'
+awk 'BEGIN { CONVFMT = "%.3g"; a[1/3] = 1; for (k in a) print k }'
+awk 'BEGIN { OFS = "-"; $0 = "a b c"; $1 = $1; print; print $0 }'
+awk 'BEGIN { $0 = "a b c"; NF = NF; OFS = ":"; print; $1 = $1; print }'
+awk '{ print NF ":" $1 }' <<< $'\t  tab\tlead '
+awk 'NF > 0 { last = $0 } END { print last }' poem.txt
+awk 'BEGIN { while ((getline line < "poem.txt") > 0) if (line == "") blank++; print blank }'
+awk '/^And/ { print NR; exit } END { print "end" }' poem.txt
+awk 'BEGIN { if (!(3 in a)) print "absent"; if (length(a) == 0) print "empty" }'
+awk 'BEGIN { a[1] = 1; b = a[1] a[2]; print length(a) }'
+awk 'BEGIN { n = split("c b a", x); asort(x, y); print x[1], y[1], length(y) }'
+awk 'BEGIN { a["x"] = 3; a["y"] = 1; asort(a); for (i = 1; i <= 2; i++) print i, a[i] }'
+awk 'BEGIN { a[1] = "b"; a[2] = 10; a[3] = "a"; a[4] = 2; n = asort(a); for (i = 1; i <= n; i++) printf "%s ", a[i]; print "" }'
+awk 'BEGIN { a["10"]; a["9"]; a["x"]; n = asorti(a, b); for (i = 1; i <= n; i++) printf "%s ", b[i]; print "" }'
+awk 'BEGIN { PROCINFO["sorted_in"] = "@ind_num_asc"; a[10]; a[9]; a[100]; for (k in a) printf "%s ", k; print "" }'
+awk 'function cmp(i1, v1, i2, v2) { return v2 - v1 } BEGIN { PROCINFO["sorted_in"] = "cmp"; a["p"] = 1; a["q"] = 3; a["r"] = 2; for (k in a) printf "%s ", k; print "" }'
+awk 'BEGIN { printf "%s\n", substr("abc", 2, 0) "|" substr("abc", 4, 1) "|" substr("abc", 3, 100) }'
+awk 'BEGIN { print index("", ""), index("a", ""), length() }' < /dev/null
+awk 'BEGIN { s = "AbC"; if (s ~ /^[[:upper:]][[:lower:]][[:upper:]]$/) print "pattern ok" }'
+awk 'BEGIN { print "a1" ~ /^[[:alpha:]][[:digit:]]$/, " " ~ /[[:blank:]]/, "_" ~ /\w/, "-" ~ /\W/, "x" ~ /[^[:space:]]/ }'
+awk 'BEGIN { print "foo.bar" ~ /foo[.]bar/, "foo-bar" ~ /foo[.]bar/, "a]b" ~ /a[]]b/, "a\\b" ~ /a\\b/ }'
+awk 'BEGIN { print "ab" ~ /a?b/, "b" ~ /^a?b$/, "aab" ~ /^a+b$/, "abab" ~ /^(ab)+$/, "abc" ~ /^(ab|cd)c$/ }'
+awk 'BEGIN { print match("the cat sat", /[cs]at/), RSTART, RLENGTH, substr("the cat sat", RSTART, RLENGTH) }'
+awk 'BEGIN { s = "one two three"; while (match(s, /[a-z]+/)) { print substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH) } }'

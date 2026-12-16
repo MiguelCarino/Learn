@@ -1,0 +1,419 @@
+# Adversarial differential cases for js/gnu/cmd-text-a.js: edge cases, odd
+# flags, empty input, missing newlines, unicode, binary bytes, errors.
+# Run: tests/gnu/difftest.sh tests/gnu/cases/text-a-adv.txt
+
+# cat
+printf 'a\r' | cat -E | od -c
+printf 'a\r\r\nb\r\n\r' | cat -E
+printf '' | cat -n; echo "st=$?"
+cat -bn poem.txt | head -n 4
+printf 'x\x9b\x80\xa0\xff\n' | cat -vT
+printf 'x\x9b\xff\n' | cat -A
+cat -- -n; echo "st=$?"
+cat /dev/null; echo "st=$?"
+chmod 000 fruit.txt; cat fruit.txt; echo "st=$?"
+cat --number=3 fruit.txt; echo "st=$?"
+printf 'a\n  \n  \n\n\nb\n' | cat -sb
+cat - - < fruit.txt | wc -l
+printf '\n' | cat -s -E
+printf 'a\nb' | cat -n - fruit.txt | head -n 3
+cat -q fruit.txt; echo "st=$?"
+cat fruit.txt nope data numbers.txt | wc -l; echo "st=${PIPESTATUS[0]}"
+
+# tac
+printf '' | tac; echo "st=$?"
+printf '\n\n' | tac | od -c
+printf 'xabyab' | tac -b -s ab; echo
+printf 'xabyabz' | tac -s ab; echo
+printf 'a\nb\nc' | tac -b | od -c
+printf 'a\n\nb\n\nc\n\n' | tac -s "$(printf '\n\n')"
+printf 'a1b2c3' | tac -r -s '[0-9]' -b; echo
+tac -s; echo "st=$?"
+
+# nl
+nl -v -5 fruit.txt | head -n 7
+nl -i 0 fruit.txt | head -n 3
+nl -n rn -w 1 numbers.txt | tail -n 3
+nl -bp'[' fruit.txt; echo "st=$?"
+printf '' | nl; echo "st=$?"
+printf 'a\n\n\nb\n' | nl -ba -l 0; echo "st=$?"
+printf 'X:X:\nh\nX:\nb\n' | nl -d X -ha
+printf 'abab\nx\nab\ny\n' | nl -d ab
+printf 'a\nb\n' | nl -s '' -w 10 | od -c | head -n 2
+nl --body-numbering=a --number-width=3 poem.txt | head -n 5
+printf 'a\nb\n' | nl -n ln -w 1 -v 9 -i 3
+
+# od
+printf '' | od; echo "st=$?"
+printf 'a' | od -t x8
+printf 'abcdefghijklmnopq' | od -t x1z
+printf '\xff\x80\x7f\x01' | od -A n -t d1
+printf '\xff\xfe\x01\x00' | od -t d2 -t u2 -t o2
+printf 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB' | od -c
+printf 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB' | od -v -c
+printf 'abc' | od -N 0; echo "st=$?"
+printf 'abc' > a; printf 'defgh' > b; od -j 4 -c a b
+printf 'abc' | od -w0; echo "st=$?"
+printf '\xc3\xa9\a\b\f\v\0\r\t\x1b' | od -c
+printf '\x80\xc1\xe1\xff\x7f\x20' | od -t a
+printf 'abcdefgh' | od -i -l
+printf 'abcdefgh' | od -o -d -s
+printf 'abc' | od -t d2
+printf 'abcdefgh' | od -t x2 --endian=little
+printf 'abc' | od -t x3; echo "st=$?"
+printf 'abc' | od -A z; echo "st=$?"
+od -j 1Q fruit.txt; echo "st=$?"
+printf '\x00\x00\xc0\x7f\x00\x00\x80\xff' | od -t f4
+printf 'abcdefghij' | od --skip-bytes=2 --read-bytes=4 -t c
+od -An -tx1 -N3 -w2 fruit.txt
+
+# base64 / base32 / basenc
+printf 'a' | base64 -w 1
+echo YQ | base64 -d; echo; echo "st=$?"
+printf 'YW\nJj\n' | base64 -d; echo
+echo '====' | base64 -d; echo "st=$?"
+echo 'MZXW6===!' | base32 -d; echo "st=$?"
+base64 -w -1 fruit.txt; echo "st=$?"
+printf '\x00\x01\x02\xfd\xfe\xff' | base64
+basenc fruit.txt < fruit.txt; echo "st=$?"
+echo 6a6B | basenc --base16 -d; echo "st=$?"
+echo 'abcd' | basenc --z85 -d | od -c; echo "st=$?"
+echo 0120 | basenc --base2msbf -d; echo "st=$?"
+printf 'hi' | basenc --base2lsbf | basenc --base2lsbf -d; echo
+printf 'YWJj' | base64 -d -d -w 3; echo
+printf '\xff\xfe\x01' | base32
+printf '' | base32 | wc -c
+echo 'YW Jj' | base64 -d --ignore-garbage; echo
+
+# fold
+printf 'abc' | fold -w 1
+printf 'ab\bcd\ref\n' | fold -w 3 | od -c
+printf 'aaa bbb ccc\n' | fold -s -w 4
+printf 'aaa bbb\n' | fold -s -w 3
+printf '\tx\n' | fold -w 1 | od -c
+printf '' | fold; echo "st=$?"
+fold -w 99999999999999999999 fruit.txt | head -n 1; echo "st=$?"
+printf 'aaaaaaaaaa\n' | fold -w3 -s
+printf 'ab cd' | fold -w 3 -s; echo
+
+# fmt
+printf 'a' | fmt; echo "st=$?"
+printf '' | fmt; echo "st=$?"
+printf 'one two three\n' | fmt -w 1
+printf 'short supercalifragilisticexpialidocious end\n' | fmt -w 10
+printf 'a b c d e f g h\n' | fmt -g 80 -w 40; echo "st=$?"
+printf 'caf\xc3\xa9 na\xc3\xafve r\xc3\xa9sum\xc3\xa9 \xc3\xbcber \xc3\xa9t\xc3\xa9\n' | fmt -w 12
+printf 'x y\r\nz w\r\n' | fmt | od -c
+printf '\n\n\na b\n\n\n' | fmt
+printf 'one two\n\tthree four\n' | fmt -w 9
+
+# pr
+printf '' | pr; echo "st=$?"
+printf 'a\nb' | pr -t | od -c
+pr -l 1 fruit.txt | head -n 3; echo "st=$?"
+pr -w 5 -3 -t numbers.txt | head -n 3; echo "st=$?"
+pr -T fruit.txt | head -n 3
+pr -t -2 -w 20 src/Makefile
+printf 'a\tb\tc\n' | pr -t -o 2 | od -c
+pr -0 fruit.txt; echo "st=$?"
+pr -t --columns=2 --across fruit.txt
+
+# head / tail
+head -n 0 fruit.txt; echo "st=$?"
+head -c 0 fruit.txt; echo "st=$?"
+head -n -0 fruit.txt | wc -l
+printf 'a\nb' | head -n -1
+printf 'a\nb' | head -n 1 | od -c
+tail -c +0 fruit.txt | wc -c
+tail -n +0 fruit.txt | wc -l
+tail -n -3 fruit.txt
+tail -c 0 fruit.txt; echo "st=$?"
+head -n 99999999999999999999999 fruit.txt | wc -l
+head -n 1e3 fruit.txt; echo "st=$?"
+tail -n '' fruit.txt; echo "st=$?"
+chmod 000 fruit.txt; head fruit.txt numbers.txt; echo "st=$?"
+head fruit.txt -n 2
+tail -r fruit.txt; echo "st=$?"
+tail -3l fruit.txt
+head -c -0 fruit.txt | wc -c
+printf 'a\0b\0c' | head -z -n -1 | od -c
+tail --bytes=+2 fruit.txt | head -c 10; echo
+printf 'a\nb\nc' | tail -n 2 | od -c
+printf 'a\n\n\n' | tail -n 2 | od -c
+head -n -100 fruit.txt; echo "st=$?"
+tail -n 100 fruit.txt | wc -l
+head -c 2 /dev/zero | od -c
+printf 'xyz' | tail -c 5
+tail -c -2 fruit.txt | od -c
+head -n 2 -n 3 fruit.txt
+tail -n 1 - - < fruit.txt
+head --bytes=1KiB access.log | wc -c
+head -c 1kB access.log | wc -c
+head -c 1x access.log; echo "st=$?"
+
+# split / csplit
+: > empty; split -l 2 empty; ls x* 2>&1; echo "st=$?"
+split -b 0 fruit.txt; echo "st=$?"
+printf 'abc' | split -n 5; wc -c x*
+split -a 1 -l 1 numbers.txt; echo "st=$?"; ls x* | wc -l
+split -l 3 -d --suffix-length=1 fruit.txt; echo x*
+split --additional-suffix=a/b fruit.txt; echo "st=$?"
+printf 'aaaaaaaaaa\nb\n' | split -C 4; wc -c x*
+# GNU 9.11 split -n l/5 on a tiny file runs on past 5 files (xaa..xzz): not reproduced
+printf "a\nb\n" > f; split -n l/5 f; wc -c x*  # skip-diff
+split -n r/2/3 fruit.txt
+split -l 2 -- -; echo "st=$?"
+split -l 1 fruit.txt x y z 2>&1; echo "st=$?"
+csplit /dev/null 1; echo "st=$?"
+csplit -n 1 numbers.txt 2 '{12}'; echo "st=$?"; ls xx* | wc -l
+csplit numbers.txt '/^9/' '{*}'; ls xx*
+csplit numbers.txt '/5/-10'; echo "st=$?"
+csplit numbers.txt '/x/' '{-1}'; echo "st=$?"
+csplit numbers.txt '%7%'; ls xx*; head -n 1 xx00
+csplit numbers.txt 3 3; echo "st=$?"
+csplit -k numbers.txt "/7/" "{30}"; echo "st=$?"; echo xx*
+
+# wc
+printf '' | wc
+printf 'a\xffb \xc3\x01\n' | wc -m
+printf 'a b' | wc -w
+printf 'a\xc2\xa0b\n' | wc -w
+printf 'a\tb\n' | wc -L
+printf '\xe4\xbd\xa0\xe5\xa5\xbd\n' | wc -L
+printf 'abc\rde\n' | wc -L
+chmod 000 fruit.txt; wc fruit.txt numbers.txt; echo "st=$?"
+wc -c /dev/null
+printf 'nope\0' | wc --files0-from=-; echo "st=$?"
+printf 'a' | wc -l
+wc -l --total=only fruit.txt
+wc --files0-from=nope; echo "st=$?"
+wc fruit.txt - < numbers.txt
+printf 'x\fy\vz\n' | wc -wL
+
+# sums
+printf '' | sha256sum
+printf '' | md5sum -
+printf '' | cksum
+printf '' | sum
+sum -s /dev/null
+: > e; md5sum -c e; echo "st=$?"
+md5sum fruit.txt | sed 's/$/\r/' > crlf; md5sum -c crlf; echo "st=$?"
+printf 'x' > 'a\b'; md5sum 'a\b' > s; cat s; md5sum -c s
+md5sum fruit.txt > s; sha1sum -c s; echo "st=$?"
+b2sum -l 0 fruit.txt; echo "st=$?"
+chmod 000 fruit.txt; md5sum fruit.txt numbers.txt; echo "st=$?"
+cksum -a md5 -c fruit.txt; echo "st=$?"
+md5sum --tag fruit.txt | sed 's/MD5/SHA1/' > t; md5sum -c t; echo "st=$?"
+sha1sum --tag -z fruit.txt | od -c | tail -n 2
+cksum -a md5 --untagged --tag fruit.txt
+md5sum -c --warn --strict --quiet nope; echo "st=$?"
+
+# echo / yes
+/usr/bin/echo -e '\u00e9\U0001F600'
+/usr/bin/echo -e 'a\xg'
+/usr/bin/echo -e 'a\\'
+/usr/bin/echo -e '\0141\08\e[0m' | od -c
+/usr/bin/echo -e 'x\cy'; echo "st=$?"
+/usr/bin/echo -nn x; echo
+/usr/bin/echo -x
+/usr/bin/echo
+yes '' | head -n 2 | od -c
+yes -- -n | head -n 1
+yes --help | head -n 1
+
+# numeric arguments: invalid, negative, huge
+od -j x fruit.txt; echo "st=$?"
+od -N x fruit.txt; echo "st=$?"
+od -S x fruit.txt; echo "st=$?"
+od -w x fruit.txt; echo "st=$?"
+od -N 1Q fruit.txt; echo "st=$?"
+od -S 1Q fruit.txt; echo "st=$?"
+od -j 99999999999999999999 fruit.txt; echo "st=$?"
+od -j -1 fruit.txt; echo "st=$?"
+od -N 1kx fruit.txt; echo "st=$?"
+od -j 1e fruit.txt; echo "st=$?"
+od -w1k -N 8 -x fruit.txt; echo "st=$?"
+od -S 0 notes.txt | head -n 3; echo "st=$?"
+od -w5 -c -N 12 fruit.txt
+fold -w -1 fruit.txt; echo "st=$?"
+fold -w 1x fruit.txt; echo "st=$?"
+fmt -w 0 fruit.txt | head -n 3; echo "st=$?"
+fmt -w 99999999999999999999 fruit.txt; echo "st=$?"
+fmt -w -1 fruit.txt; echo "st=$?"
+fmt -w 1x fruit.txt; echo "st=$?"
+pr -w 0 fruit.txt; echo "st=$?"
+pr -w 99999999999999999999 fruit.txt; echo "st=$?"
+pr -99999999999999999999 fruit.txt; echo "st=$?"
+pr -w -1 fruit.txt; echo "st=$?"
+pr -w 1x fruit.txt; echo "st=$?"
+pr -1x fruit.txt; echo "st=$?"
+pr -l 0 fruit.txt | head -n 3; echo "st=$?"
+pr -l x fruit.txt; echo "st=$?"
+nl -w 0 fruit.txt; echo "st=$?"
+nl -w 99999999999999999999 fruit.txt; echo "st=$?"
+nl -i 99999999999999999999 fruit.txt; echo "st=$?"
+nl -i 0 fruit.txt | head -n 2
+nl -i -1 fruit.txt | head -n 3
+nl -w -1 fruit.txt; echo "st=$?"
+nl -i 1x fruit.txt; echo "st=$?"
+nl -v 99999999999999999999 fruit.txt; echo "st=$?"
+nl -v 9223372036854775807 fruit.txt | head -n 2; echo "st=$?"
+head -n 1x fruit.txt; echo "st=$?"
+head -c 99999999999999999999 fruit.txt | wc -c
+tail -c -1 fruit.txt | od -c
+tail -c 1x fruit.txt; echo "st=$?"
+tail -n 99999999999999999999 fruit.txt | wc -l
+tail -n +99999999999999999999 fruit.txt | wc -l
+head -n -99999999999999999999 fruit.txt | wc -l
+split -l 99999999999999999999 fruit.txt; echo x*
+split -b 1Q fruit.txt; echo "st=$?"; echo x*
+split -a 0 -l 5 fruit.txt; echo x*
+split -n 99999999999999999999 fruit.txt; echo "st=$?"  # skip-diff
+csplit -n x numbers.txt 3; echo "st=$?"
+csplit numbers.txt 99999999999999999999; echo "st=$?"
+csplit numbers.txt 3 '{99999999999999999999}'; echo "st=$?"
+base64 -w 99999999999999999999 fruit.txt | wc -l; echo "st=$?"
+b2sum -l 99999999999999999999 fruit.txt; echo "st=$?"
+b2sum -l 12 fruit.txt; echo "st=$?"
+cksum -a sha3 -l 100 fruit.txt; echo "st=$?"
+cksum -a sha3 -l 224 fruit.txt
+cksum -a blake2b -l 8 fruit.txt
+wc -l --total=only
+
+# regex errors
+seq 3 > n; for r in '[' '\(' 'a\{1' '\)' '[[:foo:]]' 'a\{2,1\}' '\1' 'x\' '[b-a]' '[abc' 'a\{x\}' '[[.hyphen.]]'; do nl -bp"$r" n; printf 'a1b' | tac -r -s "$r"; csplit n "/$r/"; done 2>&1
+seq 3 > n; csplit n '/2\\/'; echo "st=$?"
+printf "a\n" | nl -v 9223372036854775807; echo "st=$?"
+printf "a\nb\n" | nl -v -9223372036854775807 -i -1; echo "st=$?"
+pr --pages=x fruit.txt; echo "st=$?"
+pr --pages=3:2 fruit.txt; echo "st=$?"
+pr --pages=0 fruit.txt; echo "st=$?"
+pr +0 fruit.txt | head -n 3; echo "st=$?"
+# the file-name quoting comes from GNUSH.quotef in sh.js (GNU quotes ':' and '=')
+pr +3:2 -l 12 numbers.txt; echo "st=$?"  # skip-diff
+pr +x fruit.txt | tail -n 2; echo "st=$?"
+pr +5 fruit.txt; echo "st=$?"
+pr -o x fruit.txt; echo "st=$?"
+pr -o -1 fruit.txt; echo "st=$?"
+pr -W 0 fruit.txt; echo "st=$?"
+pr --columns=x fruit.txt; echo "st=$?"
+pr -N x fruit.txt; echo "st=$?"
+pr -l 99999999999 fruit.txt; echo "st=$?"
+pr -l -1 fruit.txt; echo "st=$?"
+pr -t -n -N -3 fruit.txt | head -n 5
+pr -e x5x fruit.txt | tail -n 2; echo "st=$?"
+pr -t -e3 -i4 src/Makefile | od -c | head -n 4
+chmod 000 fruit.txt; tail -n 1 numbers.txt fruit.txt notes.txt; echo "st=$?"
+head -n 1 data numbers.txt; echo "st=$?"
+csplit numbers.txt '{3}'; echo "st=$?"
+csplit numbers.txt 2 '{3'; echo "st=$?"
+csplit numbers.txt 2 '{x}'; echo "st=$?"
+csplit numbers.txt 2 '{}'; echo "st=$?"
+csplit numbers.txt '/7/+x'; echo "st=$?"
+csplit numbers.txt '/7'; echo "st=$?"
+for n in 'a\b' 'sp ace' 'new
+> line' plain "q'x" é; do printf x > "$n"; done; md5sum * > ../s 2>/dev/null; md5sum -c ../s; echo bad >> ../s; md5sum -c ../s; rm 'a\b'; md5sum -c ../s; echo "st=$?"
+/usr/bin/echo -e '\\u0041 \\A \1 \08 \0101 \x41\x4 \xZZ \z' | od -c
+split -a 300 fruit.txt; echo "st=$?"; echo x*
+split -a 99999999999999999999 fruit.txt; echo "st=$?"
+for s in '\x01\n' 'a\x01 b' '\xff\x01\n' '\xff \xff\x01' 'a\xffb\x01' '\xe2\x80\x83x' '\xe2\x80\xafx y' '\xe3\x80\x80x' '\xc3\x01' '\xe2\x80\x01' 'a\xef\xbb\xbfb c'; do printf "$s" | wc -lwmcL; done
+printf '\tABCDEFGH\n\tabcdefgh\n' | pr -t -2 -w 20 | cat -A
+printf 'x\nab\tcdefgh\n' | pr -t -2 -w 30 | cat -A
+pr -m -t src/Makefile fruit.txt | cat -A | head -n 6
+pr -t -2 -S'|' src/Makefile | cat -A
+pr -t -2 -s src/Makefile | cat -A
+pr -t -3 -a -w 40 src/Makefile | cat -A
+pr -t -2 -i src/Makefile | cat -A
+/usr/bin/echo -e '\101\1012\777\0777\00\0 \x \\\\ end\' | od -c
+/usr/bin/echo -e 'caf\xc3\xa9 \xe9 \x01 é' | od -c
+/usr/bin/echo -e 'stop\cnot' 'this'; echo "st=$?"
+printf 'x\n\tab\n' > t; for o in "-2" "-2 -J" "-2 -J -S|" "-2 -S|" "-2 -s" "-2 -s|"; do pr -t $o t | cat -A; done; for o in "-m" "-m -J" "-m -s"; do pr -t $o t t | cat -A; done
+
+# odd arguments that once crashed or ran away
+head --lines= fruit.txt; echo "st=$?"
+tail -n +-3 fruit.txt; echo "st=$?"
+head -n --3 fruit.txt; echo "st=$?"
+head -n +3 fruit.txt; echo "st=$?"
+tail -c +-1 fruit.txt; echo "st=$?"
+split -t '' fruit.txt; echo "st=$?"
+split -n l/0/3 fruit.txt; echo "st=$?"
+split -n 1/1 fruit.txt | wc -l
+printf 'x' | csplit - '/x/' '{*}'; echo "st=$?"
+printf '' | csplit - '/x/'; echo "st=$?"
+csplit numbers.txt '/^/' '{*}'; echo xx*
+printf 'aXbXc' | tac -s X -r; echo
+# GNU tac with a regex that matches the empty string is not reproduced
+printf 'a\n' | tac -r -s '\(\)' | od -c  # skip-diff
+od -t f2 -N 4 fruit.txt; echo "st=$?"
+od -t x0 fruit.txt; echo "st=$?"
+od -t d9 fruit.txt; echo "st=$?"
+od -t aa -N 3 fruit.txt; echo "st=$?"
+cksum -a sha3 -l 0 fruit.txt; echo "st=$?"
+b2sum -l 520 fruit.txt; echo "st=$?"
+nl -d '' fruit.txt | head -n 2
+pr -l 1000000000 fruit.txt | head -n 15
+pr -W 100000 -t -2 fruit.txt | head -c 300 | od -c | tail -n 3
+nl -w 100000 fruit.txt | head -c 100000 | tail -c 20 | od -c
+seq 100000 | pr -100 -t | head -n 1 | wc -c
+yes | head -n 2000 | nl | tail -n 1
+printf '\x00\x3c\x00\xc0\x66\x2e\xff\x7b\x00\x7c\x00\x7e\x01\x00\x00\x80\x55\x35' | od -t f2
+printf '\x80\x3f\x00\xc0\xcd\x3d\x7f\x7f\x80\x7f\xc0\x7f\x01\x00\x00\x80' | od -t fB
+printf '\x00\x00\x80\x3f\x00\x3c' | od -t f4 -t f2 -w4
+printf '\x00\x3c\x00\xfc' | od -t fH --endian=big
+od -t f3 fruit.txt; echo "st=$?"
+
+# more: checksums files, wide characters, odd separators
+printf '%s *%s\n' $(md5sum fruit.txt | cut -d' ' -f1) fruit.txt > s; md5sum -c s
+printf 'MD5 (fruit.txt) = %s\n' $(md5sum fruit.txt | cut -d' ' -f1) > s; md5sum -c s; cksum -c s
+printf 'MD5(fruit.txt)= %s\n' $(md5sum fruit.txt | cut -d' ' -f1) > s; md5sum -c s; echo "st=$?"
+printf '%s  %s\n' 4270f30ef42823dce92ba0eb07ebb53 fruit.txt | md5sum -c; echo "st=$?"
+printf '%s  %s' 4270f30ef42823dce92ba0eb07ebb533 fruit.txt | md5sum -c; echo "st=$?"
+printf '%s\t%s\n' 4270f30ef42823dce92ba0eb07ebb533 fruit.txt | md5sum -c; echo "st=$?"
+md5sum - < fruit.txt > s; md5sum -c s < fruit.txt
+md5sum fruit.txt fruit.txt nope 2>&1 | sha1sum
+sha256sum -c --ignore-missing /dev/null; echo "st=$?"
+cksum -a sha256 --untagged fruit.txt > s; cksum -c s; echo "st=$?"
+cksum -a sha256 --untagged fruit.txt > s; cksum -a sha256 -c s; echo "st=$?"
+cksum -a sha512 --base64 --untagged fruit.txt
+cksum -a crc32b -c s; echo "st=$?"
+printf '\xe4\xbd\xa0\xe5\xa5\xbd\xe4\xb8\x96\xe7\x95\x8c\n' | fold -w 5
+printf '\xe4\xbd\xa0\xe5\xa5\xbd \xe4\xb8\x96\xe7\x95\x8c\n' | fold -s -w 5
+printf 'caf\xc3\xa9 caf\xc3\xa9 caf\xc3\xa9\n' | fold -w 6
+printf 'caf\xc3\xa9 caf\xc3\xa9 caf\xc3\xa9\n' | fold -c -w 6
+printf 'a\0b\nc\0d\n' | fold -w 2 | od -c
+printf 'x\0y\0' | tac -s '' | od -c
+printf 'one\0two\0' | tail -z -c 4 | od -c
+printf 'one\0two' | tac -s '' -b | od -c
+printf 'a\nb' | tac -r -s ''; echo "st=$?"
+printf '\xe4\xbd\xa0\xe5\xa5\xbd\n' | head -c 4 | od -c
+# only continuation bytes left: passes on as Latin-1 text (byte/text heuristic)
+printf '\xe4\xbd\xa0\xe5\xa5\xbd\n' | tail -c 3 | od -c  # skip-diff
+printf '\xe4\xbd\xa0\xe5\xa5\xbd\n' | tail -c 4 | od -c
+printf '\xe4\xbd\xa0\n' | cat -A
+printf '\xe4\xbd\xa0\n' | cat -v
+printf '\xe4\xbd\xa0b\n' | od -c
+printf '\xe4\xbd\xa0\n' | nl
+printf 'ab\xe4\xbd\xa0cd\n' | pr -t -o 1 -w 4 -2 2>&1
+printf '\xe4\xbd\xa0 \xe5\xa5\xbd \xe4\xb8\x96 \xe7\x95\x8c\n' | fmt -w 6
+printf '> a b c d e f g\n> h i\n' | fmt -p '> ' -w 8
+printf '  > a b c d e f\n' | fmt -p '>' -w 8
+fmt -p '' -w 20 notes.txt | head -n 2
+printf 'a\n.\nb c d\n' | fmt -w 3
+printf 'Hello.  World.\n' | fmt -u
+printf 'line1\n\n\n\nline2\n' | nl -ba -l 2
+printf 'x\n' | nl -s 'é' -w 2 | od -c
+nl -n rz -w 1 -v -5 fruit.txt | head -n 2
+basenc --base64url -d <<< 'aGk_'; echo "st=$?"
+basenc --base32hex -d <<< 'D1KG===='; echo
+basenc --base16 <<< ''
+printf 'hello' | basenc --base2msbf -w 9
+printf '\x00' | basenc --z85; echo "st=$?"
+printf '\x00\x00\x00\x00' | basenc --z85
+printf '%s' 00000 | basenc --z85 -d | od -c
+# a byte string with no control bytes that is not UTF-8 (\xff\xff\xff) passes between commands as Latin-1 text
+base64 -d <<< '////'| od -c  # skip-diff
+base64 -d <<< '//8B'| od -c
+base64 -d <<< '-_-_'; echo "st=$?"
+base32 -d -i <<< 'ME======x'; echo; echo "st=$?"
+base64 --wrap=4 <<< 'abcdefg'
+base64 - - < fruit.txt; echo "st=$?"

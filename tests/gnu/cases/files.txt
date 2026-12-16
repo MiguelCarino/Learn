@@ -1,0 +1,741 @@
+# Differential cases for js/gnu/cmd-files.js (ls, cp, mv, rm, dd, stat, chmod...).
+# Run: tests/gnu/difftest.sh tests/gnu/cases/files.txt
+# Notes on the real side: Fedora's container runs on overlayfs (btrfs below), so
+# directory sizes, link counts, inode numbers, device numbers and readdir order
+# differ from an ext4 disk; SELinux adds a "." after the mode in ls -l. Cases
+# avoid those fields, strip the "." with the n() helper, or are skip-diff.
+# Commands from other groups are avoided so these cases do not depend on them.
+
+# ---------- ls ----------
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -a src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -A data/archive | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -1 photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -C photos src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -x photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -m photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -m /usr/share/dict photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -r photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -p data | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -F data src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -d data src notes.txt | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -R photos src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls data/archive notes.txt fruit.txt | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls nope | n; echo "status ${PIPESTATUS[0]}"
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls nope notes.txt | n; echo "status ${PIPESTATUS[0]}"
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -s photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -sh photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -s data/big.log notes.txt data/empty.txt | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -S photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -t photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -rt photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -X src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -v src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -Q src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -1 --group-directories-first data | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -I '*.log' data | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --hide='*.log' data | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -a --hide='*.log' data/archive | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -B photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -w 30 -C photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -w 40 -x photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -T 0 -C -w 40 photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --sort=size -1 photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --sort=time --reverse photos | n
+ls --sort=bogus
+ls -z
+ls --color=bogus
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --format=commas photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --format=across -w 30 photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --indicator-style=slash data | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --file-type -1 data src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -d /bin /etc | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -F /bin | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls /lib64 -d | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -- -l 2>&1 | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir d1 d2 d3; touch a b c long-file-name-number-one long-file-name-number-two x.y.z; ls -C | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir d1 d2 d3; touch a b c long-file-name-number-one long-file-name-number-two x.y.z; ls -x | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir d1 d2 d3; touch a b c long-file-name-number-one long-file-name-number-two x.y.z; ls -CF -w 50 | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; for i in {1..25}; do touch file$i.txt; done; ls -C | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; for i in {1..25}; do touch file$i.txt; done; ls -x -w 60 | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; for i in {1..25}; do touch file$i.txt; done; ls -m | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; for i in {1..25}; do touch file$i.txt; done; ls -v -C | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir z; for i in {1..25}; do touch z/file$i.txt; done; echo x > z/file7.txt; ls -sC z | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch 'my file' "it's"; ls -1 | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch 'my file' "it's" plain; ls -Q | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch 'my file'; ls -b | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch 'my file'; ls -N | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch 'my file' x; ls --quoting-style=shell-always | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch 'my file' x; ls --quoting-style=shell -C | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch 'my file' x; ls --quoting-style=c -1 | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir e; ls -A e | n; ls -a e | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir x; chmod 000 x; ls x | n; echo "status ${PIPESTATUS[0]}"
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir x; touch x/f; chmod 000 x; ls -R x | n; echo "status ${PIPESTATUS[0]}"
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir -p r/s/t; touch r/a r/s/b r/s/t/c; ls -R r | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkdir -p r/s; touch -d '2026-12-01 10:00' r/a r/s/b; ls -Rl r/s | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lh photos data/big.log access.log | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l --si photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lt photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lS photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lrt photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lSr photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -ln src/README notes.txt | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lg src/README | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lo src/README | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lgo src/README | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lG src/README | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l --full-time src/README | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l --time-style=long-iso photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l --time-style=iso photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l --time-style=full-iso data/old.log | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l --time-style=+%Y/%m/%d photos/cat.jpg | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -sl data/big.log | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lh --block-size=K photos/cat.jpg | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l --block-size=M photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -s --block-size=1 photos/cat.jpg | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -l /etc/passwd /etc/fstab | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s usr/share mylink; touch -h -d '2026-12-01 10:00' mylink; ls -l mylink | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s data mylink; touch -h -d '2026-12-01 10:00' mylink; ls -lF mylink | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s data mylink; ls mylink | n; ls -d mylink | n; ls -F mylink | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s data mylink; ls -H -F mylink | n; ls -L -d -F mylink | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s nowhere bad; ln -s notes.txt good; touch -h -d '2026-12-01 10:00' bad good; ls -l bad good | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s nowhere bad; ls -L bad | n; echo "status ${PIPESTATUS[0]}"
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s notes.txt good; touch -h -d '2026-12-01 10:00' good; ls -lL good | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; mkfifo p; touch -d '2026-12-02 08:00' p; ls -lF p | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch -d '2026-12-02 08:00' x; chmod 4755 x; ls -l x | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch -d '2026-12-02 08:00' x; chmod 1777 x; ls -l x | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch -d '2026-12-02 08:00' x; chmod 2644 x; ls -l x | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch -d '2030-01-01 00:00' future; ls -l future | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch -d '2026-06-17 09:00' edge1 ; touch -d '2026-06-15 09:00' edge2; ls -l edge1 edge2 | n
+ls -lc src/README > /dev/null; echo $?
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls -lu --time-style=long-iso photos/cat.jpg | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --color=always photos src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s nowhere bad; mkdir d; chmod o+w d; touch e; chmod +x e; mkfifo f; ls --color=always -F | n
+# skip-diff: directory link counts differ on btrfs
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ln -s data dl; mkdir t; chmod 1777 t; ls --color=always -l -d dl t data/archive --time-style=long-iso | n  # skip-diff
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --color=never -F photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; ls --color=auto photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; LS_COLORS='di=01;33:*.txt=01;32' ls --color=always -d data notes.txt | n
+# skip-diff: directory sizes and link counts come from btrfs on the real side
+ls -l data photos src  # skip-diff
+# skip-diff: directory sizes, link counts and the SELinux dot differ
+ls -la  # skip-diff
+# skip-diff: inode numbers
+ls -i notes.txt  # skip-diff
+# skip-diff: device owners differ in the container
+ls -l /dev/null /dev/tty  # skip-diff
+# skip-diff: stdout is the terminal here, so names are laid out in columns
+ls  # skip-diff
+
+# ---------- dir / vdir / dircolors ----------
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; dir photos | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; dir -1 src | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; touch 'my file'; dir | n
+n(){ while IFS= read -r l; do [[ $l =~ ^([0-9\ ]*[-dlcbps][-r][-w][-xsS][-r][-w][-xsS][-r][-w][-xtT])\.(.*)$ ]] && l=${BASH_REMATCH[1]}${BASH_REMATCH[2]}; printf '%s\n' \"$l\"; done; }; vdir photos | n
+dircolors -b
+dircolors -c
+dircolors
+SHELL=/bin/csh dircolors
+SHELL=/bin/zsh dircolors | { read -r l; echo "${l:0:20}"; }
+printf 'DIR 01;33\n.txt 01;32\nEXEC 01;31\n' > db; dircolors -b db
+printf 'TERM dumb\nDIR 01;33\n' > db; dircolors -b db
+printf '# comment\nTERM xterm*\nDIR 01;33 # blue\n*.md 04\n' > db; dircolors -b db
+dircolors nope
+dircolors a b
+dircolors -p | { read -r l; echo "$l"; }
+dircolors -b -p
+
+# ---------- cp ----------
+cp notes.txt n2 && echo "$(<n2)"
+cp -v notes.txt fruit.txt data
+cp -n notes.txt fruit.txt; echo $?; echo "$(<fruit.txt)"
+cp a b c
+cp notes.txt fruit.txt nodir
+cp notes.txt fruit.txt notes.txt
+cp data x
+cp -r data data/sub
+cp notes.txt notes.txt
+cp nope x
+cp
+cp notes.txt
+# skip-diff: real readdir order is not sorted
+cp -rv src s2  # skip-diff
+cp -r src s2; ls -1 s2
+cp -r data/archive photos src backup; echo $?
+mkdir b; cp -r src b; ls -1 b b/src
+cp -i notes.txt fruit.txt; echo "[$(<fruit.txt)]"
+echo y | cp -iv notes.txt fruit.txt
+echo n | cp -i notes.txt fruit.txt; echo $?
+cp -u notes.txt fruit.txt; echo $?
+cp -uv fruit.txt data/old.log
+cp -p data/old.log o2; stat -c '%a %y' o2
+cp data/old.log o3; stat -c '%a' o3
+chmod 600 notes.txt; cp notes.txt n4; stat -c '%a' n4
+cp -a src s3; stat -c '%a %y %n' s3/README s3/hello.c
+cp -t data notes.txt fruit.txt; ls -1 data
+cp -T notes.txt n5; ls -1 n5
+cp -s notes.txt lnk 2>&1; readlink lnk
+cp -l notes.txt hard; stat -c '%h' notes.txt
+ln -s notes.txt sl; cp sl copy; stat -c '%F' copy
+ln -s notes.txt sl; cp -P sl copy; stat -c '%F' copy
+ln -s notes.txt sl; cp -r sl copy; stat -c '%F' copy
+cp --parents src/hello.c data; ls -1 data/src
+cp -x
+cp --preserve=bogus notes.txt x
+
+# ---------- mv ----------
+mv -v notes.txt n3; ls -1 n3 notes.txt
+mv data data/x
+mv nope x
+mv
+mv notes.txt
+mv notes.txt notes.txt
+mv -v data src; ls -1 src
+mv -t src fruit.txt poem.txt -v
+mv -i notes.txt fruit.txt; echo "$?"
+echo y | mv -i notes.txt fruit.txt; ls -1 notes.txt; echo "$(<fruit.txt)"
+mv -n notes.txt fruit.txt; echo $?; ls -1 notes.txt
+mv -u fruit.txt notes.txt; echo $?
+mkdir d; mv notes.txt d; mv d notes.txt 2>&1; echo $?
+mkdir d; touch f; mv f d/; mv d f
+mkdir d e; touch e/x; mv d e; ls -1 e
+mkdir -p d e/d; touch e/d/x; mv d e
+mv notes.txt fruit.txt nodir
+mv -T notes.txt data
+
+# ---------- rm ----------
+rm data
+rm -d data
+mkdir e; rm -d e; echo $?
+rm -r .
+rm -r ..
+rm -rf /
+rm -r /
+rm nope
+rm -f nope; echo $?
+rm -f; echo $?
+rm
+rm -v fruit.txt notes.txt
+# skip-diff: real readdir order is not sorted
+rm -rv data/archive  # skip-diff
+rm -r data; ls -1
+rm -i notes.txt; ls -1 notes.txt
+echo y | rm -i fruit.txt; ls -1 fruit.txt
+rm -I a b c d; echo $?
+echo y | rm -I a b c d
+rm -ri src
+rm --interactive=bogus x
+chmod 500 data; rm data/app.log
+# skip-diff: order
+mkdir -p a/b/c; rm -rv a  # skip-diff
+mkdir -p a/b/c; rm -r a; ls -1
+
+# ---------- shred ----------
+shred -v notes.txt; stat -c %s notes.txt
+shred -n 1 -z -v fruit.txt; stat -c %s fruit.txt
+shred -u -v numbers.txt; ls -1 numbers.txt
+shred -s 10 -v words.txt
+shred nope
+shred
+shred -x -n 0 -v poem.txt; stat -c %s poem.txt
+shred -u -v -n 0 data/app.log
+shred -uv data/empty.txt
+# skip-diff: the real shred overwrites the file that holds standard output
+printf abc | shred -n1 -  # skip-diff
+shred -z -n 0 -x people.csv; stat -c %s people.csv
+shred data
+shred -n x notes.txt
+shred --remove=unlink -v notes.txt
+
+# ---------- dd ----------
+dd if=notes.txt of=x bs=100 status=noxfer; stat -c %s x
+dd if=notes.txt of=y status=noxfer
+dd if=/dev/zero of=z bs=1k count=2 status=noxfer; stat -c %s z
+dd if=notes.txt bs=1 count=0 of=w status=noxfer
+dd if=notes.txt conv=ucase count=1 status=none
+dd foo
+dd bs=abc
+dd if=nope
+dd if=notes.txt status=bogus
+dd if=notes.txt bs=10 skip=2 count=3 status=none; echo
+dd if=notes.txt of=y bs=10 seek=2 count=1 status=none; stat -c %s y
+echo hello | dd conv=ucase status=none
+echo HeLLo | dd conv=lcase 2>/dev/null
+dd if=notes.txt ibs=50 obs=100 count=2 of=z status=noxfer
+echo hi | dd of=fruit.txt conv=notrunc status=none; echo "$(<fruit.txt)"
+dd if=notes.txt bs=2x5 count=1 status=none; echo
+dd if=/dev/zero bs=1024 count=1024 of=big status=noxfer; stat -c %s big
+printf 'abcdef' | dd conv=swab status=none; echo
+printf ab | dd bs=4 conv=sync status=none > s; stat -c %s s
+dd if=notes.txt count=1 bs=7 status=noxfer conv=ucase; echo
+dd if=notes.txt of=out iflag=skip_bytes,count_bytes skip=10 count=8 status=none; echo "$(<out)"
+dd if=notes.txt conv=bogus
+dd if=notes.txt conv=ucase,lcase
+# skip-diff: the transfer time and speed differ every run
+dd if=notes.txt of=x  # skip-diff
+dd if=data of=x status=none
+dd if=notes.txt of=nodir/x status=none
+
+# ---------- install ----------
+install -v notes.txt n2; stat -c '%a %n' n2
+install -m 644 -v fruit.txt bin1; stat -c %a bin1
+install -m u=rwx,go=r fruit.txt bin2; stat -c %a bin2
+install -d -v d1/d2; stat -c %a d1 d1/d2
+install -d -m 700 private; stat -c %a private
+install -D -v notes.txt deep/dir/n
+install
+install a
+install -v -t data notes.txt fruit.txt
+install -o root notes.txt x
+install nope x
+install data x
+install -m abc notes.txt x
+install -o nobodyhere notes.txt x
+install -p notes.txt keep; stat -c %y keep
+
+# ---------- ln, link, unlink ----------
+ln notes.txt hard; stat -c '%h %n' notes.txt hard
+ln -s notes.txt soft; ln -s notes.txt soft
+ln notes.txt hard; ln notes.txt hard
+ln data dl
+ln nope x
+ln -sv fruit.txt fl
+ln -v fruit.txt fh
+ln -s notes.txt soft; ln -sf poem.txt soft; readlink soft
+ln -s ../notes.txt data/; readlink data/notes.txt
+ln -sr notes.txt data/rel; readlink data/rel
+ln -sr data/archive/notes-2025.txt src/n; readlink src/n
+ln
+ln a b c
+ln -s x y data; readlink data/x data/y
+ln -s /usr/share/dict; readlink dict
+ln -s notes.txt nodir/x
+ln notes.txt nodir/x
+ln -t data -s ../fruit.txt; readlink data/fruit.txt
+ln -s data dlink; ln -s notes.txt dlink; readlink dlink/notes.txt
+ln -s data dlink; ln -sfn notes.txt dlink; readlink dlink
+link notes.txt l2; stat -c %h notes.txt
+link
+link a
+link a b c
+link nope x
+link notes.txt fruit.txt
+unlink fruit.txt; ls -1 fruit.txt
+unlink nope
+unlink data
+unlink
+unlink a b
+
+# ---------- mkdir, rmdir, mkfifo, mknod ----------
+mkdir data
+mkdir a/b
+mkdir -pv a/b/c
+mkdir -v x y
+mkdir -m 700 p; stat -c %A p
+mkdir -m u=rwx,g=rx,o= q; stat -c %a q
+mkdir -m bogus p
+mkdir
+mkdir -p notes.txt/x
+mkdir notes.txt
+mkdir -p notes.txt
+mkdir -p data/archive; echo $?
+mkdir /root/x
+mkdir -p ./a/../b/./c; ls -1 b
+rmdir data
+rmdir nope
+rmdir notes.txt
+mkdir -p a/b/c; rmdir -pv a/b/c
+rmdir
+mkdir e; rmdir -v e
+rmdir --ignore-fail-on-non-empty data; echo $?
+rmdir .
+mkdir -p a/b; touch a/f; rmdir -p a/b; echo $?; ls -1 a
+mkfifo f1; stat -c %F f1; mkfifo f1
+mkfifo -m 600 f2; stat -c %a f2
+mkfifo
+mknod n p; stat -c %F n
+mknod
+mknod x
+mknod x c
+mknod x c 1
+mknod x c 1 3
+mknod y p 1 2
+mknod z q
+mknod z q 1 2
+mknod z b a 1
+
+# ---------- readlink, realpath ----------
+readlink /bin
+readlink notes.txt; echo $?
+readlink -v notes.txt
+readlink -f /bin/ls
+readlink -f nope/x; echo $?
+readlink -m nope/x/../y
+readlink -e nope; echo $?
+readlink -e notes.txt
+readlink -n /bin; echo
+readlink -n /bin /lib
+readlink
+readlink -f . data/../src
+readlink /bin /lib
+readlink -z /bin; echo
+realpath .
+realpath data/../src /bin
+realpath nope
+realpath nope/x
+realpath -m nope/x
+realpath -e nope
+realpath -s /bin
+realpath --relative-to=data src/hello.c
+realpath --relative-to=/usr /bin
+realpath --relative-base=/home /home/learner/data /etc
+realpath -q nope/x; echo $?
+realpath
+realpath -s data/../src/./hello.c
+ln -s data/archive arch; realpath arch/../notes.txt
+ln -s data/archive arch; realpath -L arch/../notes.txt
+realpath notes.txt/x
+
+# ---------- basename, dirname, pathchk ----------
+basename /usr/bin/sort
+basename include/stdio.h .h
+basename -s .h a/b.h c/d.h
+basename -a x/y z/w/
+basename /
+basename //
+basename ''
+basename
+basename a b c
+basename a.h a.h
+basename -z a/b; echo
+basename --suffix=.txt notes.txt
+dirname /usr/bin/sort
+dirname a b/c /x //y /
+dirname
+dirname ''
+dirname a/b/ a//b//
+dirname -z a/b; echo
+pathchk -p 'a b'
+pathchk -p abcdefghijklmnop
+pathchk -P -- -x
+pathchk -P ''
+pathchk ''
+pathchk notes.txt/x
+pathchk
+pathchk --portability ok.txt; echo $?
+pathchk -p 'é'
+pathchk data/new.txt notes.txt; echo $?
+pathchk $(printf 'a%.0s' {1..256})
+
+# ---------- mktemp ----------
+mktemp foo
+mktemp fooXX
+mktemp -d -p . dXXXXX > out; [ -d "$(<out)" ] && echo dir
+mktemp -u /tmp/x.XXXXXX > out; [ -e "$(<out)" ] || echo absent
+t=$(mktemp); stat -c '%a %F' "$t"; [[ $t == /tmp/tmp.?????????? ]] && echo ok
+t=$(mktemp -d); stat -c '%a %F' "$t"
+t=$(mktemp --suffix=.txt -t abc.XXXXXX); [[ $t == /tmp/abc.??????.txt ]] && echo ok
+t=$(mktemp notes.XXXX.md); [[ $t == notes.????.md ]] && echo ok
+mktemp -p nope
+mktemp -q -p nope; echo $?
+mktemp a b
+mktemp XXX/
+mktemp -t a/XXX
+TMPDIR=data mktemp > out; [[ $(<out) == data/tmp.* ]] && echo ok
+
+# ---------- pwd (coreutils) ----------
+/bin/pwd
+cd data; /bin/pwd
+ln -s data dl; cd dl; /bin/pwd; /bin/pwd -L; /bin/pwd -P
+/bin/pwd -x
+env pwd
+
+# ---------- chmod ----------
+chmod +w notes.txt; echo $?
+chmod -v +x notes.txt
+chmod -v 644 notes.txt
+chmod -c 644 notes.txt
+chmod abc notes.txt
+chmod
+chmod 755
+chmod 644 nope
+chmod 644 /etc/passwd
+chmod -v u=rw,go= notes.txt
+chmod -v a+X data notes.txt
+chmod -v g+s,o+t data
+chmod -v =r notes.txt
+chmod -v 2755 data; chmod -v 755 data; chmod -v 00755 data
+chmod -v u-s,g=u notes.txt
+chmod -v go=u notes.txt
+chmod -v -w notes.txt
+chmod -v -x,u+x notes.txt
+chmod 666 notes.txt; chmod -w notes.txt; echo $?; stat -c %a notes.txt
+chmod -R go-rwx src; stat -c '%a %n' src src/README
+# skip-diff: order of the directory walk
+chmod -Rv 700 data/archive  # skip-diff
+chmod --reference=data notes.txt; stat -c %a notes.txt
+chmod 9999 notes.txt
+chmod u+z notes.txt
+chmod -f 644 /etc/passwd; echo $?
+ln -s notes.txt sl; chmod 600 sl; stat -c %a notes.txt
+chmod 7777 notes.txt; stat -c %A notes.txt
+chmod a=,u+r notes.txt; stat -c %A notes.txt
+
+# ---------- chown, chgrp ----------
+chown learner notes.txt; echo $?
+chown root notes.txt
+chown bob notes.txt
+chown -v learner:learner notes.txt
+chown -v :wheel notes.txt
+chown -c learner: fruit.txt
+chown
+chown learner
+chown learner nope
+chown 0 /etc/passwd
+chown learner:nogrp notes.txt
+chown -v 1000:10 numbers.txt
+chown -v .wheel words.txt
+# skip-diff: order of the directory walk
+chown -R -v learner src  # skip-diff
+chown -v learner src
+chgrp wheel notes.txt; stat -c %G notes.txt
+chgrp -v learner notes.txt
+chgrp -v wheel notes.txt
+chgrp root notes.txt
+chgrp nogrp notes.txt
+chgrp
+chgrp wheel
+chgrp -c wheel fruit.txt
+chgrp -v 10 poem.txt
+chgrp --reference=src numbers.txt; stat -c %G numbers.txt
+chgrp -R wheel src; stat -c %G src/README src
+chgrp -f root notes.txt; echo $?
+
+# ---------- touch ----------
+touch new; ls -1 new
+touch -d '2026-01-02 03:04:05' notes.txt; stat -c %y notes.txt
+touch -t 202501020304.05 fruit.txt; stat -c %y fruit.txt
+touch -d @0 a; stat -c %y a
+touch -r notes.txt b; stat -c '%x %y' b
+touch -c zz; ls -1 zz
+touch x/y
+touch -d garbage q
+touch -m -d '2020-05-05' notes.txt; stat -c '%x|%y' notes.txt
+touch -a -d '2020-05-05' notes.txt; stat -c '%x|%y' notes.txt
+touch -d '2026-03-04T05:06:07Z' t1; stat -c %y t1
+touch -d '2026-12-01' t4; stat -c %y t4
+touch -d '2026-12-01 10:00 +0200' t5; stat -c %y t5
+touch -d 'Dec 25 2025' t6; stat -c %y t6
+touch -d '25 Dec 2025 14:30' t7; stat -c %y t7
+touch -d '2026-02-30' t8
+touch -t 2501020304 t9; stat -c %y t9
+touch -t 01020304 t10; stat -c %y t10
+touch -t 99999 t11
+touch -r nope x
+touch
+touch /etc/passwd
+touch -d '2026-01-01 +2 days' t12; stat -c %y t12
+touch -d '2026-01-31 1 month' t13; stat -c %y t13
+touch -d '2026-06-15 12:00 3 hours ago' t14; stat -c %y t14
+ln -s nowhere bad; touch -h -d '2026-01-01' bad; stat -c '%y %F' bad
+
+# ---------- df ----------
+df -h | { read -r l; echo "$l"; }
+# skip-diff: column widths follow the sizes of the disks, which differ
+df -T | { read -r l; echo "$l"; }  # skip-diff
+# skip-diff: column widths follow the sizes of the disks, which differ
+df -P | { read -r l; echo "$l"; }  # skip-diff
+df -H | { read -r l; echo "$l"; }
+# skip-diff: column widths follow the sizes of the disks, which differ
+df -i | { read -r l; echo "$l"; }  # skip-diff
+# skip-diff: column widths follow the sizes of the disks, which differ
+df -hT . | { read -r l; echo "$l"; }  # skip-diff
+# skip-diff: column widths follow the sizes of the disks, which differ
+df -BM | { read -r l; echo "$l"; }  # skip-diff
+df nope
+df -t nosuchfs; echo $?
+# skip-diff: the sandbox describes its own disks
+df  # skip-diff
+# skip-diff: the sandbox describes its own disks
+df -h --total  # skip-diff
+
+# ---------- du ----------
+du photos/cat.jpg data/big.log
+du -h data/big.log access.log
+du -b notes.txt data/empty.txt
+du -c notes.txt fruit.txt
+du -ch photos/*.jpg
+du nope
+# skip-diff: directories take 0 blocks on btrfs, 4 KiB on ext4
+du -sh photos  # skip-diff
+du --apparent-size -h data/big.log
+du -k notes.txt
+du -m data/big.log
+# skip-diff: directories take 0 blocks on btrfs, 4 KiB on ext4
+du -s photos  # skip-diff
+# skip-diff: directories take 0 blocks on btrfs, 4 KiB on ext4
+du -d 0 photos  # skip-diff
+# skip-diff: real readdir order
+du -a photos  # skip-diff
+du -0 notes.txt; echo
+du --si data/big.log
+du -B 1K notes.txt
+du -B1 notes.txt
+du -BM data/big.log
+du --block-size=1K -h notes.txt
+du -sa photos
+# skip-diff: directories take 0 blocks on btrfs, 4 KiB on ext4
+du -s data  # skip-diff
+du -d x photos
+# skip-diff: directory size
+du --exclude='*.jpg' -a photos  # skip-diff
+
+# ---------- stat ----------
+stat -c '%n %s %a %A %U %G %F %u %g' notes.txt data/empty.txt
+stat -c '%n %F' /bin data /dev/null
+stat --printf='%n\t%s\n' notes.txt fruit.txt
+stat nope
+stat
+stat -c '%x|%y|%X|%Y' notes.txt
+stat -c '%N' notes.txt /bin
+stat -c '%-10n|%10s|%05a|%.3n|%#a|%o|%B|%b' notes.txt
+stat -c '%%' notes.txt
+stat --printf='%n\\n%s\n' notes.txt
+stat --printf='\x41\101\t|\n' notes.txt
+stat -L -c '%F' /bin
+stat -c '%t %T %F' /dev/null
+stat -c '%m' notes.txt
+stat -f -c '%n' .
+stat -f nope
+# skip-diff: device and inode numbers, change and birth times
+stat notes.txt  # skip-diff
+# skip-diff: device and inode numbers, change time
+stat -t notes.txt  # skip-diff
+# skip-diff: the sandbox's file system
+stat -f .  # skip-diff
+
+# ---------- file ----------
+# skip-diff: file is not installed in the comparison image
+file notes.txt data src/hello.c  # skip-diff
+# skip-diff: file is not installed in the comparison image
+file -b people.csv photos/cat.jpg /usr/bin/ls  # skip-diff
+# skip-diff: file is not installed in the comparison image
+file -i notes.txt data  # skip-diff
+# skip-diff: file is not installed in the comparison image
+file  # skip-diff
+
+# ---------- --help and --version run cleanly ----------
+# skip-diff: the sandbox prints a shorter help
+ls --help  # skip-diff
+cp --version | { read -r l; echo "$l"; }
+mv --version | { read -r l; echo "$l"; }
+dd --version | { read -r l; echo "$l"; }
+stat --version | { read -r l; echo "$l"; }
+
+# ---------- more edge cases ----------
+echo n | rm -i notes.txt; echo $?
+chmod 444 notes.txt; rm notes.txt < /dev/null; echo $?; ls -1 notes.txt
+# skip-diff: the sandbox terminal is a tty, so rm asks first
+chmod 444 notes.txt; rm notes.txt  # skip-diff
+chmod 444 fruit.txt; cp notes.txt fruit.txt; echo $?
+chmod 444 fruit.txt; cp -f notes.txt fruit.txt; echo $?; echo "$(<fruit.txt)"
+mv notes.txt /root/x
+cp notes.txt /root/x
+mkdir /x
+rm /etc/passwd < /dev/null
+rm -f /etc/passwd; echo $?
+ln -s notes.txt /etc/x
+touch /etc/newfile
+mkdir ro; chmod 555 ro; touch ro/x; mkdir ro/y; cp notes.txt ro/; mv notes.txt ro/
+install -C -v notes.txt c1; install -C -v notes.txt c1
+cp -a /usr/share/dict/words w; stat -c '%U %a %s' w
+ln -f notes.txt notes.txt
+ln notes.txt h; ln -f notes.txt h; echo $?
+cp -r data/archive a1; cp -r data/archive a1; ls -1 a1 a1/archive
+cp -rT data/archive a2; ls -1 a2
+cp --no-preserve=mode -p notes.txt np; stat -c %a np
+mv data/archive/2025-q4.csv data/archive/../q4.csv; ls -1 data/q4.csv
+mkdir sub; mv sub/ data/; ls -1d data/sub
+touch a; mv a a/
+rmdir data/archive/
+basename data/archive/
+dirname data/archive/
+realpath data/archive/
+readlink -f data/archive/../../src/./
+stat -c '%n %F' data/archive/
+du -b data/archive/2025-q4.csv data/archive/notes-2025.txt -c
+du -ha photos/cat.jpg
+du --apparent-size photos/cat.jpg data/empty.txt
+du -l notes.txt
+ln notes.txt h; du -c notes.txt h
+ln notes.txt h; du -cl notes.txt h
+chmod -v 0 notes.txt; chmod -v a+rw notes.txt
+chmod -v +s notes.txt; chmod -v -s notes.txt
+chmod -v ug+x,o-r notes.txt
+chmod -v u+rwx,g-w,o=x notes.txt
+chmod -v a-x+r notes.txt
+chmod 755 data; chmod -v g-x data; stat -c %A data
+chmod --reference=nope notes.txt
+mkdir -p a/b; chmod -R a-x a; echo $?
+touch -d '2026-12-16 08:00' x; touch -d '2026-12-16 08:30' y; stat -c '%n %Y' x y
+touch -m -t 202612160800 x; stat -c '%y' x
+# skip-diff: the real clock is not the sandbox's virtual clock
+touch -d tomorrow x; stat -c %Y x  # skip-diff
+dd if=notes.txt bs=1 skip=176 status=none
+dd if=notes.txt bs=100 count=1 skip=1 status=noxfer | dd bs=10 count=2 status=none; echo
+dd if=/dev/zero bs=10 count=3 status=noxfer | dd of=zz status=noxfer; stat -c %s zz
+printf 'abc' > f; dd if=notes.txt of=f bs=1 seek=5 count=3 status=none; stat -c %s f
+printf 'abcdefgh' > f; dd if=notes.txt of=f bs=1 seek=2 count=2 conv=notrunc status=none; echo "$(<f)"
+printf 'x' | dd of=f oflag=append conv=notrunc status=none; printf 'y' | dd of=f oflag=append conv=notrunc status=none; echo "$(<f)"
+mkdir -v -p a/b a/c
+mkdir -m 1777 shared; stat -c %A shared
+mkdir -pm 700 deep/er; stat -c '%a %n' deep deep/er
+stat -c '%h %F' notes.txt
+stat -c '%s %b' data/big.log photos/cat.jpg data/empty.txt
+stat -c '%A %a' /tmp /usr/bin/ls
+stat --printf='[%5s]\n[%-5s]\n' notes.txt
+stat -c '%U:%G %u:%g' /etc/passwd
+realpath -e notes.txt data
+realpath --relative-to=src data/archive
+realpath --relative-to=. /etc
+realpath -m --relative-to=nope/x nope/y/z
+realpath -sm ../learner/./data/../notes.txt
+readlink -m /a/./b/../c
+readlink -e /usr/share/dict/words
+basename -a /a/b.txt /c/d.txt -s .txt
+basename -s '' x
+dirname /
+mktemp -u > out; [[ $(<out) == /tmp/tmp.* ]] && echo ok
+mktemp -p data XXX.log > out; [[ $(<out) == data/???.log ]] && echo ok
+mktemp -d -t tmpdirXXXX > out; [[ $(<out) == /tmp/tmpdir???? ]] && echo ok
+mktemp --suffix=x XXX > out; [[ $(<out) == ???x ]] && echo ok
+mktemp --suffix=.x fooXXXbar
+pathchk -p a/b/c.txt; echo $?
+pathchk -p 'ok/bad name'
+pathchk -p $(printf 'a%.0s' {1..260})
+pathchk -P a/-b
+# skip-diff: with more than 3 passes GNU shuffles fixed patterns in an order the sandbox does not copy
+shred -n 4 -v notes.txt  # skip-diff
+shred -v -s 1K notes.txt; stat -c %s notes.txt
+shred -s abc notes.txt
+shred -n -1 notes.txt
+shred -v -x notes.txt; stat -c %s notes.txt
+link data x
+unlink /etc/passwd
+ln -s nowhere dangling; readlink dangling; readlink -f dangling; readlink -e dangling; echo $?
+ln -sv ../notes.txt data/ln1; ln -sv /etc/hosts data/ln2
+ln -T notes.txt data
+ln -n -s src dl; ln -sn data dl; echo $?
+ln -i notes.txt fruit.txt; echo $?
+dircolors -c nope
+dircolors --print-ls-colors | { read -r l; printf '%q\n' "$l"; }
+pathchk a -p 'b c'
+basename -a x/y.txt -s .txt
+basename -s .txt -a x/y.txt
+cp -rv src s2 | sort
+rm -rv data/archive | sort
+mkdir -p a/b/c; rm -rv a | sort
+chmod -Rv 700 data/archive | sort
+chown -R -v learner src | sort

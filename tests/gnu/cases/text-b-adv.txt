@@ -1,0 +1,556 @@
+# Adversarial differential cases for js/gnu/cmd-text-b.js: edge cases, odd
+# flags, empty input, missing newlines, unicode, binary bytes, errors.
+# Run: tests/gnu/difftest.sh tests/gnu/cases/text-b-adv.txt
+
+# ---------- sort ----------
+printf '' | sort; echo "st=$?"
+printf '\n' | sort | od -c
+printf 'b\na' | sort | od -c
+printf 'b\na\n' | sort - fruit.txt -n numbers.txt
+sort fruit.txt -r -- -n; echo "st=$?"
+printf 'b\xff\na\x80\na\n' | sort | od -c
+printf '\xc3\xa9\n\xe2\x82\xac\nz\n\xf0\x9f\x98\x80\n' | sort | od -c
+printf '1\n1.0\n1.00\n01\n' | sort -n
+printf '1\n1.0\n1.00\n01\n' | sort -n -s
+printf '1\n1.0\n1.00\n01\n' | sort -nu
+printf '1,000\n999\n' | sort -n
+printf -- '-\n-.\n.\n-0\n' | sort -n
+printf '1k\n1K\n1Ki\n1\n' | sort -h
+printf '  -5\n-3\n 2\n' | sort -n
+printf 'a b c\na b d\n' | sort -k2,2 -k3r
+printf 'aXbXc\n' | sort -tX -k3,1
+printf 'x\n' | sort -k2.5
+printf 'a\nb\n' | sort -t '\0' -k1
+printf 'b\na\n' | sort -t '\t'
+printf '10\n9\n' | sort -k1n,1 -k1,1
+printf 'aa\nAa\naA\n' | sort -f -u
+printf 'B\na\nb\nA\n' | sort -f -s
+printf 'b\na\n' | sort -c -r
+printf 'a\nb\nb\nc\nb\n' | sort -c; echo "st=$?"
+printf 'a\na\n' | sort -c -u; echo "st=$?"
+sort -c nope; echo "st=$?"
+sort -m nope fruit.txt; echo "st=$?"
+chmod 000 fruit.txt; sort fruit.txt; echo "st=$?"
+sort -k 2,2 -t, -n -r people.csv | head -n 3
+sort --key=1,1 --key 2 --reverse fruit.txt | head -n 2
+sort -nr -u numbers.txt | head -n 3
+printf '%s\n' 3 1 2 | sort --numeric
+printf '%s\n' 3 1 2 | sort --unique --rev
+sort --debug fruit.txt | head -n 4  # skip-diff
+printf 'b\na\n' | sort -z | od -c
+printf 'Feb x\nJAN y\n jan z\n' | sort -M -k1,1
+printf '0x1A\n10\n' | sort -g
+printf '1e10\n9e9\n-inf\n+inf\n' | sort -g
+printf 'v1\nv01\nv001\n' | sort -V
+printf 'a\nA\n' | sort -fr
+printf 'x 1\nx 01\n' | sort -k2,2n -u
+sort -t, -k2n,2 -k1,1 people.csv | tail -n 2
+sort -k1.1,1.1 -k1.3 fruit.txt | head -n 3
+
+# ---------- shuf ----------
+shuf -n 1 -i 7-7
+shuf -i 0-0 -n 5
+shuf -i 1-3 -n 99 | sort
+shuf -e; echo "st=$?"
+printf '' | shuf; echo "st=$?"
+shuf -n -1 -e a; echo "st=$?"
+shuf -i 1-3 extra; echo "st=$?"
+shuf -r -i 1-1 -n 3
+shuf -e 'a b' c | sort
+printf 'x\ny' | shuf | sort | od -c
+
+# ---------- uniq ----------
+printf '' | uniq -c; echo "st=$?"
+printf 'a\na' | uniq | od -c
+printf 'a\na' | uniq -c
+printf 'a \na\n' | uniq -c
+printf 'x  a\ny a\n' | uniq -f1 -c
+printf 'a b c\nz b c\n' | uniq -f 5 -c
+printf 'abc\nabd\n' | uniq -s 10 -c
+printf 'abc\nabd\n' | uniq -w 0 -c
+printf 'a\nb\nb\n' | uniq -c -u
+printf 'a\nA\na\n' | uniq --ignore-case
+printf '\xff\x81\n\xff\x81\n' | uniq -c | od -c
+printf 'a\na\nb\nb\n' | uniq --all-repeated
+printf 'a\na\n' | uniq --group -u; echo "st=$?"
+uniq -c - < fruit.txt | head -n 3
+printf 'x\n' | uniq - -; echo "st=$?"
+uniq --skip-chars=1 --check-chars=1 -c fruit.txt
+printf 'aé1\nbé2\n' | uniq -s1 -w1 -c
+
+# ---------- comm ----------
+printf 'a\nb' > n1; printf 'a\nc' > n2; comm n1 n2 | od -c
+printf 'B\na\n' > l1; printf 'a\nB\n' > l2; comm l1 l2; echo "st=$?"
+printf 'a\na\nb\n' > d1; printf 'a\nb\nb\n' > d2; comm d1 d2
+comm -1 -2 -3 fruit.txt fruit.txt; echo "st=$?"
+printf 'z\na\n' > o1; comm --check-order o1 o1; echo "st=$?"
+printf 'a\n' > q1; comm --output-delimiter='' q1 /dev/null
+comm - -; echo "st=$?"
+chmod 000 fruit.txt; comm fruit.txt numbers.txt; echo "st=$?"
+printf '\xc3\xa9\n' > ue1; printf 'e\n\xc3\xa9\n' > ue2; comm ue1 ue2
+
+# ---------- cut ----------
+printf 'abc' | cut -c2 | od -c
+printf '' | cut -f1; echo "st=$?"
+printf 'a:b\n\nc\n' | cut -d: -f2
+printf 'a:b\n\nc\n' | cut -d: -f2 -s
+printf 'abc\n' | cut -c 3-2; echo "st=$?"
+printf 'abcdef\n' | cut -c -2,5-
+printf 'abcdef\n' | cut -c 1-3,2-4,6
+printf 'abcdef\n' | cut -c4,1
+printf 'a b\n' | cut -c1-1000000
+printf 'a\tb\tc\n' | cut -f2,3 --output-delimiter=
+printf 'a,b,c\n' | cut -d, -f '1 3'
+printf 'a,b,c\n' | cut -d, -f 1-2,-3
+printf '\xff\xfe\x85\n' | cut -b2,3 | od -c
+printf 'a,b\n' | cut -d , -f 2 nope -; echo "st=$?"
+printf 'a\0b\n' | cut -c3 | od -c
+cut -f 18446744073709551616 fruit.txt; echo "st=$?"
+cut -c; echo "st=$?"
+cut -d; echo "st=$?"
+printf 'x,y\n' | cut -d, -f2 --only-delimited --complement
+
+# ---------- paste ----------
+printf '' | paste; echo "st=$?"
+printf 'a' | paste - | od -c
+printf 'a\nb' | paste -s | od -c
+paste -s /dev/null | od -c
+paste -d '' -s fruit.txt | od -c | head -n 2
+printf 'a\nb\nc\n' | paste -d '\\' - -
+printf 'a\nb\nc\n' | paste -d '\t\n' - - -
+printf 'a\nb\n' | paste -d 'é' - -
+paste nope fruit.txt; echo "st=$?"
+printf '1\n2\n' | paste - nope; echo "st=$?"
+printf 'a\nb\nc\nd\ne\n' | paste -d ',' -s -
+
+# ---------- join ----------
+printf 'a 1\n' > ja; join ja /dev/null; echo "st=$?"
+printf 'a 1\n' > ja; join -a1 ja /dev/null
+printf 'a 1' > ja; printf 'a 2' > jb; join ja jb | od -c
+printf 'a,1,x\n' > jc; printf 'a,2\n' > jd; join -t, -o 1.3,2.2,1.9 jc jd
+printf 'a,1,x\n' > jc; printf 'a,2\n' > jd; join -t, -o '1.1 2.2' jc jd
+printf 'a 1\n' > je; join -e X -a1 -o 1.1,2.1,2.2 je /dev/null
+printf 'a 1\n' > je; join -1 3 je je; echo "st=$?"
+printf 'a  1\n' > jf; join -t ' ' jf jf
+printf 'A 1\na 2\n' > jg; printf 'a x\n' > jh; join -i jg jh
+join -v 3 fruit.txt fruit.txt; echo "st=$?"
+# real GNU races with head here: the final "input is not in sorted order" may or may not be printed before SIGPIPE
+join -o 0,0 -a1 fruit.txt numbers.txt | head -n 3  # skip-diff
+printf 'b 1\na 2\n' > ji; printf 'a 3\n' > jj; join ji jj; echo "st=$?"
+printf 'b 1\na 2\n' > ji; printf 'a 3\n' > jj; join --check-order ji jj; echo "st=$?"
+printf 'x\n' > jk; join - jk < jk
+printf 'é 1\n' > jl; printf 'é 2\n' > jm; join jl jm
+
+# ---------- tr ----------
+printf 'abc' | tr a-c A-C | od -c
+printf '' | tr a b; echo "st=$?"
+printf 'a\xffb\x80\n' | tr '\377\200' 'XY' | od -c
+printf 'a\xffb\x90\n' | tr -d '\377' | od -c
+printf 'aaa' | tr -s a | od -c
+echo hello | tr -c l -
+echo hello | tr -cs l -
+echo hello | tr '[:lower:]' '[A*]'
+echo hello | tr 'a-z' '[A*3]'
+echo hello | tr 'a-e' '[*]'
+echo 123 | tr '[:digit:]' '[:alpha:]'; echo "st=$?"
+echo 'a b' | tr '[:space:]' '_'
+echo 'a1' | tr '[:alnum:]' 'x'
+echo 'AbC' | tr -d '[:upper:]'
+echo 'x' | tr '\n' 'y' | od -c
+echo 'abc' | tr 'abc' '\n'
+echo 'ab' | tr 'a' '\x'
+echo 'ab' | tr '\a\b\f\v\r' 'ABFVR' | od -c
+echo 'ab' | tr -d 'a-'
+echo 'a-b' | tr -- '-a' 'x'
+echo 'a-b' | tr a-a x
+echo 'abc' | tr '[c-a]' x; echo "st=$?"
+echo 'abc' | tr '[:upper:]' '[:lower:]x'; echo "st=$?"
+echo 'abc' | tr -s '[:lower:]'
+echo 'AABB' | tr -s '[:upper:]' '[:lower:]'
+echo abc | tr '[x*' y
+echo abc | tr 'a[' 'xy'
+echo 'a]b' | tr ']' x
+echo 'abc' | tr '[=b=]' '[=c=]'; echo "st=$?"
+echo 'ééx' | tr -s 'é'
+echo abc | tr -d -s a b
+echo abc | tr --delete a --squeeze-repeats
+tr -z a b; echo "st=$?"
+echo abc | tr a b c; echo "st=$?"
+
+# ---------- expand / unexpand ----------
+printf '' | expand; echo "st=$?"
+printf 'a\tb' | expand | od -c
+printf '\t\t\n' | expand -t 1 | od -c
+printf 'abc\rd\te\n' | expand | od -c
+printf 'a\tb\n' | expand -t '4 8'
+printf 'a\tb\n' | expand -t 4, ; echo "st=$?"
+printf 'a\tb\tc\n' | expand -t 2 -t 6
+printf 'a\tb\n' | expand -t 18446744073709551616; echo "st=$?"
+printf '\xff\x9f\tb\n' | expand | od -c
+printf '        \n' | unexpand | od -c
+printf '       \tx\n' | unexpand | od -c
+printf 'a\n         b\n' | unexpand -t 3 | od -c
+printf '                x' | unexpand | od -c
+printf 'ab      cd      ef\n' | unexpand | od -c
+printf 'ab      cd      ef\n' | unexpand -a | od -c
+printf '  x\n' | unexpand -t 2 | od -c
+printf 'x\b       y\n' | unexpand -a | od -c
+unexpand -t 0 fruit.txt; echo "st=$?"
+unexpand nope; echo "st=$?"
+
+# ---------- numfmt ----------
+numfmt --to=si 999999 999950 1000000000000000000000000
+numfmt --to=iec 1048575 1073741823
+numfmt --from=si 1E 1Z 1Y; echo "st=$?"
+numfmt --from=iec 1.5Ki; echo "st=$?"
+numfmt --from=auto 1.5Mi 2G
+numfmt --to=si -- -1000 -999 -1500
+numfmt -- -0
+numfmt 1e3; echo "st=$?"
+numfmt ''; echo "st=$?"
+numfmt ' 5'
+numfmt '5 '; echo "st=$?"
+printf '' | numfmt; echo "st=$?"
+printf '1000\n2000' | numfmt --to=si | od -c
+printf '  10   20\n' | numfmt --field=2 --to=si --padding=4
+numfmt --to=si --round=from-zero 1001 -1001
+numfmt --to=si --round=up -- -1001
+numfmt --to=si --round=down -- -1001
+numfmt --to=iec --round=nearest 1535 1537
+numfmt --format='%'"'"'f' 1234567
+numfmt --format='abc%fdef' 5
+numfmt --format='%f%f' 5; echo "st=$?"
+numfmt --format='%e' 5; echo "st=$?"
+numfmt --to=si --suffix=X --padding=6 1500
+numfmt --from=si --suffix=B 1.5KB 2B 3
+numfmt --from=none 1K; echo "st=$?"
+numfmt --to=si 0.001 0.0
+numfmt --from-unit=512 4
+numfmt --to-unit=512 4096
+numfmt --to-unit=0 1; echo "st=$?"
+numfmt --invalid=warn x; echo "st=$?"
+numfmt --invalid=fail-x 1; echo "st=$?"
+numfmt --field=0 1; echo "st=$?"
+numfmt --field=3-2 1; echo "st=$?"
+printf 'a b c\n' | numfmt --field=5; echo "st=$?"
+numfmt --to=iec-i 1 1024 1047552
+
+# ---------- seq ----------
+seq 0; echo "st=$?"
+seq -s '' 1 3 | od -c
+seq -s '\n' 1 2
+seq 1 0.3 2
+seq 0.3 0.3 1.2
+seq -w -1 1
+seq -w 1 10 | head -n 2
+seq 3 -1 1.5
+seq -f '%x' 1; echo "st=$?"
+seq -f '%g%%' 1 2
+seq -f '%' 1; echo "st=$?"
+seq -f '%5g' -w 1; echo "st=$?"
+seq inf | head -n 2
+seq 1 inf | head -n 3
+seq -- -1 -1 -3
+seq 1 -0 3; echo "st=$?"
+seq 0x10 0x12
+seq 1e-1 1e-1 3e-1
+seq 9007199254740993 9007199254740995
+seq -1e3 -999
+seq 1 1 1
+seq .5 2
+seq -w .5 2
+seq ' 1' 2; echo "st=$?"
+seq 1 100000 | tail -n 1
+
+# ---------- factor ----------
+factor 0 1 2; echo "st=$?"
+factor ''; echo "st=$?"
+factor -1; echo "st=$?"
+factor 4294967291 4294967296
+factor 18446744073709551616
+factor 340282366920938463463374607431768211455  # skip-diff
+printf '12\n\n  15 \n' | factor
+printf '12 x 15\n' | factor; echo "st=$?"
+printf '12' | factor
+factor 0x10; echo "st=$?"
+factor 00012
+
+# ---------- tee ----------
+printf '' | tee t0; echo "st=$?"; od -c t0
+printf 'a' | tee t9 | od -c
+echo hi | tee nodir/x; echo "st=$?"
+chmod 444 fruit.txt; echo hi | tee fruit.txt; echo "st=$?"
+echo hi | tee -a -p tp; od -c tp
+echo hi | tee -i ti > /dev/null; od -c ti
+echo hi | tee --append data; echo "st=$?"
+echo hi | tee -- -x; od -c -- -x
+
+# ---------- fixes found by this file ----------
+printf 'a\nb\n' | cut -c1 --output-delimiter= -c1,1
+printf 'abc\n' | cut -c1,3 --output-delimiter= | od -c
+printf 'a\tb\n' | sort -t '\\'; echo "st=$?"
+printf 'x\n' | sort -k 1,1 -t "$(printf '\a\b')"; echo "st=$?"
+echo abc | tr a -d
+echo abc | tr -d a -s; echo "st=$?"
+printf '1\n2\n3' | numfmt --to=si --header=1 | od -c
+numfmt -- -0 -0.0 -00.000
+# real GNU races with head here: the final "input is not in sorted order" may or may not be printed before SIGPIPE
+printf 'a\n' | comm - fruit.txt | head -n 3  # skip-diff
+expand -t 123456789012345678901 fruit.txt; echo "st=$?"
+unexpand -t ,99999999999999999999 fruit.txt; echo "st=$?"
+sort -C nope; echo "st=$?"
+sort -cu nope fruit.txt; echo "st=$?"
+
+# ---------- must stop, not hang or fail (GNU ptx -G -g 50 loops forever; outputs over the cap stop) ----------
+printf 'x,y z\nab,cd ef\n' | ptx -G -g 50  # skip-diff
+numfmt --padding=1000000000 1 | head -c 10  # skip-diff
+seq -f %.1000000000f 1 | head -c 10  # skip-diff
+printf 'a\tb\n' | expand -t 1000000000 | head -c 5 | od -c  # skip-diff
+ptx -w 1000000000 poem.txt | head -c 5  # skip-diff
+shuf -i 1-18446744073709551615 -n 2 | wc -l
+shuf -r -n 1000000000 -e a | head -n 2
+seq 1 1000000000 | head -n 2
+seq 1 inf | head -n 2
+seq -f %.1000g 1 2
+
+# ---------- round 2 ----------
+printf 'a,,c\n,b,\n,,\n' | sort -t, -k2,2 -k3
+printf 'x\t\ty\nx\ty\n' | sort -t "$(printf '\t')" -k2,2
+printf '  Jan\nFeb\n jan\n' | sort -M
+printf '  Jan\nFeb\n jan\n' | sort -M -s
+printf 'a 2K\nb 2k\nc 2048\nd 1.9K\ne 0K\n' | sort -k2h
+printf '1.0.0\n1.0\n1\n1.0.0a\n1.0.0-1\n' | sort -V
+printf '%s\n' a-1 a-01 a1 a01 | sort -V
+printf '%s\n' 1e 1e1 1e+1 e1 '' 0x | sort -g
+printf '%s\n' -1 -01 -1.0 -.5 -0.50 | sort -n
+printf '%s\n' -1 -01 -1.0 -.5 -0.50 | sort -nu
+printf '%s\n' 'b  1' 'a 1' | sort -k2
+printf '%s\n' 'b  1' 'a 1' | sort -k2,2 -b
+printf '%s\n' 'abc' 'abd' | sort -k1.3r
+printf '%s\n' 'x9' 'x10' 'y1' | sort -k1.2n
+printf '%s\n' a b c | sort -k1,1 -r -k1,1
+printf '%s\n' Ab aB ab AB | sort -f -k1,1 -s
+printf '%s\n' b a | sort -o nodir/x; echo "st=$?"
+printf '%s\n' b a | sort -u -c; echo "st=$?"
+sort -z -k2 -t, people.csv | head -c 40 | od -c | head -n 2
+printf 'a\tb  c\td\n' | uniq -f 1 -c
+printf 'a\tb\nc\tb\n' | uniq -f 1 -c
+printf 'aXb\naYb\n' | uniq -s 1 -w 1 -c
+printf 'A\na\nB\nb\n' | uniq -i -D
+printf 'x\nx\ny\n' | uniq --all-repeated=prepend -c; echo "st=$?"
+printf 'x\nx\ny\n' | uniq -z -c | od -c | head -n 2
+printf '1,,a\n2,,b\n' > ja1; printf '1,x\n2,y\n' > ja2; join -t, ja1 ja2
+printf '1,,a\n' > ja1; printf ',x\n' > ja2; join -t, -1 2 ja1 ja2
+printf '1 a\n3 c\n' > jb1; printf '2 b\n3 d\n' > jb2; join -e NA -a1 -a2 -o 0,1.2,2.2 jb1 jb2
+printf '1 a\n3 c\n' > jb1; printf '2 b\n3 d\n' > jb2; join -e NA -a1 -a2 jb1 jb2
+printf 'h1 h2\n1 a\n' > jc1; printf 'g1 g2\n2 b\n' > jc2; join --header -a1 -a2 jc1 jc2
+printf 'h1 h2\n' > jc1; : > jc2; join --header jc1 jc2; echo "st=$?"
+printf 'a 1\n' > jd1; join -o 0 -v1 jd1 /dev/null
+printf 'a 1\n' > jd1; join - - < jd1; echo "st=$?"
+printf 'a b c\n' > je1; join -j2 -o 1.1,1.3 je1 je1
+printf 'A 1\n' > jf1; printf 'a 2\n' > jf2; join --ignore-case -o 0 jf1 jf2
+join -t '' fruit.txt fruit.txt | head -n 2
+printf 'a\nb\n' | paste - - - -
+printf 'a\nb\nc\nd\n' | paste -d ',:' - - - -
+printf 'a\nb\n' | paste -s -d '' -
+printf '' | paste -s -; echo "st=$?"
+paste -s -d '\\' fruit.txt | head -c 40; echo
+paste -d '\' fruit.txt fruit.txt; echo "st=$?"
+paste -d '\q' fruit.txt fruit.txt | head -n 2
+printf 'a\n' | paste - /dev/null -
+printf 'é:x\n' | cut -d: -f1
+printf 'aéb\n' | cut -b2,3
+printf 'aéb\n' | cut -c2 --output-delimiter=X
+printf 'ab\n' | cut -d '' -f1; echo "st=$?"
+printf 'a:b\n' | cut -d ':' -f 1- -s --complement; echo "st=$?"
+printf 'a:b:c\n' | cut -d: -f 2- --complement
+printf 'a:b:c\n' | cut -d: -f -1,3- --output-delimiter=::
+printf 'abc\n' | cut -c -0; echo "st=$?"
+printf 'abc\n' | cut -c 1-0; echo "st=$?"
+printf 'abc\n' | cut -c ,1; echo "st=$?"
+printf 'abc\n' | cut -c 1,; echo "st=$?"
+printf 'abc\n' | cut -c 1--2; echo "st=$?"
+cut -f 1 -d: --delimiter=, people.csv | head -n 2
+echo 'Hello World' | tr -c '[:upper:]' '*'
+echo 'Hello World' | tr '[:upper:][:lower:]' '[:lower:]'; echo "st=$?"
+echo 'Hello' | tr '[:lower:]' '[:upper:][:upper:]'; echo "st=$?"
+echo 'Hello' | tr -d '[:lower:]' 'x'; echo "st=$?"
+echo 'aabbccdd' | tr -s 'a-c' 'x'
+echo 'aabbccdd' | tr -s 'abcd' 'xxyy'
+echo 'aaa bbb' | tr -sc 'a' 'z'
+echo 'aaa' | tr -cs 'b' 'z'
+echo 'x' | tr '[:blank:]' 'y'
+echo 'a	b' | tr '[:blank:]' '_'
+echo 'a,b;c' | tr '[:punct:]' '[_*]'
+echo 'ABC' | tr 'A-C' '[=a=]'; echo "st=$?"
+echo 'a' | tr '[.a.]' x
+echo 'ab' | tr '[a-b]' 'xy'
+echo 'abc' | tr '[:xdigit:]' 'X'
+echo 'abc' | tr -t 'abc' ''
+echo 'abc' | tr '' ''; echo "st=$?"
+echo 'abc' | tr -d ''
+echo 'a\b' | tr '\\' '/'
+echo 'a' | tr 'a' '\777'
+echo 'a' | tr 'a' '\400'
+echo 'a' | tr 'a' '\08'
+printf 'a\tb\tc\n' | expand -t 4 --initial
+printf ' \ta\tb\n' | expand -i -t 4 | od -c
+printf 'a\tb\n' | expand -t ' 3'
+printf 'a\tb\n' | expand -t +3; echo "st=$?"
+printf 'a\tb\n' | expand -t /3
+printf 'a\tb\tc\n' | expand -t 2,/3
+printf 'a\tb\n' | expand -t 2 -i -t 3
+printf 'a\tb\n' | expand -2,4
+printf 'abcdefgh        x\n' | unexpand | od -c
+printf 'a       \tb\n' | unexpand -a | od -c
+printf '\t \tb\n' | unexpand | od -c
+printf ' \t b\n' | unexpand -t 2 | od -c
+printf '                b c d       e\n' | unexpand -a -t 4,8,12
+printf 'a b\n' | unexpand -t 1 -a | od -c
+printf '  a\n' | unexpand -t 2,/4 | od -c
+printf '        x\n' | unexpand -t 4 --first-only -a | od -c
+numfmt --to=iec 1048064 1048063 1048575.5
+numfmt --to=si 9500 9949 9950 99499 99500
+numfmt --to=si --round=nearest 9949 9950 -9950
+numfmt --to=iec-i --round=down 1535 2047
+numfmt --from=si --round=up 1.5K 1.0001K
+numfmt --from=iec 1.5 --to=si
+numfmt --from=auto 1K 1Ki 1M 1Mi 1KiB; echo "st=$?"
+numfmt --from=auto --suffix=B 1KiB
+numfmt --to=si --suffix=' B' 1500
+numfmt --to=si --padding=3 123456
+numfmt --format='%-10.1f|' --to=iec 2048
+numfmt --format='%010.2f' -- -5
+numfmt --format="%'10f" 1234567
+numfmt --format='%.0f' 2.5 3.5
+numfmt --field=2,4 <<< '1000 2000 3000 4000 5000'
+numfmt --field=2,4 --to=si <<< '1000 2000 3000 4000 5000'
+numfmt --to=si -d '' 1000; echo "st=$?"
+numfmt --to=si --field=1 <<< '  1000  2000'
+numfmt --to=si --padding=10 <<< '1000 abc'; echo "st=$?"
+numfmt --to=si --invalid=warn <<< $'1000\nabc\n3000'; echo "st=$?"
+numfmt --to=si --invalid=fail <<< $'1000\nabc\n3000'; echo "st=$?"
+numfmt --to=si 0x10; echo "st=$?"
+numfmt --to=si -- -; echo "st=$?"
+numfmt 1.5e3; echo "st=$?"
+numfmt '1 K' --from=si; echo "st=$?"
+numfmt 1.23456789 0.1 100.10
+seq -w -1.5 1 1
+seq -w -10 5 0
+seq -w 1 1 -1
+seq -w 0.10 0.05 0.2
+seq -s: -w 8 1 10
+seq 1 2 1
+seq 1 '' 3; echo "st=$?"
+seq -- 1; echo "st=$?"
+seq 1e2 1e-1 100.2
+seq 0.1 0.2 0.9
+seq -f '%.0f' 0.5 1 3.5
+seq -f '%a' 1 2
+seq -f '%G' 1e10 1e10
+seq -f '%E' 1 1
+seq -f '% g' -1 1
+seq -f '%#g' 1 1
+seq -f '%-+5g|' 1 1
+seq -f '%.3' 1; echo "st=$?"
+seq -f '%lg' 1; echo "st=$?"
+seq -f '%Lg' 1 2
+seq 4 -0.5 3
+seq 1 3 | tee /dev/null
+seq -w 9 -1 7
+factor 4 -- 6; echo "st=$?"
+factor 1e3; echo "st=$?"
+factor '12 '; echo "st=$?"
+factor '+'; echo "st=$?"
+factor 2147483647 2147483648 9007199254740993
+factor 1000000016000000063
+printf '10\t20\v30\f40\r50\n' | factor
+echo ' ' | factor; echo "st=$?"
+echo hi | tee -a; echo "st=$?"
+echo hi | tee data nodir/x out2; echo "st=$?"; cat out2
+echo hi | tee --output-error out3; echo "st=$?"
+echo hi | tee -p /etc/x; echo "st=$?"
+printf 'a b\nb c\n' | tsort -; echo "st=$?"
+printf 'a\n' | tsort; echo "st=$?"
+printf 'a b c\n' > ts; tsort ts; echo "st=$?"
+printf 'a\tb\n\nc  d\n' | tsort
+printf 'a b\nb a\n' | tsort; echo "st=$?"
+tsort -x; echo "st=$?"
+echo "a b" | ptx -w 10
+echo "word" | ptx -A
+printf 'a b\n' | ptx -i /dev/null
+printf 'a b\n' | ptx -o /dev/null
+printf 'one two\n' | ptx -i nope; echo "st=$?"
+printf 'The cat\n' | ptx -f -i <(echo the)  # skip-diff
+printf 'x y z\n' | ptx -R -A
+printf 'x y z\n' | ptx -t
+printf 'a b\n' | ptx -G -O
+printf 'a b\n' | ptx -G - out; cat out
+shuf -i 1-3 -n 2 -n 1 | wc -l
+shuf -o; echo "st=$?"
+shuf -e -n 1 -- -x
+comm --output-delimiter=: --output-delimiter=; echo "st=$?"
+comm -12 --nocheck-order <(printf 'b\na\n') <(printf 'a\n')  # skip-diff
+printf 'a\nb\n' > cc1; comm -3 cc1 cc1; echo "st=$?"
+printf 'A\nb\n' > cc2; printf 'a\nB\n' > cc3; comm cc2 cc3; echo "st=$?"
+
+# ---------- round 3: directories, permissions, option parsing ----------
+sort data; echo "st=$?"
+uniq data; echo "st=$?"
+comm data fruit.txt; echo "st=$?"
+paste data fruit.txt; echo "st=$?"
+join data fruit.txt; echo "st=$?"
+tsort data; echo "st=$?"
+ptx data; echo "st=$?"
+shuf data; echo "st=$?"
+expand data; echo "st=$?"
+unexpand data fruit.txt | head -n 2; echo "st=$?"
+tee data < fruit.txt > /dev/null; echo "st=$?"
+chmod 000 fruit.txt; cut -c1 fruit.txt numbers.txt | head -n 2; echo "st=$?"
+chmod 000 fruit.txt; paste fruit.txt numbers.txt; echo "st=$?"
+chmod 000 fruit.txt; join fruit.txt numbers.txt; echo "st=$?"
+chmod 000 fruit.txt; uniq fruit.txt; echo "st=$?"
+chmod 000 fruit.txt; tr a b < fruit.txt; echo "st=$?"
+chmod 000 fruit.txt; expand fruit.txt; echo "st=$?"
+chmod 000 fruit.txt; ptx fruit.txt; echo "st=$?"
+chmod 000 fruit.txt; shuf fruit.txt; echo "st=$?"
+chmod 000 fruit.txt; tsort fruit.txt; echo "st=$?"
+chmod 444 out.txt 2>/dev/null; : > ro; chmod 444 ro; sort -o ro fruit.txt; echo "st=$?"
+: > ro; chmod 444 ro; shuf -o ro -e a; echo "st=$?"
+: > ro; chmod 444 ro; uniq fruit.txt ro; echo "st=$?"
+mkdir -p rod; chmod 555 rod; echo hi | tee rod/x; echo "st=$?"
+cut fruit.txt -c1 | head -n 2
+join j1 j2 -a1 2>&1 | head -n 1
+seq 1 -w 3; echo "st=$?"
+seq -w -- -1 1
+sort --rev --num numbers.txt | head -n 2
+sort --s fruit.txt; echo "st=$?"
+cut --compl -c1 fruit.txt | head -n 2
+cut --only -d, -f1 people.csv | head -n 2
+uniq --c fruit.txt | head -n 2; echo "st=$?"
+tr --c a x <<< abc
+paste --s --d=, fruit.txt
+numfmt --to si 2000
+seq --s=, 3
+seq --w 9 10
+factor --e 8
+shuf --i=1-1 --n=1
+tee --o=warn t5 < fruit.txt | head -n 1
+cut -d; echo "st=$?"
+cut -c 1 -d; echo "st=$?"
+sort -k; echo "st=$?"
+sort -t; echo "st=$?"
+join -t; echo "st=$?"
+paste -d; echo "st=$?"
+uniq -f; echo "st=$?"
+numfmt --to; echo "st=$?"
+tr -x a b; echo "st=$?"
+expand -t; echo "st=$?"
+seq -s; echo "st=$?"
+seq -f; echo "st=$?"
+ptx -w; echo "st=$?"
+shuf -n; echo "st=$?"
+comm -4 a b; echo "st=$?"
+factor -x; echo "st=$?"
+tsort --bogus; echo "st=$?"
+tee --bogus; echo "st=$?"

@@ -1,0 +1,156 @@
+/* Carino Learn — GNU course, stages 16 and 17: labs
+   (compile-pipeline stepper, "make: what rebuilds?" graph, terminal fallback).
+   Every class starts with g16-. Colours come from carino-ui.css tokens only. */
+
+/* ---------- compile pipeline stepper ---------- */
+.g16-chain {
+  list-style: none; margin: 0 0 16px; padding: 0;
+  display: flex; align-items: stretch; gap: 4px; flex-wrap: wrap;
+}
+.g16-chain-item { display: flex; flex: 1 1 96px; min-width: 0; }
+.g16-node {
+  flex: 1; min-width: 0; display: grid; gap: 3px; justify-items: center; text-align: center;
+  padding: 10px 8px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-sec);
+  font-family: var(--mono); transition: border-color .2s, background-color .2s, box-shadow .2s, color .2s;
+}
+.g16-node:hover { border-color: var(--accent); color: var(--text); }
+.g16-node.is-done { border-color: var(--accent-dim, var(--border)); color: var(--text); }
+.g16-node.is-on {
+  border-color: var(--accent); background: var(--accent-faint); color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.g16-file { font-size: var(--fs-mono); font-weight: 700; overflow-wrap: anywhere; }
+.g16-kind { font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.g16-node.is-on .g16-kind { color: var(--accent); }
+
+.g16-arrow {
+  flex: 0 0 auto; display: grid; justify-items: center; align-content: center; gap: 4px;
+  min-width: 34px; color: var(--text-muted);
+}
+.g16-tool { font-family: var(--mono); font-size: var(--fs-label); }
+.g16-arrow-line { display: block; width: 28px; height: 2px; background: var(--border); position: relative; }
+.g16-arrow-line::after {
+  content: ""; position: absolute; right: -1px; top: -4px;
+  border-left: 7px solid var(--border); border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+}
+.g16-arrow.is-done { color: var(--accent); }
+.g16-arrow.is-done .g16-arrow-line { background: var(--accent); }
+.g16-arrow.is-done .g16-arrow-line::after { border-left-color: var(--accent); }
+
+.g16-detail { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--bg); }
+.g16-detail .g16-cmdline { margin-bottom: 10px; }
+.g16-step-title { margin: 0 0 6px; font-size: var(--fs-lg); color: var(--text); }
+.g16-what { margin: 0 0 8px; font-size: var(--fs-sec); color: var(--text-sec); line-height: 1.55; }
+.g16-what code, .g16-say code, .g16-tip code {
+  font-family: var(--mono); font-size: .88em; color: var(--accent);
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px;
+}
+.g16-what b, .g16-say b { color: var(--text); }
+.g16-meta { font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); margin-bottom: 8px; }
+.g16-peek {
+  margin: 0; padding: 10px 12px; max-height: 240px; overflow: auto;
+  font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.5; tab-size: 8;
+  color: var(--text-sec); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+  white-space: pre;
+}
+.g16-ctrls { margin: 14px 0 0; }
+.g16-ctrls .viz-btn:disabled { opacity: .45; cursor: not-allowed; }
+.g16-tip { margin: 10px 0 0; font-size: var(--fs-sm); color: var(--text-muted); }
+.g16-flash { animation: g16-in .22s ease-out; }
+@keyframes g16-in { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 640px) {
+  .g16-chain { flex-direction: column; }
+  .g16-chain-item { flex: 0 0 auto; }
+  .g16-node { grid-template-columns: 1fr auto; justify-items: start; text-align: left; align-items: center; min-height: 44px; }
+  .g16-arrow { grid-auto-flow: column; justify-content: start; min-width: 0; padding-left: 18px; }
+  .g16-arrow-line { width: 2px; height: 14px; }
+  .g16-arrow-line::after {
+    right: -4px; top: auto; bottom: -1px;
+    border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--border);
+  }
+  .g16-arrow.is-done .g16-arrow-line::after { border-left-color: transparent; border-top-color: var(--accent); }
+}
+
+/* ---------- make: what rebuilds? ---------- */
+.g16-make-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 14px; margin-bottom: 14px; }
+.g16-graph-wrap { min-width: 0; }
+.g16-graph { display: block; width: 100%; height: auto; max-height: 340px; }
+
+.g16-edge line { stroke: var(--border); stroke-width: 1.6; transition: stroke .2s; }
+.g16-edge polygon { fill: var(--border); transition: fill .2s; }
+.g16-edge.is-newer line { stroke: var(--accent); stroke-dasharray: 5 4; }
+.g16-edge.is-newer polygon { fill: var(--accent); }
+
+.g16-n rect { fill: var(--bg-elev); stroke: var(--border); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+.g16-n text { font-family: var(--mono); }
+.g16-n-name { fill: var(--text); font-size: 15px; font-weight: 700; }
+.g16-n-time { fill: var(--text-muted); font-size: 12px; }
+.g16-n.is-source rect { fill: var(--bg-card); }
+.g16-n.is-touched rect { stroke: var(--accent); stroke-width: 2; }
+.g16-n.is-touched .g16-n-time { fill: var(--accent); }
+.g16-n.is-stale rect { stroke: var(--accent); stroke-dasharray: 6 4; fill: var(--accent-faint); }
+.g16-n.is-stale .g16-n-name { fill: var(--accent); }
+.g16-n.is-missing rect { stroke: var(--text-muted); stroke-dasharray: 3 4; fill: transparent; }
+.g16-n.is-missing .g16-n-name { fill: var(--text-muted); }
+.g16-n.is-active rect { stroke: var(--accent); stroke-width: 3; stroke-dasharray: none; fill: var(--accent-faint); }
+.g16-n.is-built rect { stroke: var(--ok); stroke-width: 2.5; stroke-dasharray: none; }
+.g16-n.is-built .g16-n-name, .g16-n.is-built .g16-n-time { fill: var(--ok); }
+
+.g16-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); }
+.g16-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.g16-sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; border: 1.5px solid var(--border); }
+.g16-sw-stale { border: 1.5px dashed var(--accent); background: var(--accent-faint); }
+.g16-sw-active { border: 2px solid var(--accent); }
+.g16-sw-built { border: 2px solid var(--ok); }
+.g16-sw-missing { border: 1.5px dashed var(--text-muted); }
+
+.g16-mf { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.g16-mf-h { padding: 5px 10px; background: var(--bg-elev); font-family: var(--mono); font-size: var(--fs-label); }
+.g16-mf-h code { color: var(--accent); }
+.g16-mf-b { margin: 0; padding: 8px 0; font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.5; color: var(--text-sec); overflow-x: auto; flex: 1; }
+.g16-mf-l { display: block; padding: 0 10px; border-left: 3px solid transparent; transition: background-color .2s, border-color .2s; white-space: pre; }
+.g16-mf-l.is-on { background: var(--accent-faint); border-left-color: var(--accent); color: var(--text); }
+
+.g16-make-ctrls { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-bottom: 12px; }
+.g16-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.g16-group-h { font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+.g16-make-ctrls .viz-btn.g16-wait { opacity: .55; cursor: progress; }
+
+.g16-make .g16-cmdline { margin-bottom: 8px; }
+.g16-out {
+  margin: 0; min-height: 4.6em; padding: 10px 12px; font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.55;
+  color: var(--text); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+  overflow-x: auto; white-space: pre;
+}
+.g16-say { margin: 10px 0 12px; min-height: 2.6em; font-size: var(--fs-sec); color: var(--text-sec); line-height: 1.55; }
+
+.g16-files { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.g16-files caption { text-align: left; font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); padding-bottom: 6px; }
+.g16-files th, .g16-files td { text-align: left; padding: 5px 8px; border-top: 1px solid var(--border); font-weight: 400; color: var(--text-sec); }
+.g16-files thead th { font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); border-top: 0; }
+.g16-files code { font-family: var(--mono); color: var(--text); }
+.g16-files td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.g16-files tr.is-stale td:last-child { color: var(--accent); }
+
+@media (max-width: 900px) {
+  .g16-make-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .g16-make-ctrls .viz-btn, .g16-ctrls .viz-btn { min-height: 44px; }
+  .g16-detail { padding: 12px; }
+}
+@media (max-width: 480px) {
+  /* the graph scales down with the screen: keep its labels readable */
+  .g16-n-name { font-size: 18px; }
+  .g16-n-time { font-size: 15px; }
+}
+
+/* ---------- terminal fallback ---------- */
+.g16-noterm { color: var(--text-sec); font-size: var(--fs-sec); border-color: var(--border); }
+
+@media (prefers-reduced-motion: reduce) {
+  .g16-node, .g16-edge line, .g16-edge polygon, .g16-n rect, .g16-mf-l, .g16-arrow-line { transition: none; }
+  .g16-flash { animation: none; }
+}

@@ -1,0 +1,476 @@
+# Adversarial cases for js/gnu/cmd-find-diff-arch.js: edge cases, odd flags,
+# empty input, missing trailing newlines, unicode, binary bytes, missing files,
+# permission errors, long lines, option permutation.
+# Run: tests/gnu/difftest.sh tests/gnu/cases/find-diff-arch-adv.txt
+# Same caveats as find-diff-arch.txt: sort whenever find lists several entries;
+# avoid inode numbers, directory sizes and times relative to the real clock.
+
+# ---------- find: parsing and errors
+find -maxdepth 1 -name 'n*'
+find -maxdepth 1 -name 'n*' -print -print
+find . -maxdepth 1 -name 'fruit.txt' -true
+find . -maxdepth 1 -false; echo $?
+find . -name x -o; echo $?
+find . ! ; echo $?
+find . \( \) ; echo $?
+find . \( -name x ; echo $?
+find . -name x \) ; echo $?
+find . -exec echo {} ; echo $?
+find . -exec echo {} x + ; echo $?
+find . -maxdepth -1; echo $?
+find . -mindepth x; echo $?
+find src -perm bogus; echo $?
+find src -perm -g+w | sort
+find src -perm u=rw,g=r,o=r | sort
+find src -size; echo $?
+find src -newer nope; echo $?
+find src -user; echo $?
+find src -user nosuchuser; echo $?
+find src -group 99999 | wc -l
+find src -type; echo $?
+find src -type fd; echo $?
+find src -name 'a' -name; echo $?
+find src -regextype bogus -regex x; echo $?
+find src -mtime abc; echo $?
+find '' ; echo $?
+find src nope src/README | sort; echo $?
+find src/README/ ; echo $?
+find src/hello.c -name hello.c
+find src/hello.c -maxdepth 0 -type d; echo $?
+# ---------- find: paths, names, unicode
+find data/ -maxdepth 1 -name '*.csv'
+find data// -maxdepth 1 -name '*.csv'
+find ./data/../src -name 'util.h'
+find . -maxdepth 1 -name '[!a-m]*' -type f | sort
+find . -maxdepth 1 -name '[[:upper:]]*'
+find src -name '[[:upper:]]*' | sort
+find src -name '\*'; echo $?
+touch 'a*b' 'a?b' axb; find . -maxdepth 1 -name 'a\*b'
+touch 'a*b' 'a?b' axb; find . -maxdepth 1 -name 'a?b' | sort
+touch 'é.txt' 'ü.txt' 'ab.txt'; find . -maxdepth 1 -name '?.txt' | sort
+touch 'Éclair.txt' ; find . -maxdepth 1 -iname 'éclair*'
+touch 'naïve file.txt'; find . -name '* *' -printf '[%f]\n'
+find . -maxdepth 1 -name 'notes.txt/' < /dev/null
+find src -path 'src' -o -path 'src/*.h' | sort
+find . -maxdepth 2 -path '*a*/*.csv' | sort
+find . -regex '\./src/[a-z]+\.c'; echo $?
+find . -regextype posix-extended -regex '\./src/[a-z]+\.c' | sort
+find . -regextype posix-basic -regex '\./src/util\.[ch]' | sort
+find . -regextype egrep -regex '.*/(util|hello)\.c' | sort
+find src -regex 'util.c'; echo $?
+# ---------- find: depth, prune, delete, permission errors
+find src -mindepth 2 -maxdepth 1; echo $?
+find src -mindepth 1 -maxdepth 1 -name 'util*' -prune | sort
+find . -path ./data -prune -o -path ./photos -prune -o -name '*.log' -print | sort
+find data -depth -prune -name '*.csv' 2>&1 | sort
+mkdir -p t/u && touch t/u/f && find t -name u -delete; echo $?; find t | sort
+mkdir -p t/u && find t -depth -empty -delete; ls t 2>&1; echo $?
+mkdir locked && touch locked/f && chmod 000 locked && find locked; echo $?; chmod 755 locked
+mkdir -p d/locked && touch d/locked/f d/ok && chmod 000 d/locked && find d | sort; echo $?; chmod 755 d/locked
+mkdir -p d/noread && touch d/noread/f && chmod 300 d/noread && find d -name f; echo $?
+mkdir -p d/nox && touch d/nox/f && chmod 600 d/nox && find d -name f 2>&1 | sort; echo $?
+mkdir ro && touch ro/f && chmod 555 ro && find ro -name f -delete; echo $?; ls ro
+find /etc -maxdepth 1 -name 'passwd' -readable
+find /etc/passwd -writable; echo $?
+find src -samefile src/util.h
+ln src/util.h hard && find . -samefile hard | sort
+find src -name 'util.c' -print -quit
+find src -type f -name '*.c' -o -name '*.h' -quit -print | sort
+# ---------- find: -printf corner cases
+find src -name util.h -printf '%f\c' ; echo END
+find src -name util.h -printf '%f\0' | od -c | head -1
+find src -name util.h -printf 'a\tb\\c\n'
+find src -name util.h -printf '%z\n'; echo $?
+find src -name util.h -printf 'tail\\'; echo
+find src -name util.h -printf '%'; echo $?
+find src -name util.h -printf '%Y %y %l|\n'
+ln -s util.h src/lnk; find src -name lnk -printf '%y %Y %l %p\n'
+ln -s nowhere dang; find . -maxdepth 1 -name dang -printf '%y %Y %l\n'
+find src -name util.h -printf '%u %U %g %G %m %#m %M\n'
+find src -name util.h -printf '%d %D' | wc -w
+find data -name old.log -printf '%A@ %T@ %C@\n' | awk '{print $2}'
+find data -name old.log -printf '%TA %TB %Tp %Tr %TI %Tk %Tl %TU %TW %Tw %Ty %Tc\n'
+find data -name sales.csv -printf '%10.4f|%-8s|%08s|%+d\n'
+find src -name util.h -printf '%h/%f %H %P\n'
+find . -name util.h -printf '%h %P\n'
+find src -printf '%P|\n' | sort
+find photos -name cat.jpg -printf '%s %k %b\n'
+find data -name empty.txt -printf '%s %k %b %S\n'
+find data -name big.log -printf '%k %b\n'
+# ---------- find: sizes and times
+find photos -size -100k | sort
+find photos -size 90k; find photos -size 91k; find photos -size 180
+find photos -size -1M | sort
+find photos -size 1M | sort
+find data -size -1k | sort
+find data -size 0c
+find data -size +117k -size -118k
+find data -size 1G | sort; echo $?
+find data -maxdepth 1 -newer data/sales.csv | sort
+find data -newer data/sales.csv -newer data/readme.txt | sort
+find data -newermt '2025-09-03 00:00' -not -newermt '2025-09-04' -type f
+find data -newermt 'not a date'; echo $?
+find data -newerXY data/old.log; echo $?
+# ---------- find: -exec and friends
+find src -name '*.h' -exec echo x{}y \;
+find src -name '*.h' -exec echo {} {} \;
+find src -name '*.c' -exec sh -c 'echo "got $1"' sh {} \; | sort
+find src -name '*.c' -exec printf '%s|' {} + ; echo
+find src -name '*.c' -exec nosuchcmd {} \; ; echo $?
+find src -name '*.c' -exec nosuchcmd {} + ; echo $?
+find src -name 'util.h' -exec test -f {} \; -print
+find src -name 'util.h' -exec false \; -o -print | sort
+find src -name '*.c' -execdir pwd \; | sort
+find src -name '*.c' -execdir echo {} + | sort
+find src -name '*.h' -ok echo {} \; < /dev/null; echo $?
+find src -name util.h -exec cat {} \; -exec echo done \;
+find src -name util.h -fprintf out.txt '%f\n' && cat out.txt
+find src -name util.h -fprint /nonexistent/out; echo $?
+find src -name util.h -fls /dev/null; echo $?
+# ---------- find: symlinks
+ln -s src sl && find sl | sort
+ln -s src sl && find sl/ | sort
+ln -s src sl && find -H sl -maxdepth 1 -name util.h
+ln -s src sl && find -L . -maxdepth 2 -name util.h | sort
+ln -s . loop && find -L loop -maxdepth 1 -name loop 2>&1 | head -3; echo $?
+ln -s nowhere dang && find -L . -maxdepth 1 -name dang -type l
+ln -s nowhere dang && find . -maxdepth 1 -name dang -xtype l
+ln -s src/util.h sl && find . -maxdepth 1 -name sl -xtype f
+ln -s nowhere dang && find dang -printf '%p\n' && find -L dang; echo $?
+
+# ---------- xargs
+printf "a 'b\n" | xargs echo; echo $?
+printf 'a "b\n' | xargs echo; echo $?
+printf 'a\\' | xargs echo; echo $?
+printf '\n\n\n' | xargs echo; echo $?
+printf '  a   b  \n\n  c\n' | xargs -n 1 echo
+printf '  lead\ttab  \n' | xargs -I{} echo '[{}]'
+printf 'a\nb\n' | xargs -I{} -n 1 echo {}; echo $?
+printf 'a b\nc\n' | xargs -L 1 -I {} echo '<{}>'
+printf 'a b \nc\nd\n' | xargs -L 1
+printf 'a\0b' | xargs -0 echo
+printf 'a\0\0b\0' | xargs -0 -n 1 echo '[' ; echo $?
+printf 'x\ty\tz' | xargs -d '\t' -n 2 echo
+printf 'AxAy' | xargs -d '\x41' echo
+printf 'a\nb' | xargs -d '\n' echo
+printf 'a\n' | xargs -d ab echo; echo $?
+printf 'a\n' | xargs -n -1 echo; echo $?
+printf 'a\n' | xargs -L 0 echo; echo $?
+printf 'a\n' | xargs -s 0 echo; echo $?
+printf 'a\n' | xargs -P x echo; echo $?
+printf 'a\n' | xargs -a nope echo; echo $?
+printf 'a b c\n' | xargs sh -c 'exit 255'; echo $?
+printf 'a b c\n' | xargs -n 1 sh -c 'echo $0; exit 3'; echo $?
+printf 'a\n' | xargs ./notexec; echo $?
+printf 'x\n' > s.sh; printf 'a\n' | xargs ./s.sh; echo $?
+printf 'a\nEOF\nb\n' | xargs -e EOF echo
+printf 'a\n_\nb\n' | xargs -E _ echo
+printf 'a b\n' | xargs -- echo -n x; echo
+printf 'é ü\n' | xargs -n 1 echo
+seq 1 1000 | xargs | wc -c
+seq 1 1000 | xargs -n 7 | tail -2
+yes word | head -n 500 | xargs -n 100 | wc -l
+printf 'a\n' | xargs --process-slot-var=SLOT sh -c 'echo $SLOT'
+printf '1 2 3\n' | xargs -t -I{} echo {} 2>&1
+printf 'a\n' | xargs -x -s 5 echo; echo $?
+printf 'a\n' | xargs --max-chars=3 echo; echo $?
+printf 'a\n' | xargs -frob; echo $?
+printf '%s\n' "a\"b\"c" "d'e'f" | xargs -n 1 echo
+
+# ---------- diff
+: > e1; : > e2; diff e1 e2; echo $?
+: > e1; printf 'a\nb\n' > y; diff e1 y; echo $?; diff -u e1 y | tail -n +3; diff y e1
+: > e1; printf 'a\nb\n' > y; diff -c e1 y | tail -n +3
+printf 'a' > x; printf 'b' > y; diff x y; echo $?
+printf 'a' > x; printf 'b' > y; diff -u x y | tail -n +3
+printf 'a' > x; printf 'b' > y; diff -c x y | tail -n +3
+printf 'a' > x; printf 'a\n' > y; diff -u x y | tail -n +3; diff -c x y | tail -n +3
+printf 'a\nb' > x; printf 'a\nb' > y; diff x y; echo $?
+printf 'x\na\nb' > x; printf 'y\na\nb' > y; diff x y
+printf 'é\nü\n' > x; printf 'é\nö\n' > y; diff -u x y | tail -n +3
+printf 'é\nü\n' > x; printf 'é\nö\n' > y; diff -y -W 20 x y
+printf 'a\tb\n' > x; printf 'a\tc\n' > y; diff -y -W 30 x y
+printf '1\n2\n3\n' > x; printf '0\n1\n2\n3\n' > y; diff -U0 x y | tail -n +3; diff -U0 y x | tail -n +3
+printf '1\n2\n3\n' > x; printf '2\n3\n' > y; diff x y; diff -e x y; diff -n x y
+printf '1\n.\n3\n' > x; printf '1\n.\n.\n4\n' > y; diff -e x y
+printf 'a\nb\nc\n' > x; printf 'a\nX\nc\n' > y; diff -D NEW x y
+printf 'a\nb\nc\n' > x; printf 'a\nX\nc\nd\n' > y; diff --ifdef=V2 x y
+printf 'a\nb\nc\n' > x; printf 'a\nX\nc\n' > y; diff --old-line-format='-%L' --new-line-format='+%L' --unchanged-line-format=' %L' x y
+printf 'a\nb\nc\n' > x; printf 'a\nX\nc\n' > y; diff --line-format='%L' x y; echo $?
+printf 'a\nb\nc\n' > x; printf 'a\nX\nc\n' > y; diff --changed-group-format='<%<>%>' --unchanged-group-format='' x y
+printf 'a\nb\nc\n' > x; printf 'a\nX\nc\n' > y; diff --unchanged-line-format='' --old-line-format='' --new-line-format='%dn: %L' x y
+printf 'a\n' > x; mkdir d; diff x d; echo $?
+mkdir d; printf 'a\n' > d/x; printf 'b\n' > x; diff d x; echo $?
+mkdir -p d1 d2; printf 'a\n' > d1/x; mkdir d2/x; diff d1 d2; echo $?; diff -r d1 d2; echo $?
+mkdir -p d1 d2; printf 'a\n' > d1/x; printf 'a\n' > d2/x; diff -r d1 d2; echo $?; diff -rs d1 d2
+mkdir -p d1/s d2; printf 'a\n' > d1/s/x; diff -r d1 d2; diff -rN d1 d2; echo $?
+mkdir -p d1 d2; printf 'a\n' > d1/x; diff -r --unidirectional-new-file d1 d2; echo $?; diff -r --unidirectional-new-file d2 d1; echo $?
+printf 'a\n' > x; chmod 000 x; diff x notes.txt; echo $?
+printf 'a\n' > x; diff -k x x; echo $?
+printf 'a\n' > x; diff -U x x x; echo $?
+printf 'a\n' > x; diff --label only x x; echo $?
+printf 'a\n' > x; diff x x x; echo $?
+printf 'a\n' > x; diff -q x - < x; echo $?
+diff - -; echo $?
+printf 'a\0b\n' > b1; printf 'a\n' > x; diff b1 x; echo $?; diff -q b1 x; echo $?
+printf 'a\0b\n' > b1; diff b1 b1; echo $?
+# skip-diff: known difference in the engine: bytes that are not UTF-8 reach od as UTF-8 (cat shows it too)
+printf '\xff\xfe\n' > b1; printf '\xff\xfd\n' > b2; diff b1 b2 | od -c | head -3  # skip-diff
+head -c 2000 /dev/zero | tr '\0' 'x' > l1; (head -c 2000 /dev/zero | tr '\0' 'x'; echo y) > l2; diff l1 l2 | wc -c
+seq 1 2000 > s1; seq 1 2000 | sed '1000d' > s2; diff s1 s2
+seq 1 50 > s1; seq 1 50 | sed -e '5d' -e '45s/$/!/' > s2; diff -u s1 s2 | tail -n +3
+seq 1 50 > s1; seq 1 50 | sed -e '5d' -e '12s/$/!/' > s2; diff -c s1 s2 | tail -n +3
+seq 1 9 > s1; tac s1 > s2; diff s1 s2
+printf 'a\nb\na\nb\n' > x; printf 'b\na\nb\na\n' > y; diff x y; diff -d x y
+printf 'A\nB\n' > x; printf 'a\nb\n' > y; diff -i -u x y; echo $?; diff -i -y -W 20 x y
+printf ' a\n' > x; printf 'a\n' > y; diff -b x y; echo $?; diff -w x y; echo $?
+printf 'a\n\n\n' > x; printf 'a\n' > y; diff -B x y; echo $?
+printf '#x\nkeep\n' > x; printf '#y\nother\n' > y; diff -I '^#' x y
+printf 'a\n' > x; printf 'b\n' > y; diff -I '[' x y; echo $?
+printf 'a\n' > x; printf 'b\n' > y; diff --suppress-blank-empty -u x y | tail -n +3
+printf 'a\n\nb\n' > x; printf 'a\n\nc\n' > y; diff --suppress-blank-empty -u x y | tail -n +3 | od -c | head -3
+printf 'a\nb\nc\n' > x; printf 'a\nX\nc\n' > y; diff -u x y --label L1 --label L2
+printf 'a\n' > x; printf 'b\n' > y; diff -u --label 'with space' --label 'é' x y
+printf 'a\n' > x; printf 'b\n' > y; diff -y --left-column --suppress-common-lines x y; echo $?
+printf 'a\n' > x; printf 'b\n' > y; diff --normal -u x y | tail -n +3
+printf 'a\n' > x; diff x /dev/null; diff -u /dev/null x | tail -n +3
+mkdir d; printf 'a\n' > d/x; printf 'b\n' > x; diff -u x d | tail -n +3
+
+# ---------- cmp
+: > e; : > f; cmp e f; echo $?
+: > e; cmp e notes.txt; echo $?
+: > e; cmp notes.txt e; echo $?
+: > e; cmp -l notes.txt e 2>&1 | tail -1; echo $?
+printf 'ab' > x; printf 'abc' > y; cmp -l x y; echo $?
+printf 'ab' > x; printf 'abc' > y; cmp -s x y; echo $?
+printf 'a\n\nb' > x; printf 'a\n\nc' > y; cmp x y
+printf '\xc3\xa9' > x; printf '\xc3\xa8' > y; cmp -b x y; cmp -l x y; cmp -bl x y
+printf '\x00\x7f\x80\xff' > x; printf '\x01\x7e\x81\xfe' > y; cmp -bl x y
+printf 'abcdef' > x; printf 'abcxef' > y; cmp -n 3 x y; echo $?; cmp -n 4 x y; echo $?
+printf 'abcdef' > x; cmp -n 1K x x; echo $?; cmp -n 1x x x; echo $?
+printf 'abcdef' > x; printf 'zzcdef' > y; cmp -i 2 x y; echo $?; cmp -i 1 x y; echo $?
+printf 'abcdef' > x; printf 'abcdef' > y; cmp -i 9 x y; echo $?
+printf 'abc' > x; cmp x - < x; echo $?
+printf 'abc' > x; cmp - x < notes.txt; echo $?
+cmp notes.txt; echo $?
+cmp notes.txt poem.txt fruit.txt; echo $?
+cmp notes.txt poem.txt 0 x; echo $?
+cmp -l -s notes.txt poem.txt; echo $?
+printf 'a\n' > x; chmod 000 x; cmp x notes.txt; echo $?
+cmp src src; echo $?
+cmp -z notes.txt notes.txt; echo $?
+
+# ---------- diff3 and sdiff
+: > o; : > m; : > y; diff3 m o y; echo $?
+printf 'a\n' > o; printf 'b\n' > m; printf 'c\n' > y; diff3 -m m o y; echo $?
+printf 'a\n' > o; printf 'b\n' > m; printf 'c\n' > y; diff3 -e m o y; echo $?
+printf 'a\n' > o; printf 'b\n' > m; printf 'a\n' > y; diff3 -e m o y; echo $?
+printf 'a\nb\nc\n' > o; printf 'a\nb\nc\nd\n' > m; printf 'z\na\nb\nc\n' > y; diff3 m o y; diff3 -m m o y; echo $?
+printf 'a\nb' > o; printf 'a\nc' > m; printf 'a\nb' > y; diff3 -m m o y; echo $?
+printf 'a\n' > o; diff3 o o; echo $?
+printf 'a\n' > o; diff3 -m o o nope; echo $?
+printf 'a\nb\n' > x; printf 'a\nc\n' > y; sdiff -s x y; echo $?
+printf 'a\nb\n' > x; printf 'a\nc\n' > y; sdiff -w 0 x y; echo $?
+printf 'a\nb\n' > x; sdiff x x; echo $?
+printf 'a\nb\n' > x; sdiff x nope; echo $?
+printf 'a\tb\n' > x; printf 'a\tc\n' > y; sdiff -t -w 40 x y
+printf 'é\n' > x; printf 'e\n' > y; sdiff -w 20 x y
+
+# ---------- patch
+printf 'a\nb\n' > f; printf 'a\nb\nc\n' > g; diff -u f g > p.diff; printf 'x\na\nb\n' > h; patch h p.diff; cat h
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; printf '1\n2\n' > f2; printf '1\nTWO\n' > g2; { diff -u --label f --label f f g; diff -u --label f2 --label f2 f2 g2; } > p.diff; patch < p.diff; cat f f2
+printf 'a\n' > f; diff -u --label f --label /dev/null f /dev/null > d.diff; patch < d.diff; ls f; echo $?
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u f g | sed 's/^--- f/--- a\/f/; s/^+++ g/+++ b\/f/' > p.diff; patch -p1 < p.diff; cat f
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; touch -d '2026-05-01 10:00' f g; diff -u f g > p.diff; patch -p5 < p.diff; echo $?
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u f g > p.diff; patch -o - f < p.diff; echo $?
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u f g > p.diff; chmod 444 f; patch < p.diff; echo $?; cat f; ls -l f | cut -c1-10
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u f g > p.diff; chmod 755 f; patch < p.diff; ls -l f | cut -c1-10
+printf 'a\nb' > f; printf 'a\nB' > g; diff -u --label f --label f f g > p.diff; patch < p.diff; od -c f
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u --label f --label f f g > p.diff; patch -R < p.diff; echo $?
+: > empty.diff; patch < empty.diff; echo $?
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u --label f --label f f g | head -3 > p.diff; patch < p.diff; echo $?
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u f g > p.diff; patch --frob < p.diff; echo $?
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u --label f --label f f g > p.diff; patch -i nope.diff; echo $?
+printf 'é\nü\n' > f; printf 'é\nö\n' > g; diff -u --label f --label f f g > p.diff; patch < p.diff; cat f
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -c --label f --label f f g > p.diff; patch -R -o out < p.diff; echo $?
+printf 'diff --git a/f b/f\n--- a/f\n+++ b/f\n@@ -1 +1 @@\n-a\n+b\n' > p.diff; printf 'a\n' > f; patch -p1 < p.diff; cat f
+printf -- '--- f\n+++ f\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n' > p.diff; printf 'a\nb\n' > f; patch < p.diff; cat f
+printf -- '--- f\n+++ f\n@@ -1,3 +1,3 @@\n a\n-b\n+c\n' > p.diff; printf 'a\nb\n' > f; patch < p.diff; echo $?
+
+# ---------- gzip family
+: > e; gzip e; ls -1 e*; gzip -l e.gz; gunzip e.gz; wc -c e
+: > e; touch -d '2026-01-01' e; gzip -c e | od -A d -t x1
+printf '' | gzip -c | od -A d -t x1
+printf 'é ü ñ\n' | gzip | gunzip
+for i in $(seq 0 255); do printf "\\$(printf %o $i)"; done > bin; gzip -c bin | gunzip | cmp - bin && echo same; gzip -c bin | wc -c
+seq 1 30000 | gzip -c | wc -c; seq 1 30000 | gzip -9 -c | md5sum
+seq 1 30000 | gzip -1 -c | md5sum
+printf '%100000s' '' | gzip -c | wc -c
+yes 'abcdefghij' | head -n 20000 | gzip -6 | md5sum
+gzip -c notes.txt nope fruit.txt | gunzip | wc -l; echo $?
+gzip -d notes.txt; echo $?
+gzip -t notes.txt; echo $?
+gzip -l notes.txt; echo $?
+ln -s notes.txt link; gzip link; echo $?
+ln -s notes.txt link; gzip -f link; echo $?; ls -1 link* notes*
+printf 'a\n' > x; chmod 000 x; gzip x; echo $?
+printf 'a\n' > x; chmod 600 x; gzip x; ls -l x.gz | cut -c1-10
+gzip -c notes.txt > n.gz; printf 'X' | dd of=n.gz bs=1 seek=20 conv=notrunc 2>/dev/null; gzip -t n.gz; echo $?
+gzip -c notes.txt > n.gz; head -c -4 n.gz > t.gz; gunzip -c t.gz > /dev/null; echo $?
+gzip -c notes.txt > n.gz; gzip -c n.gz > nn.gz; zcat nn.gz | zcat | head -1
+gzip -S '' notes.txt; echo $?
+gzip -k 'notes.txt' && gunzip -k notes.txt.gz; echo $?
+gzip -k notes.txt && mv notes.txt.gz n.tgz && gunzip n.tgz && ls -1 n.t*
+printf 'a\n' | gzip > x.gz; gunzip -c < x.gz; gunzip < x.gz
+gzip -cd nope.gz notes.txt 2>&1; echo $?
+gzip -dc - < /dev/null; echo $?
+printf 'x' | gzip -d; echo $?
+printf '\x1f\x8b' | gzip -d; echo $?
+printf 'hello\n' | gzip -c > h.gz; zcat -f h.gz notes.txt | head -2
+gzip -k notes.txt && gzip -lv notes.txt.gz | head -1
+gzip -k data/big.log && gzip -l data/big.log.gz
+gzip -rk src && ls -1 src
+gzip -rd src; echo $?
+gzip --rsyncable -c notes.txt | gunzip | head -1
+zcat < /dev/null; echo $?
+# skip-diff: real zgrep is a shell script whose usage error names its own line number
+zgrep; echo $?  # skip-diff
+gzip -k notes.txt; zgrep -h TODO notes.txt.gz fruit.txt; echo $?
+gzip -k notes.txt; zgrep -v -c TODO notes.txt.gz
+gzip -k notes.txt; zgrep -e TODO -e Ana notes.txt.gz
+gzip -k notes.txt; zgrep TODO nope.gz; echo $?
+gzip -k notes.txt; zgrep -o 'T[A-Z]*' notes.txt.gz
+printf 'a\n' | gzip | zgrep a; echo $?
+gzip -k notes.txt; zdiff notes.txt.gz notes.txt; echo $?
+# skip-diff: real zdiff is a shell script whose error names its own line number
+zdiff nope.gz notes.txt; echo $?  # skip-diff
+zcmp notes.txt poem.txt; echo $?
+
+# ---------- tar
+mkdir emptydir && tar -cf a.tar emptydir && tar -tvf a.tar | awk '{print $1, $2, $6}'
+mkdir emptydir && tar -cf a.tar emptydir && rmdir emptydir && tar -xvf a.tar && ls -ld emptydir | cut -c1-10
+touch 'é ü.txt' && tar -cf a.tar 'é ü.txt' && tar -tf a.tar
+: > e.tar; tar -tf e.tar; echo $?
+printf 'x' > e.tar; tar -tf e.tar; echo $?
+head -c 1024 /dev/zero > z.tar; tar -tf z.tar; echo $?
+head -c 512 /dev/zero > z.tar; tar -tf z.tar; echo $?
+tar -cf a.tar a.tar notes.txt; echo $?; tar -tf a.tar
+tar -cf a.tar ../learner/notes.txt; echo $?; tar -tf a.tar
+tar -cf a.tar ./notes.txt && tar -tf a.tar
+tar -cf a.tar notes.txt && tar -xf a.tar fruit.txt; echo $?
+tar -cf a.tar notes.txt notes.txt && tar -tf a.tar
+tar -cf a.tar notes.txt && tar -tf a.tar notes.txt notes.txt; echo $?
+tar cf a.tar notes.txt && tar tvf a.tar | awk '{print $1, $2, $3, $6}'
+tar -cvf - notes.txt > /dev/null
+tar -c -f a.tar -- notes.txt && tar -tf a.tar
+tar -cf a.tar -C nope notes.txt; echo $?
+tar -tf a.tar notes.txt; echo $?
+tar -xf; echo $?
+tar -x -f a.tar -t; echo $?
+tar -cf a.tar --exclude='*.txt' . && tar -tf a.tar | grep -c txt
+tar --sort=name -cf a.tar --exclude=src/ src && tar -tf a.tar | head -2
+mkdir locked && touch locked/f && chmod 000 locked && tar -cf a.tar locked; echo $?; chmod 755 locked
+printf 'a\n' > x; chmod 000 x; tar -cf a.tar x notes.txt; echo $?; tar -tf a.tar
+tar -cf a.tar notes.txt && printf 'changed\n' > notes.txt && tar -xf a.tar && head -1 notes.txt
+tar -cf a.tar notes.txt && chmod 444 notes.txt && tar -xf a.tar; echo $?
+tar -cf a.tar notes.txt && rm notes.txt && mkdir notes.txt && tar -xf a.tar; echo $?
+tar -cf a.tar notes.txt && mkdir ro && chmod 555 ro && tar -xf a.tar -C ro; echo $?
+chmod 4755 numbers.txt && tar -cf a.tar numbers.txt && tar -tvf a.tar | cut -c1-10
+ln notes.txt hard && tar -cf a.tar notes.txt hard && tar -tvf a.tar | awk '{print $1, $6, $7, $8}'
+ln notes.txt hard && tar -cf a.tar notes.txt hard && rm notes.txt hard && tar -xf a.tar && cat hard | head -1
+ln -s nowhere dang && tar -cf a.tar dang && rm dang && tar -xf a.tar && readlink dang
+tar -cf a.tar /etc/passwd 2>&1; tar -tf a.tar
+tar --sort=name -cf a.tar src && tar -tf a.tar --exclude='*.c'
+tar --sort=name -cf a.tar src && tar -xf a.tar --strip-components=5; echo $?; ls src | wc -l
+tar --sort=name -cf a.tar src && tar -xOf a.tar src nope; echo $?
+tar --sort=name -czf a.tgz src && tar -tf a.tgz 'src/u*' ; echo $?
+# skip-diff: known difference: the sandbox applies the last of --wildcards/--no-wildcards to every name
+tar --sort=name -cf a.tar src && tar -tf a.tar --wildcards 'src/u*' --no-wildcards  # skip-diff
+tar -cf a.tar notes.txt && gzip -c a.tar > a.tgz && tar -tzf a.tar; echo $?
+# skip-diff: bzip2 is not in the sandbox
+tar -cf a.tar notes.txt && tar -tjf a.tar; echo $?  # skip-diff
+tar -cf a.tar notes.txt && head -c 600 a.tar > t.tar && tar -tf t.tar; echo $?
+tar -cf a.tar notes.txt && head -c 1536 a.tar > t.tar && tar -tf t.tar; echo $?
+seq 1 100000 > big && tar -cf a.tar big && tar -xOf a.tar | tail -1
+tar -cf a.tar data/empty.txt && tar -tvf a.tar | awk '{print $1, $3}'
+
+# ---------- cpio
+cpio -o < /dev/null | wc -c
+cpio -o -H newc < /dev/null | wc -c
+printf 'notes.txt\n\nfruit.txt\n' | cpio -o -H newc > a.cpio; cpio -it < a.cpio
+printf 'notes.txt\nnotes.txt\n' | cpio -o -H newc > a.cpio; cpio -it < a.cpio
+printf './notes.txt\n/etc/hostname\n' | cpio -o -H newc > a.cpio; cpio -it < a.cpio
+printf 'notes.txt\n' | cpio -o -H bogus; echo $?
+printf 'notes.txt\n' | cpio -o -H newc > a.cpio; cpio -i --to-stdout < a.cpio
+printf 'notes.txt\n' | cpio -o -H newc > a.cpio; cpio -i < a.cpio; echo $?; cpio -iu < a.cpio; echo $?
+printf 'notes.txt\n' | cpio -o -H newc > a.cpio; cpio -it nomatch < a.cpio; echo $?
+printf 'notes.txt\n' | cpio -o -H newc > a.cpio; head -c 100 a.cpio | cpio -it; echo $?
+printf 'notes.txt\n' | cpio -o -H odc > a.cpio; od -c a.cpio | head -1 | cut -c1-32
+printf 'é.txt\n' > list; touch é.txt; cpio -o -H newc < list > a.cpio; cpio -it < a.cpio
+ln -s notes.txt link; printf 'link\n' | cpio -o -H newc > a.cpio; cpio -itv < a.cpio | awk '{print $1, $9, $10, $11}'
+cpio -p; echo $?
+cpio -x; echo $?
+
+# ---------- more corners (find parsing, xargs limits and quoting, patch's malformed hunks, tar EOF, diff -I errors)
+find src \) | sort; echo $?
+find \) ; echo $?
+find . -name x \( ; echo $?
+printf 'a\n' | xargs -s 5 echo; echo $?
+printf 'a\n' | xargs -s 6 echo; echo $?
+printf 'a\n' | xargs -s 7 echo; echo $?
+printf 'a\n' | xargs -s 8 echo; echo $?
+printf 'a\n' | xargs -x -s 7 echo; echo $?
+printf 'a b c d\n' | xargs -x -s 9 echo; echo $?
+printf 'aaaa b\n' | xargs -s 9 echo; echo $?
+printf 'a\n' | xargs -n x echo; echo $?
+printf 'a\n' | xargs -L -2 echo; echo $?
+printf 'a\n' | xargs -P -2 echo; echo $?
+printf '%s\n' "it's" 'a b' '' 'x"y' 'é' '$v' 'a*' | xargs -d '\n' -t true 2>&1
+printf 'a\\\nb\n' | xargs -n 1 echo
+printf 'a b\\\n c\n' | xargs -L 1 echo
+printf 'a b \nc\nd\n' | xargs -L 1 echo
+printf 'a "b\nc"\n' | xargs echo; echo $?
+printf 'a\nb "c\n' | xargs -I{} echo {}; echo $?
+# skip-diff: the sandbox has no signals, so kill -9 $$ does not end the command
+printf 'a\nb\n' | xargs -n 1 sh -c 'echo $0; kill -9 $$'; echo $?  # skip-diff
+printf -- '--- f\n+++ f\n@@ -1,2 +1,2 @@\n a\n' > p; printf 'a\nb\n' > f; patch < p; echo $?
+printf -- '--- f\n+++ f\n@@ -1,2 +1,2 @@\n a\n-b\n' > p; printf 'a\nb\n' > f; patch < p; echo $?
+printf -- '--- f\n+++ f\n@@ -1,2 +1,2 @@\n a\nxyz\n' > p; printf 'a\nb\n' > f; patch < p; echo $?
+printf -- '--- f\n+++ f\n@@ -1,2 +1,2 @@\n' > p; printf 'a\nb\n' > f; patch < p; echo $?
+tar -cf a.tar notes.txt notes.txt; tar -tf a.tar notes.txt; echo $?
+tar -cf a.tar notes.txt; tar -tf a.tar 'notes*'; echo $?
+seq 1 1000 > big; touch -d '2026-05-01 10:00' big; tar -cf a.tar big; head -c 2000 a.tar > t.tar; tar -tvf t.tar; echo $?; tar -xf t.tar; echo $?; wc -c big
+seq 1 1000 > big; tar -cf a.tar big; head -c 10240 a.tar > t.tar; tar -tf t.tar; echo $?
+tar -cf a.tar notes.txt; head -c 512 a.tar > t.tar; tar -tf t.tar; echo $?
+tar -cf a.tar notes.txt; head -c 1024 a.tar > t.tar; tar -tf t.tar; echo $?
+tar -cf a.tar notes.txt; head -c 1024 a.tar > t.tar; head -c 9216 /dev/zero >> t.tar; printf x >> t.tar; tar -tf t.tar; echo $?
+tar -cf a.tar notes.txt; (head -c 1024 a.tar; head -c 9216 /dev/zero; cat a.tar) > t.tar; tar -tf t.tar; echo $?
+tar -cf a.tar notes.txt; (head -c 1536 a.tar; cat a.tar) > t.tar; tar -tf t.tar; echo $?
+printf 'x' | tar -tf -; echo $?
+printf 'a\n' > x; diff -I '\(' x x; echo $?
+printf 'a\n' > x; printf 'b\n' > y; diff -I 'a\{' x y; echo $?
+printf 'a\n' > x; printf 'b\n' > y; diff -I '*a' x y; echo $?
+gzip -rd src notes.txt; echo $?
+mkdir -p d; touch d/a.gz d/b; gzip -rd d; echo $?; ls -1 d
+cmp notes.txt poem.txt 1 2 3; echo $?
+cmp notes.txt poem.txt 1K 2x; echo $?
+cmp notes.txt poem.txt -1; echo $?
+find . -maxdepth 1 -name 'a/b' < /dev/null; echo $?
+printf 'a\n' > x; printf 'b\n' > y; diff -I '[abc' x y; echo $?
+printf 'a\n' > x; printf 'b\n' > y; diff -I 'a\)' x y; echo $?
+printf 'notes.txt\n' | cpio -o -H newc > a.cpio; head -c 300 a.cpio | cpio -it; echo $?
+printf 'notes.txt\n' | cpio -o -H newc > a.cpio; head -c 200 a.cpio | cpio -it; echo $?
+printf 'a\nb\n' > f; printf 'a\nB\n' > g; diff -u f g > p.diff; mv f f2; printf 'junk\n' > p2.diff; cat p.diff >> p2.diff; patch < p2.diff; echo $?
+printf 'x\n' > o; printf 'x\n.\n' > m; printf 'y\n' > y; diff3 -e m o y; diff3 -A m o y; echo $?
+printf '1\n2\n3\n' > o; printf '1\nX\n3\n' > m; printf '1\n2\nY\n' > y; diff3 -e m o y; diff3 -3 m o y; diff3 -x m o y; diff3 -X m o y; diff3 -E m o y; diff3 -i -e m o y
+printf '1\n2\n3\n' > o; printf '1\nX\n3\n' > m; printf '1\nZ\n3\n' > y; diff3 -e m o y; echo $?; diff3 -E m o y; echo $?; diff3 -X m o y; diff3 -x m o y
+printf 'a\n' > x; printf 'b\n' > y; diff -D X x x; diff --ifdef=X /dev/null y; diff -D X x /dev/null
+printf 'a\nb' > x; printf 'a\nc' > y; diff -D V x y | od -c | tail -3
+seq 1 5 > x; seq 2 6 > y; diff --old-group-format='del %dn at %df-%dl
+' --new-group-format='add %dN at %dF-%dL
+' --unchanged-group-format='' x y
+seq 1 5 > x; seq 2 6 > y; diff --line-format='%5dn|%L' x y; diff --unchanged-line-format='%c'"'"'='"'"'%l
+' --old-line-format='' --new-line-format='' x y
+printf 'a\n' | xargs -a /dev/null echo x; echo $?
+printf 'a b\n' | xargs -t -n 1 echo 2>&1
+printf "it's here\n" | xargs -0 -t echo 2>&1
