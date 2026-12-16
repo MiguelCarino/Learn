@@ -1,0 +1,261 @@
+# Shell-only cases for the engine (builtins only: no other GNU programs).
+# Run: tests/gnu/difftest.sh tests/gnu/cases/engine.txt
+
+# echo and quoting
+echo hello   world
+echo -n no newline
+echo -e 'tab\there\nnew line' 'stop\cnever'
+echo 'single $HOME' "double $HOME" \$HOME a\ b
+echo "it's" 'say "hi"' $'ansi\x41\101\n'
+echo "a\"b" 'it'\''s' "\$ \` \\ \a"
+echo '' "" x''y
+
+# printf
+printf '%s-%s\n' a b c d
+printf '%d %i %x %X %o %c|\n' 42 -7 255 255 8 hello
+printf '[%5s][%-5s][%.2s]\n' ab ab abcdef
+printf '%05d|%+d|% d|%5.1f|%e|%g|%g|%g\n' 42 5 5 3.14159 1234.5 0.0001 1e10 123456789
+printf '%%|%b|%q|%q\n' 'a\tb' 'a b' "it's"
+printf '%d\n' abc 12x
+printf '%#x %#o %u\n' 255 8 -1
+printf '%s\n'
+printf -v v '%03d' 5; echo "$v"
+
+# parameter expansion
+x=hello; echo $x ${x} ${#x} ${x:1:3} ${x: -2} ${x^^} ${x^}
+echo ${unset:-def} ${unset-d2} [${unset:+alt}] ${HOME:+set}
+f=archive.tar.gz; echo ${f%.gz} ${f%%.*} ${f#*.} ${f##*.}
+p=/usr/local/bin; echo ${p/local/LOCAL} ${p//\//:} ${p/#\/usr/U} ${p/%bin/B}
+n=x; x=42; echo ${!n} ${#n}
+echo ${y:=assigned} $y
+echo ${zz:?is not set}; echo after
+set -- a 'b c' d; echo $# "$1" "$2"; for a in "$@"; do echo "[$a]"; done
+set -- a 'b c'; for a in $*; do echo "<$a>"; done; echo "$*"
+IFS=:; set -- x y z; echo "$*"; IFS=' '
+
+# arithmetic
+echo $((1 + 2 * 3)) $(( (1+2)*3 )) $((7/2)) $((7%3)) $((2**10)) $((-7/2)) $((-7%3))
+x=5; echo $((x+1)) $((x++)) $x $((++x)) $((x-=2)) $((x*=3))
+echo $((0x1F)) $((010)) $((2#1010)) $((16#ff)) $((36#zz))
+echo $((1<2)) $((3==3 && 0)) $((5>3 ? 10 : 20)) $((~0)) $((1<<4)) $((6&3)) $((6|3)) $((6^3)) $((!5))
+echo $((9223372036854775807 + 1))
+echo $((1/0)); echo status $?
+echo $((1+)); echo after
+((x = 3 * 4)); echo $x; (( x > 100 )); echo $?
+let a=2+3 b=a*2; echo $a $b
+
+# brace and tilde expansion, globs
+echo {a,b,c} x{1..3}y {3..1} {a..e..2} {01..03} {a,b}{1,2} {a} '{a,b}'
+echo ~ ~/data ~root '~' "~"
+echo *.txt; echo data/*.log; echo src/*.[ch]; echo nomatch*.xyz; echo '*.txt'
+echo .b*; echo */; echo photos/[!bc]*
+x='*.csv'; echo $x "$x"
+
+# word splitting
+x='a   b  c'; for w in $x; do echo "[$w]"; done; echo "[$x]"
+IFS=:; x='a:b::c'; for w in $x; do echo "<$w>"; done
+x=' lead trail '; set -- $x; echo $# "[$1]"
+
+# command substitution
+echo $(echo hi) `echo there` "$(echo 'a  b')" $(echo 'a  b')
+x=$(printf 'a\n\n\n'); echo "[$x]"
+x=$(false); echo $?
+cd /tmp; x=$(cd /; pwd); echo $x $PWD
+echo "$(< notes.txt)"
+
+# lists, pipelines, status
+true && echo yes || echo no; false && echo yes || echo no
+false; echo $?; (exit 7); echo $?
+echo hello | { read w; echo "got $w"; }
+echo x | read v; echo "[$v]"
+! false; echo $?
+false | true; echo $? ${PIPESTATUS[@]}
+set -o pipefail; false | true; echo $?
+
+# control flow
+if [ -f notes.txt ]; then echo file; elif [ -d notes.txt ]; then echo dir; else echo none; fi
+for i in 1 2 3; do echo $i; done
+for i in {1..6}; do [ $i -eq 2 ] && continue; [ $i -eq 5 ] && break; echo $i; done
+for ((i=0; i<3; i++)); do echo -n "$i "; done; echo
+i=0; while [ $i -lt 3 ]; do echo $i; i=$((i+1)); done
+i=3; until [ $i -eq 0 ]; do echo $i; ((i--)); done
+case photo.jpg in *.txt) echo text;; *.jpg|*.png) echo image;; *) echo other;; esac
+case a in a) echo one;& b) echo two;; c) echo three;; esac
+for i in a b; do for j in 1 2; do [ $j = 2 ] && continue 2; echo $i$j; done; done
+
+# reading files with the read builtin
+while read -r line; do echo "> $line"; done < fruit.txt
+n=0; while read l; do n=$((n+1)); done < people.csv; echo $n lines
+while IFS=, read -r name age city dept; do echo "$name is $age"; done < people.csv
+IFS=: read -r user pw uid gid rest < /etc/passwd; echo $user $uid $gid
+{ read a; read b; } < fruit.txt; echo $a $b
+read a b c <<< 'x y z w'; echo "$a|$b|$c"
+read -r l <<< 'back\slash'; echo "$l"; read l <<< 'back\slash'; echo "$l"
+read <<< '  spaced  '; echo "[$REPLY]"; read v <<< '  spaced  '; echo "[$v]"
+read -a arr <<< 'p q r'; echo ${arr[1]} ${#arr[@]}
+read x < /dev/null; echo $?
+
+# here-documents
+while read l; do echo "[$l]"; done <<EOF
+> hello $USER
+> $((6*7)) $(echo sub)
+> EOF
+while read -r l; do echo "[$l]"; done <<'EOF'
+> literal $USER `x`
+> EOF
+read -r a <<-EOF
+> 	tab stripped
+> 	EOF
+echo "$a"
+
+# redirections
+echo first > out.txt; echo second >> out.txt; while read l; do echo "$l"; done < out.txt
+{ echo out; echo err >&2; } > both.txt 2>&1; while read l; do echo "b:$l"; done < both.txt
+{ echo out; echo err >&2; } 2>&1 >only.txt; read x < only.txt; echo "file:$x"
+echo x > /nonexistent/dir/file; echo $?
+echo x > /etc/passwd; echo $?
+echo x > data; echo $?
+read v < missing.txt; echo $?
+f=; echo x > $f; echo $?
+echo to-null > /dev/null; echo ok
+echo to-stderr >&2
+echo all &> amp.txt; read x < amp.txt; echo $x
+
+# functions, locals, subshells
+greet() { echo "hi $1 ($#)"; }; greet you there
+f() { local x=inner; echo $x; }; x=outer; f; echo $x
+f() { return 3; }; f; echo $?
+fact() { if [ $1 -le 1 ]; then echo 1; else echo $(( $1 * $(fact $(($1-1))) )); fi; }; fact 6
+x=1; (x=2; echo $x); echo $x
+(cd /etc; pwd); pwd
+{ echo a; echo b; } > g.txt; while read l; do echo "g:$l"; done < g.txt
+
+# [[ ]] and test
+[[ -f notes.txt && -d data ]] && echo ok
+[[ foo.txt == *.txt ]] && echo glob; [[ foo.txt == '*.txt' ]] || echo literal
+[[ 2024-05 =~ ^([0-9]+)-([0-9]+)$ ]] && echo ${BASH_REMATCH[0]} ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}
+[[ 10 -gt 9 ]] && echo num; [[ 10 > 9 ]] || echo str
+[ a = a ] && echo y; [ a != b ] && echo y2; test 3 -lt 4 && echo y3
+[ -r /etc/shadow ]; echo $?; [ -w /etc/passwd ]; echo $?; [ -x /usr ]; echo $?
+[ data/big.log -nt data/old.log ] && echo newer
+[ 1 -eq a ]; echo $?
+[ a; echo $?
+[ a b c ]; echo $?
+test a b c d e; echo $?
+[ ]; echo $?; [ x ]; echo $?
+
+# arrays and declare
+arr=(one two three); arr[5]=six; echo ${arr[@]} ${#arr[@]} ${!arr[@]} ${arr[-1]}
+arr=(a b); arr+=(c); echo ${arr[*]} ${arr[@]:1}
+declare -A m; m[k]=v; m[z]=w; echo ${m[k]} ${#m[@]}
+declare -i n=5; n+=3; echo $n
+a=(x y); declare -p a
+readonly R=1; R=2; echo $R
+
+# cd and builtins
+cd data && pwd; cd ..; pwd; cd - ; cd
+cd nope; echo $?
+cd /etc/passwd; echo $?
+cd a b; echo $?
+cd /bin; pwd; pwd -P
+type cd echo if; type -t printf
+nosuchcommand arg; echo $?
+./nope; echo $?
+/etc; echo $?
+set -e; echo a; false; echo b
+set -u; echo $nope; echo after
+set -x; echo traced 'a b'
+umask; umask 077; umask; umask -S
+kill 99999; echo $?
+x=3; eval 'echo $x; y=4'; echo $y
+set -- a b c; shift 2; echo $1 $#
+getopts 'ab:' o -b val; echo $o $OPTARG $OPTIND
+alias hi='echo hello'; hi
+break; echo $?
+f() { f; }; f  # skip-diff
+echo bg & wait; echo done  # skip-diff
+
+# syntax errors
+echo | |
+if then fi
+echo "unterminated
+for x in; do
+case x in
+
+# ---- batch 2: trickier corners ----
+echo "$(echo "inner "quoted" words")"
+echo $((x)) $((unsetvar + 2))
+for x in "a b" c; do echo "[$x]"; done
+echo ${x:-$(echo sub)} "${x:-$HOME}" ${x:-"quoted default"}
+x="a b c"; echo "${x// /_}" ${x/ /}
+unset x; echo ${x-unset} ${#x} [${x}]
+echo "${HOME#/home/}" "${HOME%/*}"
+IFS=, read -a parts <<< "a,b,,c"; echo ${#parts[@]} "${parts[2]}" "${parts[3]}"
+echo $(( $(echo 3) + 4 )) $((1,2)) $(( y = 3, y * 2 ))
+echo {1..10..3} {z..a..5} a{,b} {a..c}{1..2}
+echo $'été' $'tab:\t:'
+x="it's here"; echo ${x@Q}
+printf '%5.3s|%-8d|%8.3f|\n' abcdef 5 2.5
+printf '%.2f %.0f %.0f %.1e %.3g %g %g\n' 0.125 2.5 3.5 125 0.00012345 100000 1000000
+printf '%c%c|\n' a
+printf '%s %d\n' a
+printf '%d\n' 3.5
+printf '%x %o %e\n' -1 -1 -0.5
+set -- 1 2 3; echo ${@:2} ${@: -1} ${#@} "${@:1:2}"
+f() { echo "$FUNCNAME $#"; }; f a b
+x=5; [[ $x == 5 && ( $x -gt 3 || $x -lt 1 ) ]] && echo y
+[[ abc =~ b(c) ]]; echo $? ${BASH_REMATCH[1]}; [[ abc =~ z ]]; echo $?
+[[ -v HOME ]] && echo set; [[ -v NOPE_VAR ]] || echo unset
+[[ "a b" == "a b" ]] && [[ a < b ]] && echo order
+(( 0 )); echo $?; (( 5 )); echo $?; if (( 1 + 1 == 2 )); then echo math; fi
+while read a; do echo "[$a]"; done <<< "$(printf 'x\ny')"
+arr=(apple banana); echo "${arr[@]/a/A}" "${arr[@]^}" ${#arr[1]}
+a=(1 2 3); echo $((${a[0]}+${a[2]})) ${a[@]:1:1}
+echo ${HOME:0:5} ${HOME:6} "[${HOME:50}]"
+echo -e "\x41\0102C"
+shopt -s nullglob; echo start nope* end
+trap 'echo bye' EXIT; echo hi
+echo ~learner ~nosuchuser
+cd /usr/../etc && pwd; cd /bin/..; pwd; cd /bin; pwd -P; echo "$PWD $OLDPWD"
+x=1; x+=1; echo $x; declare -i i=1; i+=1; echo $i
+echo $(( 3 > 2 ? 3 : 2 )) ${#HOME} "${@:-none}"
+false || { echo recovered; }
+x=$'a\nb'; echo "$x" | while read l; do echo "[$l]"; done
+echo $'a\'b' "a\\b" 'a\\b' \\
+echo "a" 'b' c > out; read -r l < out; echo "$l"
+echo hi >&3; echo $?
+printf '%s\n' a b | while read x; do echo "<$x>"; done
+echo $((2**63)) $((10 % -3)) $((-10 / 3)) $(( -2**2 ))
+case "" in "") echo empty;; *) echo other;; esac
+x='$HOME'; echo $x "$x"
+echo \\ '\\' "\\"
+printf "%s %s\n" $(echo 1 2 3)
+echo ${!HO*}
+echo $BASH_VERSION $0 $-
+type -a echo; command -v echo; type -t [
+hash; history; echo end
+x=(a b c); unset 'x[1]'; echo ${x[@]} ${#x[@]} ${!x[@]}
+IFS= read -r line <<< '  keep  '; echo "[$line]"
+read -d , a <<< 'x,y'; echo $a
+printf '%s\n' {1..3} | while read n; do echo $((n*n)); done
+function f { echo kw; }; f; g() ( echo subshell-body ); g
+test -n "$HOME" -a -z ""; echo $?; [ "$unset" = "" ] && echo empty
+echo "$(printf '%s' 'no newline')|"
+echo a; exit 3; echo b
+(exit 300); echo $?; ! true; echo $?
+x=hello; echo ${x/l/L} ${x//l/L} ${x/#h/H} ${x/%o/O} ${x/xyz/q}
+x=aaa; echo ${x/a*/b} ${x#a*} [${x##a*}] ${x%a} ${x%%a*}x
+x="a.b.c"; echo ${x%.*} ${x%%.*} ${x#*.} ${x##*.}
+declare -f f; type f
+f() { if true; then echo a; fi; for i in 1 2; do echo $i; done; }; type f
+echo "$(( 07 + 0x0A ))"; echo $(( 08 ))
+echo $"locale string"
+i=0; while :; do ((i++)); [ $i -ge 3 ] && break; done; echo $i
+for f in data/*; do [ -d "$f" ] && echo "dir $f"; done
+x=$(cd data; echo *.csv); echo $x
+echo "${#}" "$#" $@
+v=abc; echo "${v:1}" "${v::2}" "${v: -1}"
+declare -l lc=ABC; declare -u uc=abc; echo $lc $uc
+f() { if true; then echo a; elif false; then echo b; else echo c; fi; for i in 1 2; do echo $i; done; while false; do :; done; case x in a|b) echo ab;; *) echo st;; esac; { echo g; echo h; }; ( echo sub ); echo x | cat > /dev/null 2>&1; x=1 y=2; a && b || c; for ((i=0;i<2;i++)); do echo; done; [[ -n x ]]; (( y++ )); }; type f
+g() { echo one; echo two & }; type g
+printf '[%c]\n'

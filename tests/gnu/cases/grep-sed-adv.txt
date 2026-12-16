@@ -1,0 +1,492 @@
+# Adversarial differential cases for grep, egrep, fgrep and sed (js/gnu/cmd-grep-sed.js):
+# edge cases, odd flags, empty input, missing trailing newline, Unicode, binary bytes,
+# missing files, permission errors, long lines and option permutation.
+# Run: tests/gnu/difftest.sh tests/gnu/cases/grep-sed-adv.txt
+# Only builtins, grep and sed are used, so no other command file is needed.
+
+# ---- empty input and missing trailing newline ----
+printf '' | grep -c x; echo "status $?"
+printf '' | grep -v x; echo "status $?"
+printf '' | grep -L x; echo "status $?"
+printf '\n' | grep -c ''
+printf '\n\n' | grep -n '^$'
+printf 'a\nb' | grep b
+printf 'a\nb' | grep -c ''
+printf 'abc' | grep -o b
+printf 'abc' | grep -b -o c
+printf 'a\nb' | grep -v a | sed -n l
+printf '' | sed p; echo "status $?"
+printf '' | sed -n '$='
+printf '' | sed '1i x'
+printf '\n' | sed 's/^$/empty/'
+printf 'a\nb' | sed -n '$p' | sed -n l
+printf 'a' | sed G | sed -n l
+printf 'a' | sed 'i x'
+printf 'a\nb' | sed -n 'H;${x;p}' | sed -n l
+printf 'a' > f1; sed p f1 f1 | sed -n l
+printf 'a' > f1; printf 'b' > f2; sed -n p f1 f2 | sed -n l
+printf 'a' > f1; grep -c '' f1 f1
+printf 'a\nb' | sed '$!N;s/\n/-/'
+printf 'x' | sed -z 's/x/y/' | sed -n l
+
+# ---- odd flags and option permutation ----
+grep fruit.txt -e apple
+grep apple fruit.txt -c
+grep -- -x <<< '-x'
+grep -e -x <<< '-x'
+grep -ci APPLE fruit.txt
+grep -nA1 kiwi fruit.txt
+grep -1 -n kiwi fruit.txt
+grep -C0 -n apple fruit.txt
+grep -n1 kiwi fruit.txt
+grep -A -1 x fruit.txt; echo "status $?"
+grep -m -1 apple fruit.txt
+grep --col=always fig fruit.txt
+grep --line kiwi fruit.txt; echo "status $?"
+grep --with-file kiwi fruit.txt
+grep --cont=1 kiwi fruit.txt
+grep -e apple -e fig -c -v fruit.txt
+grep -hH kiwi fruit.txt
+grep -Hh kiwi fruit.txt fruit.txt
+grep -lc apple fruit.txt numbers.txt
+grep -cl apple fruit.txt numbers.txt
+grep -Lc apple fruit.txt numbers.txt
+grep -qv apple fruit.txt; echo "status $?"
+grep -oc an fruit.txt
+grep -E -G 'a+' <<< 'a+'; echo "status $?"
+grep -F -F 'a+' <<< 'a+'
+sed fruit.txt -n -e 1p 2>&1 | sed -n 1p
+sed -n 1p -- fruit.txt
+sed 1p -n fruit.txt
+sed -ne 2p fruit.txt
+sed -nE '/(ki)+/p' fruit.txt
+sed -s -n -e '$=' fruit.txt numbers.txt
+sed -in 's/apple/APPLE/' fruit.txt; sed -n 1p fruit.txt; sed -n 1p fruit.txtn
+sed -l 1 -n l <<< abcdef
+sed -n 'l 1' <<< abcdef
+sed -n 'l 2' <<< abcdef
+sed -l 0 -n l <<< abcdef
+sed -l x -n l <<< abc; echo "status $?"
+
+# ---- grep: tricky patterns ----
+grep -w '' <<< $'abc\n\n x'
+grep -x -v '' <<< $'a\n\nb'
+grep -E '|a' <<< b
+grep -E 'a|' -c fruit.txt
+grep '\(\)' <<< b
+grep -E '(|a)+' <<< b
+grep -c '^' poem.txt
+grep -c '$' poem.txt
+grep 'x\{0\}' -c fruit.txt
+grep -E 'a{,}' -c fruit.txt
+grep -E '{1}a' <<< '{1}a'; echo "status $?"
+grep -E 'a+*' <<< aaa
+grep 'a\{1\}\{2\}' <<< aa; echo "status $?"
+grep -E 'a{1,2}{3}' <<< aaaa; echo "status $?"
+grep '[[:alpha:]-z]' <<< '-'; echo "status $?"
+grep '[a-z' <<< a; echo "status $?"
+grep -E '(a)(b)\2\1' <<< abba
+grep -e '\(a\)\1' -e 'z' <<< 'aa'
+grep -i '[A-C]' <<< b
+grep -o -w ab <<< 'abab ab'
+grep -o -w foo <<< 'xfoo foo'
+grep -c -w 'a.*' <<< 'ab c'
+grep -o -i 'É' <<< 'éÉ'
+grep -o '[[:upper:]]' <<< 'ÀbÇ'
+grep -w 'café' <<< 'un café noir'
+grep -o '\w*' <<< 'naïve'
+grep -o . <<< '😀'
+grep -c '^.$' <<< '😀'
+grep -o '[😀x]' <<< 'a😀x'
+grep -b -o b <<< '😀b'
+grep -o '[α-ω]*' <<< 'αβγ abc'
+grep -i 'σ' <<< 'Σ'
+grep -o '[^a]' <<< '😀a'
+grep -P '\p{L}+' -o <<< 'añb'
+grep -P '\d+' -o <<< 'a12b345'
+grep -P '^\s*$' -c poem.txt
+# JavaScript regular expressions have no possessive quantifiers or atomic groups (PCRE does).
+grep -P 'a++' <<< aa; echo "status $?"  # skip-diff
+grep -F -x '' <<< $'a\n\nb' | sed -n l
+grep -F -e '' -e x -c fruit.txt
+grep -F $'kiwi\nfig' fruit.txt
+grep -F -w 'a b' <<< 'xa b a b'
+grep -F -i 'É' <<< 'café'
+grep -F -o 'aa' <<< 'aaaaa'
+grep -E '(^|[^a])b' <<< 'ab cb'
+grep -E -o '(^|[^a])b' <<< 'ab cb'
+
+# ---- grep: context and max-count corners ----
+printf 'a\na\nb\n' | grep -n -m1 -A1 a
+printf 'a\nb\na\nb\n' | grep -m1 -A5 -n a
+printf 'a\nb\nc\nd\ne\n' | grep -n -B9 c
+printf 'a\nb\nc\nd\ne\nf\n' | grep -n -A1 -e a -e d
+printf 'a\nb\nc\nd\ne\nf\n' | grep -n -C1 -e a -e e
+printf 'a\nb\nc\n' | grep -n -A1 -v b
+printf 'a\nb\n' | grep -o -A1 a
+grep -m1 -o a <<< aaa
+grep -m1 -c -v kiwi fruit.txt
+grep -m 2 -l apple fruit.txt
+
+# ---- grep: binary data ----
+printf 'abc\0def\n' | grep abc; echo "status $?"
+printf 'abc\0def\n' | grep -o def; echo "status $?"
+printf 'abc\0def\n' | grep -c abc
+printf 'abc\0def\n' | grep -n -a def | sed -n l
+printf 'x\0\n' | grep -v y; echo "status $?"
+printf 'abc\0def\n' | grep --binary-files=without-match abc; echo "status $?"
+printf 'abc\0def\n' | grep -q def; echo "status $?"
+printf 'a\r\nb\r\n' | grep -c 'a$'
+printf 'a\r\nb\r\n' | grep -c 'a.$'
+printf 'caf\xc3\xa9\n' | grep -c 'café'
+printf 'caf\xc3\xa9\n' | grep -o 'caf.'
+printf '\x80abc\n' | grep abc; echo "status $?"
+printf '\x80abc\n' | grep -a -c abc
+
+# ---- grep: missing files and permissions ----
+grep -c apple nope fruit.txt; echo "status $?"
+grep -L apple nope fruit.txt numbers.txt; echo "status $?"
+grep -qs apple nope fruit.txt; echo "status $?"
+grep -s apple nope; echo "status $?"
+chmod 000 fruit.txt; grep apple fruit.txt; echo "status $?"
+chmod 000 fruit.txt; grep -s apple fruit.txt numbers.txt; echo "status $?"
+mkdir -p d/e; echo apple > d/e/f; chmod 000 d/e; grep -r apple d; echo "status $?"
+mkdir -p d; echo apple > d/f; grep apple d/f/x; echo "status $?"
+grep -f nope apple fruit.txt; echo "status $?"
+grep apple ''; echo "status $?"
+
+# ---- sed: tricky scripts ----
+sed -n '/a/,/a/p' <<< $'a\nb\na\nc'
+sed -n '2,1p' fruit.txt
+sed '0,/apple/d' fruit.txt | sed -n 1p
+sed -n '$!N;/a\nb/p' <<< $'a\nb'
+sed '$!N; /^\(.*\)\n\1$/!P; D' <<< $'a\na\nb\nb\nb\nc'
+sed -n '0~0p' fruit.txt; echo "status $?"
+sed -n '2,~2p' fruit.txt
+sed -n '/fig/,~4p' fruit.txt
+sed -n '3,1p' fruit.txt
+sed -n '/apple/,1p' fruit.txt
+sed '$!n;n;s/^/>/' numbers.txt
+sed -n '/[/]/p' <<< 'a/b'; echo "status $?"
+sed 's|a\|b|X|g' <<< 'a|b ab'
+sed -E 's|a\|b|X|g' <<< 'a|b ab'
+sed 's/a\/b/X/' <<< 'a/b'
+sed 'sxaxbx' <<< a
+sed 's a b ' <<< a
+sed 's/a/b/ g' <<< a; echo "status $?"
+sed 's/a/b/ ; s/b/c/' <<< a
+sed -n '/A/I,/B/Ip' <<< $'x\na\ny\nb\nz'
+sed -n '\,a,p' <<< $'a\nb'
+sed 's/a/\x26/' <<< a
+sed 's/a/\x5c/' <<< a
+sed 's/\x2e/X/' <<< 'a.b'
+sed 's/\x61/X/' <<< 'a.b'
+sed 'N;s/[\n]/X/' <<< $'a\nb'
+sed 'N;s/a\nb/X/' <<< $'a\nb'
+sed -E 's/(a)|(b)/[\2]/g' <<< ab
+sed 's/x/\U&yz\E!/' <<< x
+sed 's/\(.\)/\u\1\1/' <<< ab
+sed 's/./\U&/3' <<< abcd
+sed 's/.*/\U&/' <<< 'straße'
+sed 's/.*/\U&/' <<< 'éàü'
+sed 's/.*/\L&/' <<< 'ÉÀÜ'
+sed 's/./X/g' <<< '😀a'
+sed 's/[^a]/X/g' <<< '😀a'
+sed 'y/é/e/' <<< 'été'
+sed 'y/😀/x/' <<< 'a😀'
+sed -n l <<< '😀'
+printf '\x01\x7f\x1b\n' | sed -n l
+printf '\x80\xff\n' | sed -n l
+printf 'caf\xc3\xa9\n' | sed 's/./X/g'
+sed 'a\ttab' <<< x
+sed 'a foo\tbar' <<< x
+sed 'a foo\' <<< x
+sed $'a\\\nline1\\\nline2' <<< x
+sed '2,3c X' numbers.txt | sed -n 1,3p
+sed '2,3!c X' <<< $'1\n2\n3\n4'
+sed 'c X' <<< ''
+sed 'y/abc/\n\t\\/' <<< abc | sed -n l
+sed -e '1a foo' -e 1q <<< $'x\ny'
+sed -e '1a foo' -e 1Q <<< $'x\ny'
+sed -e '1i\' -e foo <<< x
+sed 's/x/[&]/w /dev/stdout' <<< x
+sed --expression=p -s <<< x
+sed -E -r 's/(x)/<\1>/' <<< x
+sed -n -e p -- fruit.txt | sed -n 1p
+sed -n '1~2{p}' numbers.txt
+sed '2~3!d' numbers.txt
+sed -s '$d' fruit.txt numbers.txt | sed -n '$='
+sed -n '$p' fruit.txt nope; echo "status $?"
+sed -n p nope; echo "status $?"
+sed -i s/a/b/ nope fruit.txt; echo "status $?"; sed -n 1p fruit.txt
+chmod 000 fruit.txt; sed p fruit.txt; echo "status $?"
+chmod 000 fruit.txt; sed -i p fruit.txt; echo "status $?"
+sed 's/a/b/;q;s/b/c/' <<< $'a\na'
+sed '1d' <<< ''
+sed = fruit.txt | sed -n '$p'
+sed 'n;n;n;n;n;n;n;n;n;n;n;n;n;n;n;n;d' fruit.txt | sed -n '$='
+sed 's/x/\c/' <<< x; echo "status $?"
+sed -l -5 -n l <<< x; echo "status $?"
+sed 'l 99999999999' <<< x; echo "status $?"
+sed y/abc/xyz/g <<< x; echo "status $?"
+sed -E 's/(a*)+/<\1>/' <<< aaab
+sed 's/\(\)*/x/' <<< b
+sed -n '99999999999999999999p' fruit.txt; echo "status $?"
+sed 's/a/b/99999999999999999999' <<< a; echo "status $?"
+
+# ---- long lines ----
+printf '%05000d\n' 7 | grep -c '0\{4999\}7'
+printf '%05000d\n' 7 | sed 's/0*//'
+printf '%05000d\n' 7 | sed -n l | sed -n '$p'
+printf '%0300d\n' 1 | grep -o -E '0{100}' | grep -c 0
+
+# ---- added after the first run: hold space newline flag, -T, encoding errors ----
+printf 'a' | sed 'H;g' | sed -n l
+printf 'a\nb' | sed -n '1h;2{G;p}' | sed -n l
+printf 'a\nb' | sed '1h;2g' | sed -n l
+printf 'a\nb' | sed 'N;h;s/.*//;x' | sed -n l
+printf 'a' | sed 'x;G' | sed -n l
+printf 'a' | sed 'G;G' | sed -n l
+grep -T -n apple fruit.txt
+grep -T -H -n -b fig fruit.txt
+grep -T apple fruit.txt
+grep -T -c apple fruit.txt fruit.txt
+grep -T -n -A1 kiwi fruit.txt numbers.txt
+grep -T -n '' poem.txt | sed -n '1,6l'
+grep -5n kiwi fruit.txt
+grep -A1B2 kiwi fruit.txt; echo "status $?"
+grep -e -1 fruit.txt; echo "status $?"
+grep --regexp -1 fruit.txt; echo "status $?"
+grep -m1 -1 cherry fruit.txt
+printf 'abc\nabc\x80\nabc\n' | grep abc; echo "status $?"
+printf 'abc\nabc\x80\nabc\n' | grep -o abc
+printf 'abc\nabc\x80\nabc\n' | grep -n -A1 '^abc$'
+printf 'abc\x80\n' | grep -l abc
+printf 'x\n\x80\n' | grep -v q; echo "status $?"
+printf 'abc\x80\n' | grep -a abc | sed -n l
+# The sandbox cannot tell the lone byte 0xE9 from the text character U+00E9 (é).
+printf 'x\xe9y\n' | sed 's/./Z/g' | sed -n l  # skip-diff
+printf 'a\x80b\n' | sed 's/b/\U&/' | sed -n l
+sed 's/é/\x80/' <<< 'é' | sed -n l
+sed 's/x/\xc3\xa9/' <<< x
+printf 'a\x80\n' | sed 'y/a/b/' | sed -n l
+sed 's/x/a\c/' <<< x
+sed 's/x/\c\\/' <<< x | sed -n l
+sed 's/x/\cz/' <<< x | sed -n l
+sed 's/x/\c[/' <<< x | sed -n l
+sed 's/a/b/ 2' <<< aa
+sed 's/a/b/ I g' <<< aA
+sed -n 's/a/b/ p' <<< aa
+sed 's/[/]/X/' <<< 'a/b'
+sed 's|[|]|X|' <<< 'a|b'
+sed 's/[]/]/X/g' <<< 'a]b/'
+sed -n '\,[,],p' <<< 'a/b'
+sed 's/[[:punct:]/]/X/' <<< 'a:b'
+sed 's.a\.b.X.g' <<< 'axb a.b'
+sed 's*a\*b*X*g' <<< 'a*b aab'
+sed -n '4,~4p' numbers.txt
+sed -n '0,~4p' numbers.txt; echo "status $?"
+sed -n '2~0p' fruit.txt
+sed 's/.*/\U&/' <<< 'ǆ ﬁ ŉ'
+sed 's/.*/\L&/' <<< 'İ'
+sed 's/.*/\u&/' <<< 'ß'
+sed 's/.*/\u&/' <<< 'ǆa'
+grep '[à-ü]' <<< 'é'; echo "status $?"
+sed 's/[α-ω]/X/' <<< 'β'; echo "status $?"
+grep -o '[[:alpha:]]\+' <<< 'αβγ😀δ'
+grep -o '\W' <<< 'a😀b'
+grep -o '\S*' <<< '😀😀 x'
+sed 's/\(.\)\(.\)/\2\1/' <<< '😀a'
+grep -c '^..$' <<< '😀'
+grep -E -o '.{2}' <<< '😀😀😀'
+
+# ---- round 3: more option corners ----
+grep --count=3 x fruit.txt; echo "status $?"
+grep --color=bogus x fruit.txt; echo "status $?"
+grep -E 'a{2,1}' fruit.txt; echo "status $?"
+grep -E 'a{99999}' fruit.txt; echo "status $?"
+grep -E '+a' <<< '+a'; echo "status $?"
+grep -E '?a' <<< 'a'; echo "status $?"
+grep 'a\{1,2\}\{3\}' <<< aaa; echo "status $?"
+grep -F '\' <<< 'a\b'
+grep -F -o '' <<< abc; echo "status $?"
+grep -F -x -i 'KIWI' fruit.txt
+grep -c -o an fruit.txt
+grep -n -o an <<< 'banana an'
+grep -ow 'a\w*' <<< 'ab abc a'
+grep -x 'a\|ab' <<< ab
+grep -ow 'a\|ab' <<< ab
+grep -i '\(a\)\1' <<< aA
+grep -e a -f /dev/null <<< a
+grep '' data/empty.txt; echo "status $?"
+grep -c '' /dev/null
+grep -L x /dev/null
+grep -e '' -v fruit.txt; echo "status $?"
+grep -w -v -c fig fruit.txt
+grep -L -Z apple fruit.txt numbers.txt | sed -n l
+grep -Z -c apple fruit.txt numbers.txt | sed -n l
+grep -b -A1 -n kiwi fruit.txt numbers.txt
+grep -b -o -n 'b' <<< 'é b ü b'
+grep --line-buffered -c apple fruit.txt
+grep -U -c apple fruit.txt
+grep -r apple nope; echo "status $?"
+grep -d recurse kiwi fruit.txt
+grep -D skip x /dev/null; echo "status $?"
+echo kiwi | grep -H kiwi - fruit.txt
+echo kiwi | grep --label=IN kiwi -
+echo kiwi | grep -c kiwi - -
+grep -i 'ÉCOLE' <<< 'école'
+grep -w 'caf' <<< 'café'; echo "status $?"
+grep -o '\<.' <<< 'éa bé'
+printf 'kiwi\r\n' | grep -c 'kiwi$'
+printf 'a\n\nb\n' > pats; grep -c -f pats fruit.txt
+printf 'one\0two\0' | grep -z -c o
+printf 'one\0two\0' | grep -z -o 'tw.' | sed -n l
+printf 'one\0two\0' | grep -z -v one | sed -n l
+printf 'a\nb\0c\0' | grep -z -n '^b' | sed -n l
+
+# ---- round 3: sed scripts ----
+sed '#n' fruit.txt | sed -n '$='
+sed '#n
+/kiwi/p' fruit.txt
+sed ' #n' numbers.txt | sed -n 1p
+sed -e '#n' -e '/kiwi/p' fruit.txt
+sed '#nx' numbers.txt | sed -n 1p
+sed '{p};p' <<< x
+sed '{;p}' <<< x
+sed '/a/{y/a/b/}' <<< a
+sed -e '1{a foo' -e '}' <<< x
+sed 's/\b/|/g' <<< 'ab cd'
+sed 's/\B/-/g' <<< 'ab cd'
+sed 's/$/X/g;s/^/Y/g' <<< ab
+sed 's/x*$/E/' <<< 'axx'
+sed 'N;s/^/>/Mg' <<< $'a\nb'
+sed 'N;s/$/</Mg' <<< $'a\nb'
+sed 'N;s/\`/S/M;s/'"\\\\'"'/E/M' <<< $'a\nb'
+sed -E 's/(^|,)x/\1y/g' <<< 'x,x,x'
+sed 's/a/\0\0/' <<< abc
+sed -n '/start/,/end/{/start/n;/end/!p}' <<< $'x\nstart\n1\n2\nend\ny'
+sed '/a/I s//X/' <<< 'bAa'
+sed 's/\(A\)/[\1]/Ig' <<< 'aAb'
+sed -n '2,+1p;3,+1p' numbers.txt
+sed '2,4{3!c\
+X
+}' numbers.txt
+sed $'i\\\nline1\\\nline2' <<< x
+sed '2i\
+> two-a\
+> two-b' numbers.txt | sed -n 1,4p
+sed '$!{N};P;D' <<< $'a\nb\nc'
+sed -s -n 'F;=' fruit.txt numbers.txt | sed -n '1,4p'
+# --posix is accepted but GNU extensions stay on (real sed makes \+ literal and warns).
+sed --posix 's/a\+/X/' <<< 'aa+'  # skip-diff
+sed -z 'N;s/\x00/+/' <<< x | sed -n l
+printf 'a\0b\0' | sed -z '$!N;s/\n/+/' | sed -n l
+printf 'a\0b\0' | sed -z 'G' | sed -n l
+sed 'y/ab/\n\t/' <<< ab | sed -n l
+sed 's/a/b/w /dev/stdout
+p' <<< a
+chmod 444 fruit.txt; sed -i 1d fruit.txt; echo "status $?"; sed -n 1p fruit.txt
+chmod 555 data; sed -i 1d data/readme.txt; echo "status $?"  # skip-diff
+sed -n '/x/p' -e p fruit.txt; echo "status $?"
+sed -e p -f nope fruit.txt; echo "status $?"
+sed -f /dev/null -n fruit.txt | sed -n 1p; echo "status $?"
+printf '1d\n2{\np\n' > bad.sed; sed -f bad.sed fruit.txt; echo "status $?"
+printf '\n\ns/a/b/x\n' > bad.sed; sed -f bad.sed fruit.txt; echo "status $?"
+sed -e 'p' -e 's/a/b/x' fruit.txt; echo "status $?"
+sed -n '/\(/p' fruit.txt; echo "status $?"
+sed -E -n '/(/p' fruit.txt; echo "status $?"
+sed -n '/a\{2,1\}/p' fruit.txt; echo "status $?"
+sed 's/a/b/;s/\(x\)/\2/' fruit.txt; echo "status $?"
+sed 's/é/e/g;s/ü/u/' <<< 'éüé'
+sed 's/[[:upper:]]/\l&/g' <<< 'ÉCOLE Ünd'
+sed -n '/^.\{3\}$/p' <<< $'été\nab'
+sed 's/^\(.\)/\1|/' <<< '😀x'
+sed -E 's/^(.{2}).*/\1/' <<< '😀😀😀'
+
+# ---- round 4: escapes, brackets and delimiters ----
+sed 's/[/X/' <<< 'a[b'; echo "status $?"
+sed 's/[a/]/X/g' <<< 'a/b'
+sed 's/[\/]/X/g' <<< 'a/b\c'
+sed 's/[\n]/X/g' <<< 'anb'
+sed 's/[\x61]/X/' <<< 'cab'
+sed 's/\cA/X/' <<< $'a\x01b'
+sed 's/a/\x/' <<< a
+sed 's/a/\d/' <<< a
+sed 's/\o/X/' <<< 'o'
+sed 'y/\x61/b/' <<< 'aa'
+sed 's/a/\o101/;s/b/\d066/' <<< ab
+sed 's/x/[\x26]/' <<< x
+sed 's/x/[\x5c]/' <<< x
+sed -n '/[[:alpha:]/p' fruit.txt; echo "status $?"
+sed -E 's/[|]/X/g' <<< 'a|b'
+sed 's/a/b/;s,[,],X,' <<< 'a,'
+printf '\xf0\x9f\x98\x80\n' | grep -o . | sed -n l
+printf '\xf0\x9f\x98\x80\n' | sed 's/./X/'
+grep -o -b . <<< 'é😀x'
+printf '\xed\xa0\x80\n' | grep -c .
+# Same ambiguity: the bytes FF FE look like the text "ÿþ" to the sandbox.
+printf '\xff\xfe\n' | grep -c .  # skip-diff
+grep -P '\p{Lu}' -o <<< 'aÉ'
+grep -P '[\w-]+' -o <<< 'a-b'
+grep -P '\-' <<< -
+grep -rT Year data
+sed -i 's/a/b/' /dev/null; echo "status $?"
+sed -s q fruit.txt numbers.txt
+sed -i -s '$a end' fruit.txt numbers.txt; sed -n '$p' fruit.txt numbers.txt
+
+# ---- round 5 ----
+echo x | sed p - -
+echo x | sed -s -n '$=' - fruit.txt -
+sed 'a\' <<< x; echo "status $?"
+sed '/x/c\' <<< x; echo "status $?"
+sed -n '/a/{p;d}' <<< $'a\nb'
+sed -n '/an/,/rr/{=;p}' fruit.txt
+sed '2{N;N;D}' numbers.txt
+sed = data/empty.txt; echo "status $?"
+sed --in-place=bak 1d fruit.txt; sed -n 1p fruit.txtbak fruit.txt
+sed -n 'w out' fruit.txt; sed -n '$=' out
+sed -E 's/(a)(b)?/[\2]/' <<< ac
+sed 's/a/\n/;P;D' <<< 'xa'
+sed ':a ;s/x/y/;ta' <<< xx
+sed -n '/apple/{n;n;p}' fruit.txt
+grep --color=always 'x*' <<< abc
+grep --color=always -o -i 'A.' <<< 'Abab'
+grep --color=always -w an <<< 'an ban an'
+grep --color=always -x -n 'kiwi' fruit.txt
+grep -c -Z apple fruit.txt notes.txt | sed -n l
+grep -T -n x <<< x
+grep -iC2 kiwi fruit.txt
+grep pattern -5 fruit.txt; echo "status $?"
+grep -- -5 <<< 'a -5 b'
+
+# ---- nested repetition: linear-time matcher (JavaScript alone backtracks exponentially) ----
+grep -E '(a*)*b' <<< aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac; echo "status $?"
+grep -E '(a|aa)+$' <<< aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab; echo "status $?"
+grep '\(a*\)*b' <<< aaaaaaaaaaaaaaaaaaaaaaaaac; echo "status $?"
+grep -E '(x+x+)+y' <<< xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx; echo "status $?"
+grep -oE '(a*)*b' <<< 'aaab aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac ab'
+sed -E 's/(a|aa)+$/X/' <<< aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab
+sed -E 's/(a|aa)+/<&>/g' <<< aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab
+sed -E 's/((a|aa)+)b/[\1]/' <<< aaaaaab
+grep -E '(\w+\s?)+$' <<< 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!'; echo "status $?"
+grep -E -c '(\w+\s?)+$' poem.txt
+grep -E -o '([a-z]+ ?)+' <<< 'the quick, brown fox'
+grep -E -w -o '(an|a)+' <<< 'ana banana an'
+grep -E -x '(ab|a)(bc|c)*' <<< abcbc
+grep -E -i -o '(A|AB)+C' <<< 'xababC'
+grep -E -o '(.|..)+z' <<< 'é😀z'
+grep -E -o '(\<[a-z]+\>[ ]*)+' <<< 'one two, three'
+grep -E -o '(a{1,2}){2,3}' <<< aaaaaaa
+grep -E -c '((a|b)*c)+$' <<< ababcabc
+sed -E 's/(a|ab)(c|bcd)(d*)/[\1|\2|\3]/' <<< abcd
+sed -E 's/(x*)*y/<&>/' <<< xxxy
+sed -E 'N;s/(a|b)+$/X/Mg' <<< $'ab\nba'
+# glibc keeps \2 from an earlier pass through the loop; JavaScript clears it.
+sed -E 's/((a)|b)+/[\1\2]/' <<< ab  # skip-diff
+grep -cE '(ab|a)(bc|c)?' /usr/share/dict/words
+grep -oE '(ab|a)(bc|c)?' /usr/share/dict/words | sed -n '$='
+grep --fixed-regexp kiwi fruit.txt
+grep --no-line-number kiwi fruit.txt; echo "status $?"
+grep --fi kiwi fruit.txt; echo "status $?"
+grep --line kiwi fruit.txt; echo "status $?"

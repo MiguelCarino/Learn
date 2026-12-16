@@ -20,10 +20,13 @@
   const tt = (s) => (typeof window.t === "function" ? window.t(s) : s);
 
   /* tiny inline markdown: `code` and **bold** (input is escaped first) */
-  const md = (s) =>
-    esc(s)
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const md = (s) => {
+    const codes = [];   // keep code spans out of the bold pass: a * inside `…` must not pair with **
+    return esc(s)
+      .replace(/`([^`]+)`/g, (m, c) => "\u0000" + (codes.push(c) - 1) + "\u0000")
+      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\u0000(\d+)\u0000/g, (m, i) => "<code>" + codes[i] + "</code>");
+  };
 
   const ICONS = {
     cpu: '<rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="14" x2="23" y2="14"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="14" x2="4" y2="14"></line>',

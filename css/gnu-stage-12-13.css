@@ -1,0 +1,190 @@
+/* =====================================================================
+   Carino Learn — GNU course, stages 12 and 13 labs
+   (js/courses/gnu-stage-12-13.js). Every class is g12-*.
+   Colours come only from carino-ui.css tokens; literal values are
+   fallbacks for a page that failed to load the tokens.
+   ===================================================================== */
+
+/* ---- shared ------------------------------------------------------ */
+.g12-fail {
+  border: 1px dashed var(--border, #3a3226); border-radius: var(--radius, 10px);
+  padding: 14px 16px; color: var(--text-sec, #c8c0b0); background: var(--bg-card, #14110c);
+  font-size: var(--fs-sm, 14px); line-height: 1.55;
+}
+.g12-fail b { color: var(--text, #f2ede4); }
+
+.g12-mic { display: grid; gap: 18px; min-width: 0; }
+.g12-mic code { font-family: var(--mono, monospace); }
+
+.g12-inrow { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
+.g12-field { display: grid; gap: 4px; flex: 1 1 220px; min-width: 0; }
+.g12-in {
+  font-family: var(--mono, monospace); font-size: var(--fs-mono, 15px);
+  background: var(--bg, #0b0a08); color: var(--text, #f2ede4);
+  border: 1px solid var(--border, #3a3226); border-radius: 8px;
+  padding: 9px 12px; width: 100%; min-width: 0; box-sizing: border-box;
+}
+.g12-in:hover { border-color: var(--border-hv, var(--accent, #d4a843)); }
+.g12-in:focus-visible, .g12-mic .viz-btn:focus-visible, .g12-chk input:focus-visible {
+  outline: 2px solid var(--accent, #d4a843); outline-offset: 2px;
+}
+.g12-chk {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: var(--fs-sm, 14px); color: var(--text-sec, #c8c0b0); padding-bottom: 8px;
+}
+.g12-chk input { accent-color: var(--accent, #d4a843); width: 16px; height: 16px; margin: 0; }
+.g12-chk code { color: var(--accent, #d4a843); }
+
+.g12-sec {
+  border-top: 1px solid var(--border, #3a3226); padding-top: 14px;
+  display: grid; gap: 12px; min-width: 0;
+}
+.g12-h {
+  margin: 0; font-size: var(--fs-lg, 17px); color: var(--text, #f2ede4);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.g12-h code { color: var(--accent, #d4a843); }
+.g12-k {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  border: 1px solid var(--accent, #d4a843); color: var(--accent, #d4a843);
+  font-family: var(--mono, monospace); font-size: var(--fs-label, 12px);
+}
+.g12-lead { margin: 0; color: var(--text-sec, #c8c0b0); font-size: var(--fs-sm, 14px); line-height: 1.55; }
+.g12-say {
+  margin: 0; font-size: var(--fs-sm, 14px); line-height: 1.55; color: var(--text-sec, #c8c0b0);
+  border-left: 2px solid var(--accent, #d4a843); padding: 2px 0 2px 12px;
+}
+.g12-say code, .g12-src code { color: var(--accent, #d4a843); }
+.g12-say b { color: var(--text, #f2ede4); }
+.g12-src { margin: 0; font-size: var(--fs-label, 12px); color: var(--text-muted, #8a8172); }
+.g12-empty, .g12-more { margin: 0; font-size: var(--fs-sm, 14px); color: var(--text-muted, #8a8172); }
+.g12-mic .gnu-cmdline { margin-bottom: 0; }
+.g12-mic .gnu-cmdline code { color: var(--text, #f2ede4); background: transparent; }
+
+/* format switcher */
+.g12-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.g12-seg .viz-btn[aria-pressed="true"] {
+  border-color: var(--accent, #d4a843); color: var(--accent, #d4a843);
+  background: var(--accent-faint, rgba(212,168,67,.08));
+  box-shadow: 0 0 10px var(--accent-glow, rgba(212,168,67,.25));
+}
+.g12-seg-l { color: var(--text-muted, #8a8172); font-family: var(--sans, sans-serif); margin-left: 4px; }
+
+/* ---- 1. byte grid ------------------------------------------------ */
+.g12-bytes { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.g12-ch {
+  display: grid; gap: 4px; justify-items: center;
+  padding: 4px; border-radius: 8px; border: 1px solid transparent;
+}
+.g12-ch.g12-multi { border-color: var(--accent-dim, rgba(212,168,67,.4)); background: var(--accent-faint, rgba(212,168,67,.06)); }
+.g12-ch-row { display: flex; gap: 3px; }
+.g12-byte {
+  display: grid; justify-items: center; gap: 2px; min-width: 40px;
+  padding: 5px 6px 6px; border-radius: 6px;
+  background: var(--bg-elev, #1b1710); border: 1px solid var(--border, #3a3226);
+}
+.g12-off { font-family: var(--mono, monospace); font-size: var(--fs-micro, 10px); color: var(--text-muted, #8a8172); }
+.g12-val { font-family: var(--mono, monospace); font-size: var(--fs-mono, 15px); color: var(--accent, #d4a843); font-weight: 600; white-space: pre; }
+.g12-glyph { font-family: var(--mono, monospace); font-size: var(--fs-label, 12px); color: var(--text-sec, #c8c0b0); white-space: pre; }
+.g12-nb { color: var(--accent, #d4a843); }
+.g12-od {
+  margin: 0; padding: 10px 12px; border-radius: 8px; overflow-x: auto;
+  background: var(--bg, #0b0a08); border: 1px solid var(--border, #3a3226);
+  font-family: var(--mono, monospace); font-size: var(--fs-btn, 13px); line-height: 1.5;
+  color: var(--text-sec, #c8c0b0); white-space: pre;
+}
+
+/* ---- 2. base64 groups -------------------------------------------- */
+.g12-groups { display: flex; flex-wrap: wrap; gap: 12px; min-width: 0; }
+.g12-grp {
+  display: grid; gap: 4px; padding: 8px; border-radius: 8px;
+  background: var(--bg-elev, #1b1710); border: 1px solid var(--border, #3a3226);
+  width: 100%; max-width: 336px; box-sizing: border-box;
+}
+.g12-grid { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 1px; }
+.g12-bh, .g12-sx {
+  text-align: center; font-family: var(--mono, monospace); font-size: var(--fs-label, 12px);
+  padding: 3px 0; border-radius: 4px; white-space: pre; overflow: hidden;
+}
+.g12-bh span { opacity: .75; }
+.g12-bit {
+  text-align: center; font-family: var(--mono, monospace); font-size: var(--fs-micro, 10px);
+  line-height: 1.9; border-radius: 2px;
+}
+.g12-bit.g12-s0 { box-shadow: inset 2px 0 0 var(--text, #f2ede4); }
+.g12-bit:first-child { box-shadow: none; }
+
+/* byte colours: gold, blue, green from the tokens */
+.g12-b0 { color: var(--accent, #d4a843); background: var(--accent-faint, rgba(212,168,67,.1)); }
+.g12-b1 { color: var(--info, #60a5fa); background: color-mix(in srgb, var(--info, #60a5fa) 14%, transparent); }
+.g12-b2 { color: var(--ok, #22c55e); background: color-mix(in srgb, var(--ok, #22c55e) 14%, transparent); }
+.g12-fill { color: var(--text-muted, #8a8172); background: transparent; outline: 1px dashed var(--border, #3a3226); outline-offset: -1px; }
+.g12-pad { color: var(--text-muted, #8a8172); background: transparent; }
+.g12-bh.g12-pad { border: 1px dashed var(--border, #3a3226); }
+
+.g12-sx {
+  display: grid; gap: 1px; border: 1px solid var(--border, #3a3226); background: var(--bg, #0b0a08);
+  cursor: default;
+}
+.g12-sx b { font-size: var(--fs-lg, 17px); color: var(--text, #f2ede4); }
+.g12-sx span { color: var(--text-muted, #8a8172); font-size: var(--fs-micro, 10px); }
+.g12-sx:hover { border-color: var(--accent, #d4a843); }
+.g12-sx.g12-eq { border-style: dashed; }
+.g12-sx.g12-eq b { color: var(--text-muted, #8a8172); }
+
+/* the 64-letter alphabet strip */
+.g12-alpha { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+.g12-a {
+  display: grid; justify-items: center; padding: 2px 0; border-radius: 4px;
+  border: 1px solid var(--border, #3a3226); color: var(--text-muted, #8a8172);
+  font-family: var(--mono, monospace); opacity: .55;
+}
+.g12-a b { font-size: var(--fs-sm, 14px); font-weight: 500; }
+.g12-a i { font-style: normal; font-size: var(--fs-micro, 10px); }
+.g12-a.on { opacity: 1; color: var(--accent, #d4a843); border-color: var(--accent-dim, rgba(212,168,67,.5)); }
+.g12-a.hot { opacity: 1; color: var(--bg, #0b0a08); background: var(--accent, #d4a843); border-color: var(--accent, #d4a843); }
+
+.g12-result { white-space: normal; flex-wrap: wrap; }
+.g12-result code { overflow-wrap: anywhere; white-space: normal; }
+.g12-arrow { color: var(--text-muted, #8a8172); }
+.g12-out { color: var(--accent, #d4a843); }
+
+/* ---- 3. checksums ------------------------------------------------ */
+.g12-hashes { display: grid; gap: 10px; }
+.g12-hash {
+  display: grid; gap: 6px; padding: 10px 12px; border-radius: 8px;
+  background: var(--bg-elev, #1b1710); border: 1px solid var(--border, #3a3226); min-width: 0;
+}
+.g12-hash-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.g12-hash-h code { color: var(--accent, #d4a843); font-weight: 600; }
+.g12-hn { color: var(--text-muted, #8a8172); font-size: var(--fs-label, 12px); flex: 1 1 200px; }
+.g12-hd { font-family: var(--mono, monospace); font-size: var(--fs-label, 12px); color: var(--err, #ef4444); }
+.g12-hd.same { color: var(--ok, #22c55e); }
+.g12-hv { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
+.g12-hv code {
+  font-size: var(--fs-btn, 13px); color: var(--text-sec, #c8c0b0);
+  overflow-wrap: anywhere; word-break: break-all; min-width: 0; line-height: 1.5;
+}
+.g12-tag {
+  flex-shrink: 0; font-family: var(--mono, monospace); font-size: var(--fs-micro, 10px);
+  border: 1px solid var(--border, #3a3226); border-radius: 4px; padding: 1px 5px;
+  color: var(--text-muted, #8a8172); margin-top: 2px;
+}
+.g12-d { color: var(--accent, #d4a843); font-weight: 700; }
+.g12-meter { height: 4px; border-radius: 2px; background: var(--bg, #0b0a08); overflow: hidden; }
+.g12-meter span { display: block; height: 100%; background: var(--accent, #d4a843); }
+
+/* motion only for those who welcome it */
+@media (prefers-reduced-motion: no-preference) {
+  .g12-meter span { transition: width .35s ease; }
+  .g12-a { transition: opacity .2s ease, background-color .2s ease, color .2s ease; }
+}
+
+/* ---- small screens ----------------------------------------------- */
+@media (max-width: 520px) {
+  .g12-alpha { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .g12-byte { min-width: 34px; padding: 4px; }
+  .g12-grp { max-width: none; }
+  .g12-bh { font-size: var(--fs-micro, 10px); }
+  .g12-inrow > .viz-btn { flex: 1 1 auto; }
+}

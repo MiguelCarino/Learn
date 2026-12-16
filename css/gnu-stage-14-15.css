@@ -1,0 +1,99 @@
+/* Carino Learn — GNU course, stages 14 and 15 labs (classes prefixed g14-).
+   Uses only the tokens declared in carino-ui.css; raw colours appear only as fallbacks. */
+
+.g14-lab { display: grid; gap: 14px; }
+.g14-label {
+  display: block; margin-bottom: 6px;
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* guided steps */
+.g14-tour-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.g14-step { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); text-align: left; }
+.g14-n {
+  display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; border-radius: 999px;
+  border: 1px solid var(--border); font-size: var(--fs-micro); color: var(--text-muted);
+}
+.g14-step.on .g14-n { border-color: var(--accent); color: var(--accent); }
+.g14-step.g14-done { color: var(--text-sec); }
+.g14-step.g14-done .g14-n { border-color: var(--accent-dim, var(--accent)); color: var(--accent); }
+
+/* free-form command builder */
+.g14-free { margin: 0; }
+.g14-free-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.g14-field { display: grid; gap: 3px; }
+.g14-field[hidden] { display: none; }
+.g14-field > span { font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.g14-field select,
+.g14-field input {
+  font: inherit; font-family: var(--mono); font-size: var(--fs-btn);
+  background: var(--bg-elev); color: var(--text); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 9px; min-height: 34px; max-width: 100%;
+}
+.g14-field input { width: 13ch; }
+.g14-field select:hover, .g14-field input:hover { border-color: var(--accent); }
+.g14-field select:focus-visible, .g14-field input:focus-visible,
+.g14-lab button:focus-visible,
+.g14-scroll:focus-visible, .g14-pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* the diagram */
+.g14-figure { border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+.g14-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 6px; }
+.g14-svg { display: block; width: 100%; min-width: 540px; height: auto; font-family: var(--mono); }
+.g14-col { fill: var(--text-muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.g14-t { fill: var(--text); font-size: 13px; }
+.g14-sub { fill: var(--text-sec); font-size: 11px; }
+.g14-data { fill: var(--accent); }
+.g14-name rect, .g14-inode rect, .g14-block rect {
+  fill: var(--bg-card); stroke: var(--border); stroke-width: 1.2;
+  transition: stroke .25s ease, fill .25s ease;
+}
+.g14-inode rect { fill: var(--bg-elev); }
+.g14-sym rect { stroke-dasharray: 5 3; }
+.g14-dangling rect { stroke: var(--err); }
+.g14-dangling .g14-sub { fill: var(--err); }
+.g14-hot rect { stroke: var(--accent); stroke-width: 2; fill: var(--accent-faint); }
+.g14-ghost rect { stroke: var(--err); stroke-dasharray: 3 4; fill: transparent; opacity: .8; }
+.g14-ghost text { fill: var(--text-muted); text-decoration: line-through; }
+.g14-arrow { fill: none; stroke: var(--text-muted); stroke-width: 1.4; }
+.g14-hot-line { stroke: var(--accent); stroke-width: 2; }
+.g14-ghost-line { stroke: var(--err); stroke-dasharray: 3 4; opacity: .6; }
+.g14-ahead { fill: var(--text-muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .g14-hot rect { animation: g14-pulse 1.1s ease-out 1; }
+  .g14-ghost { animation: g14-fade 1.4s ease-out 1 both; }
+}
+@keyframes g14-pulse { 0% { stroke-width: 5; } 100% { stroke-width: 2; } }
+@keyframes g14-fade { 0% { opacity: 1; } 100% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) {
+  .g14-name rect, .g14-inode rect, .g14-block rect { transition: none; }
+}
+
+/* status line and terminal pane */
+.g14-status {
+  margin: 0; padding: 9px 12px; border-left: 3px solid var(--accent); border-radius: 4px;
+  background: var(--accent-faint); color: var(--text); font-size: var(--fs-sm); line-height: 1.5;
+}
+.g14-status.g14-bad { border-left-color: var(--err); background: transparent; }
+.g14-term { border: 1px solid var(--border); border-radius: 8px; background: var(--bg); overflow: hidden; }
+.g14-pre {
+  margin: 0; padding: 10px 12px; overflow-x: auto; max-height: 260px;
+  font-family: var(--mono); font-size: var(--fs-btn); line-height: 1.55; color: var(--text-sec); white-space: pre;
+}
+.g14-ps { color: var(--accent); font-weight: 700; }
+.g14-err { color: var(--err); }
+
+/* shown when the terminal script is missing */
+.g14-fallback {
+  padding: 14px 16px; border: 1px dashed var(--border); border-radius: 10px;
+  background: var(--bg-card); color: var(--text-sec); font-size: var(--fs-sm);
+}
+.g14-fallback b { color: var(--text); }
+
+@media (max-width: 560px) {
+  .g14-free-row > .viz-btn { flex: 1 1 auto; }
+  .g14-field { flex: 1 1 40%; }
+  .g14-field input, .g14-field select { width: 100%; }
+}

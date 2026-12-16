@@ -1,0 +1,280 @@
+# Adversarial differential cases for js/gnu/cmd-sys.js (second pass).
+# Run: tests/gnu/difftest.sh tests/gnu/cases/sys-adv.txt
+# Lines marked "# skip-diff" depend on the machine (clock, kernel, process
+# table, programs missing from the test image) and only have to run cleanly.
+
+# ---- expr: unicode, bytes, big numbers, odd operands
+# (cases with $'\xff' only run: the shell engine holds that byte as the character U+00FF)
+expr length "日本語"; expr substr 日本語 2 1; expr index 日本語 語
+expr 日本語 : '日\(.\)'; expr 'aé' : '.*'
+expr length $'\xffab'; echo $?
+expr $'a\xffb' : '.*'; echo $?  # skip-diff
+expr substr $'a\xffb' 2 1 | od -An -c  # skip-diff
+expr 999999999999999999999999 \* 99999999999
+expr -9223372036854775808 / -1
+expr 5 % 0; echo $?
+expr '' : ''; echo $?
+expr a : ''; echo $?
+expr aaa : '\(a\)*'
+expr 1 \<= 01; expr a \< B; expr 10 = 010
+expr length length; expr length + ; echo $?
+expr index abc ''; echo $?
+expr substr abc 1 99999999999999999999; echo $?
+expr x = x \& ''; echo $?
+expr "$(printf 'a%.0s' $(seq 1 3000))" : '.*'
+expr '   5' + 1; echo $?
+expr 1 + 2 --help; echo $?
+expr '(' 1 ')'; expr '(' ')' ; echo $?
+expr 3 '*' -2; expr -3 % 2; expr 3 % -2
+
+# ---- test: the bash builtins and the coreutils program side by side
+test --help; echo $?
+[ --help ] ; echo $?
+[ 1 -lt 2; echo $?
+test 1 -eq 1 extra; echo $?
+/usr/bin/test 1 -eq 1 extra; echo $?
+/usr/bin/test -n 日本; echo $?
+/usr/bin/test 日 \< 本; echo $?
+/usr/bin/test -n $'\xff'; echo $?
+/usr/bin/test -f ''; echo $?
+/usr/bin/test -d /; /usr/bin/test -h /bin; echo $?
+/usr/bin/test 0x10 -eq 16; echo $?
+/usr/bin/test '1 ' -eq 1; echo $?
+/usr/bin/test ' ' -eq 0; echo $?
+/usr/bin/test -- ; echo $?
+/usr/bin/test -f; echo $?
+/usr/bin/test = = =; echo $?
+/usr/bin/test -a -a -a; echo $?
+/usr/bin/test ! -a; echo $?
+/usr/bin/test -ef; echo $?
+/usr/bin/test -x notes.txt; echo $?
+/usr/bin/test -f notes.txt --help; echo $?
+/usr/bin/test x -lt 2 -o 1; echo $?
+/usr/bin/test 1 -ne 2 -a -f notes.txt -a ! -d notes.txt; echo $?
+test -n; echo $?; [ -z ]; echo $?
+[ a = a ] && [ ! a = b ]; echo $?
+true --help; echo $?; false --version; echo $?
+
+# ---- the bash time keyword and GNU time (digits normalised)
+{ time true; } 2>&1 | sed 's/[0-9]/N/g'
+# the bash time keyword lives in sh.js; TIMEFORMAT and time -p are not handled there yet
+{ time -p true; } 2>&1 | sed 's/[0-9]/N/g'  # skip-diff
+{ time false; } 2>/dev/null; echo $?
+TIMEFORMAT=hello; { time true; } 2>&1  # skip-diff
+TIMEFORMAT='%%x'; { time true; } 2>&1  # skip-diff
+TIMEFORMAT='%3R|%0R|%lR|%R'; { time true; } 2>&1 | sed 's/[0-9]/N/g'  # skip-diff
+TIMEFORMAT=''; { time true; } 2>&1; echo "[$?]"  # skip-diff
+{ time; } 2>&1 | sed 's/[0-9]/N/g'
+{ time sleep 0.1 | true; } 2>&1 | sed 's/[0-9]/N/g'
+{ /usr/bin/time true; } 2>&1 | sed 's/[0-9][0-9.:]*/N/g'
+/usr/bin/time -v true 2>&1 | cut -d: -f1
+/usr/bin/time -p true 2>&1 | sed 's/[0-9]/N/g'
+/usr/bin/time --portability false 2>&1 | sed 's/[0-9]/N/g'; echo $?
+/usr/bin/time -f '%C' echo 'a b' "c  d"
+/usr/bin/time -f 'x%' true; echo $?
+/usr/bin/time -f '%z|%' true; echo $?
+/usr/bin/time -o; echo $?
+/usr/bin/time -- true 2>&1 | sed 's/[0-9][0-9.:]*/N/g'
+/usr/bin/time true -p 2>&1 | sed 's/[0-9][0-9.:]*/N/g'
+/usr/bin/time -f '%x' -f '%C' true
+/usr/bin/time -f '日本 %x' true
+/usr/bin/time -f '%x' yes | head -n 2
+
+# ---- env, printenv: option order, odd names and values
+env A=1 -i printenv; echo $?
+env A=1 A=2 printenv A
+env 'A=x y' printenv A
+env A= printenv A; echo $?
+env 'Ä=1' printenv Ä; echo $?
+env A=$'\xff' printenv A | od -An -c  # skip-diff
+env -i A=$'a\nb' env
+env -i A=1 env -0 | od -An -c
+env --unset=HOME printenv HOME; echo $?
+env -u HOME -u USER printenv HOME USER; echo $?
+env -S'A=1 B=2 printenv A B'
+env -S 'printenv HOME # comment'
+env -S 'echo a\cb c'
+env -S 'A=\x41 printenv A'; echo $?
+env -S '-i A=1 printenv'
+env -S"echo \$HOME"
+env -S'echo $NOPE.'; echo $?
+env --block-signal true; echo $?
+env --default-signal=INT true; echo $?
+env --ignore-signal=FOO true; echo $?
+env yes | head -n 2
+printenv HOME -0 | od -An -c
+printenv -- HOME
+printenv -0 HOME USER | od -An -c
+printenv 'A B'; echo $?
+
+# ---- id, whoami, groups, users, who
+id root -u; id -u -n root; echo $?
+id --user root
+id --zero; echo $?
+id -G -n learner
+id learner learner
+id $'\xff'; echo $?  # skip-diff
+id -g -G; echo $?
+whoami --; echo $?
+groups root -- learner; echo $?
+groups ''; echo $?
+users nope; echo $?
+users a b; echo $?
+who nope; echo $?
+who a b c; echo $?
+who -b nope; echo $?
+
+# ---- uname, arch, nproc
+uname -sm -o
+uname --operating-system --kernel-name
+uname --hardware-platform --processor
+uname -s -- -m; echo $?
+uname -s extra; echo $?
+nproc --ignore=-1; echo $?
+OMP_NUM_THREADS=4 nproc --ignore=99999999999999999999; echo $?
+OMP_NUM_THREADS=4 nproc --ignore 1 --all | grep -c .
+OMP_NUM_THREADS=' 4' nproc
+OMP_NUM_THREADS=4 OMP_THREAD_LIMIT=0 nproc
+
+# ---- sleep, timeout, nice, nohup, stdbuf
+sleep ''; echo $?
+sleep nan; echo $?
+sleep 1e; echo $?
+sleep 0x; echo $?
+sleep 1.5.; echo $?
+sleep 1S; echo $?
+sleep -0; echo $?
+sleep 0.1s 0m 0h 0d; echo $?
+sleep 0 --help | head -n 1
+timeout 0.1 sleep inf; echo $?
+timeout 0.1 sleep infinity; echo $?
+timeout --signal=HUP 0.1 sleep 1; echo $?
+timeout -s HUP --preserve-status 0.1 sleep 1; echo $?
+timeout -s 0 0.1 sleep 1; echo $?
+timeout -s SIGINT 0.1 sleep 1; echo $?
+timeout --foreground 0.1 sleep 1; echo $?
+timeout 0.5 timeout 0.1 sleep 1; echo $?
+# Fedora ships /usr/bin/cd and /usr/bin/type wrapper scripts; GNU systems in general do not:
+timeout 1 cd /; echo $?  # skip-diff
+timeout 1 echo hi; echo $?
+timeout 1 ./notes.txt; echo $?
+timeout 1 type ls; echo $?  # skip-diff
+timeout sleep 1 -s KILL; echo $?
+timeout 0.1 yes > /dev/null; echo $?
+set -o pipefail; timeout 1 yes | head -n 2; echo $?
+nice -n 19 nice; nice -n 20 nice
+nice -10 nice; nice --5 nice; echo $?
+nice -n 5 nice -n 5 nice; nice -n 15 nice -n 10 nice
+nice -n 5 -- nice
+nice true -n 5; echo $?
+nice -n 2 yes | head -n 1
+nohup yes </dev/null 2>/dev/null | head -n 1
+nohup -- true </dev/null >o.txt 2>e.txt; echo $?; cat o.txt e.txt
+stdbuf -o0 env A=1 printenv A
+stdbuf -e 1KB true; echo $?
+stdbuf -o 0x10 true; echo $?
+stdbuf -oL yes | head -n 1
+stdbuf -i L true; echo $?
+
+# ---- which
+which ''; echo $?
+which ./notes.txt; echo $?
+PATH= /usr/bin/which ls; echo $?
+PATH=/nope /usr/bin/which ls; echo $?
+which -- ls
+which ls ls
+which ls -a
+PATH=/usr/bin:/usr/bin which -a ls
+
+# ---- kill (bash builtin and util-linux)
+/usr/bin/kill -l 137
+/usr/bin/kill -l 9 15 2
+/usr/bin/kill -l 31; echo $?
+/usr/bin/kill -l 0 x; echo $?
+kill -l 9; kill -l KILL; echo $?
+kill -9 99999; echo $?
+kill %1; echo $?
+kill; echo $?
+kill -l | head -n 2
+
+# ---- date: odd formats, ranges, words, time zones
+date -d '' +%T; echo $?
+date -d '   ' +%T; echo $?
+date -d @0 '+%5Y|%_5d|%010s|%+6Y|%#b|%Ey|%Od|%-j|%_j'
+date -d @0 '+%'; echo $?
+date -d @0 '+a%-'; echo $?
+date -d @0 '+%:'; echo $?
+date -d @0 +日付%Y年
+date -d @0 +$'\xff%Y' | od -An -c  # skip-diff
+date -d @0 "+$(printf 'x%.0s' $(seq 1 2000))" | wc -c
+date -u -d '1970-01-01 00:00:00 +0000' +%s
+date -d '9999-12-31' +%F
+date -d '0001-01-01' '+%F %A'
+date -d '1969-12-31 23:59:59' +%s
+date -d @-62135596800 +%F
+date -d @253402300800 +%F
+date -d @99999999999999999; echo $?
+date -d 'tuesday 2026-12-16' +%F
+date -d '2026-12-16 wednesday' +%F
+date -d '2026-12-16 next wednesday' +%F; echo $?
+date -d '2026-12-16 last wednesday' +%F; echo $?
+date -d '2026-12-16 3 days ago ago' +%F; echo $?
+date -d '2026-12-16 1 day 1 day' +%F
+date -d '2026-12-16 midnight' '+%F %T'; date -d '2026-12-16 noon' '+%F %T'
+date -d '2026-02-28 +1 day' +%F; date -d '2024-02-28 +1 day' +%F
+date -d '2026-12-16 10:30 am' '+%F %T'
+date -d '2026-12-16 0am' '+%F %T'; echo $?
+date -d '2026-12-16 09:00 +1 day -2 hours' '+%F %T'
+TZ= date -d @0
+TZ=Nope/Zone date -d @0
+TZ=':UTC' date -d @0
+TZ='<+0330>-3:30' date -d @0 '+%T %Z %z'
+TZ=JST-9 date -d @0 '+%T %Z %z'
+TZ=EST5EDT date -d '2026-07-01 12:00' '+%T %Z %z'
+date -d 'TZ="Asia/Tokyo" 2026-12-16 09:00' '+%F %T'
+date -d "$(printf 'a%.0s' $(seq 1 3000))" 2>&1 | wc -c
+date +%F -u -d @0
+date -d @0 +%s -u
+
+# ---- stty, tty
+stty -F /dev/null; echo $?
+stty size </dev/null; echo $?
+stty --foo; echo $?
+stty foo </dev/null; echo $?
+tty -s -- </dev/null; echo $?
+
+# ---- run-only: procps commands and machine-dependent output must not crash
+ps -o; echo $?  # skip-diff
+ps -p x; echo $?  # skip-diff
+ps --sort=foo; echo $?  # skip-diff
+ps -o badfield; echo $?  # skip-diff
+ps -C bash; echo $?  # skip-diff
+ps -eo pid= | wc -l  # skip-diff
+free -x; echo $?  # skip-diff
+free -s 0; echo $?  # skip-diff
+free -c 0; echo $?  # skip-diff
+free -k -g  # skip-diff
+free --si -h  # skip-diff
+free -l  # skip-diff
+watch; echo $?  # skip-diff
+watch -n x date; echo $?  # skip-diff
+watch -g -n 0.1 date; echo $?  # skip-diff
+watch -e false; echo $?  # skip-diff
+watch yes | head -n 3  # skip-diff
+uptime --foo; echo $?  # skip-diff
+uptime -s -p  # skip-diff
+hostname -x; echo $?  # skip-diff
+hostname -s; hostname -f; hostname -d  # skip-diff
+pinky -s; pinky -w learner  # skip-diff
+who -a  # skip-diff
+who -m -T  # skip-diff
+
+# ---- expr regex: POSIX leftmost-longest, and patterns that make JavaScript backtrack exponentially
+expr abc : 'a\|ab'
+expr abcd : '\(a\|ab\)\(c\|bcd\)'
+expr aaa : '\(a*\)*$'
+expr 日本語 : '\(日\|日本\)'
+expr "$(printf 'a%.0s' $(seq 28))b" : '\(a*\)*c'; echo $?
+expr "$(printf 'a%.0s' $(seq 28))b" : '\(a*\)*'
+expr "$(printf 'a%.0s' $(seq 28))b" : '\(a\|aa\)*b'
+expr xyz : '\(x\)\(y\)*z'

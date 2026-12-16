@@ -1,0 +1,493 @@
+# Differential cases for js/gnu/cmd-text-a.js (cat tac nl od base32 base64
+# basenc fmt pr fold head tail split csplit wc sum cksum md5sum b2sum
+# sha*sum echo yes). Run: tests/gnu/difftest.sh tests/gnu/cases/text-a.txt
+
+# cat
+cat fruit.txt
+cat -n fruit.txt notes.txt
+cat -b poem.txt
+cat -s -n poem.txt
+printf 'a\r\nb\tc\n\n\n\nd' | cat -E
+printf 'a\r\nb\tc\n' | cat -A
+printf '\x01\x7f\x80\xff\xe9 caf\xc3\xa9\n' | cat -v
+printf 'x\ty\n' | cat -T
+printf 'x\ty\n' | cat -t
+printf 'x\ty\n' | cat -e
+printf '\n\nx\n\n\ny' | cat -sn
+printf 'x\ny' > y; cat -n y y
+cat fruit.txt - numbers.txt < words.txt | wc -l
+cat nope fruit.txt; echo "st=$?"
+cat data; echo "st=$?"
+cat -z fruit.txt; echo "st=$?"
+cat --show-al fruit.txt | head -n 2
+cat -u numbers.txt | head -n 3
+
+# tac
+tac fruit.txt
+printf 'a\nb' | tac
+printf 'a\nb\n' | tac -b | od -c
+printf 'a,b,c' | tac -s ,
+printf 'a1b22c' | tac -r -s '[0-9]'
+tac -s '' fruit.txt
+tac nope; echo "st=$?"
+tac fruit.txt numbers.txt | head -n 14
+
+# nl
+nl poem.txt
+nl -ba poem.txt
+nl -bn fruit.txt
+nl -w 3 -s ': ' fruit.txt
+nl -n ln fruit.txt
+nl -n rz -w 4 fruit.txt
+nl -v 10 -i 5 fruit.txt
+printf 'a\n\n\n\nb\n' | nl -ba -l2
+nl -bp'^b' fruit.txt
+nl -b 'pa.*e' fruit.txt
+printf 'h1\n\\:\\:\\:\nhead\n\\:\\:\nbody1\nbody2\n\\:\nfoot\n\\:\\:\nb3\n' | nl -ha -fa
+printf '\\:\\:\nx\n\\:\\:\ny\n' | nl -p
+printf '@@\nx\n@@\ny\n' | nl -d @
+nl -bx fruit.txt; echo "st=$?"
+nl -n xx fruit.txt; echo "st=$?"
+nl -w 0 fruit.txt; echo "st=$?"
+nl fruit.txt numbers.txt | tail -n 3
+printf 'a\nb' | nl
+
+# od
+od notes.txt | head -n 4
+od -c notes.txt | head -n 3
+od -a poem.txt | head -n 2
+od -b fruit.txt | head -n 2
+od -x fruit.txt
+od -t x1 fruit.txt
+od -t x1z -A x fruit.txt
+od -t x2z -w8 fruit.txt
+od -A d -t u1 -N 10 notes.txt
+od -A n -t x1 -w4 numbers.txt
+od -t d1 -t u1 -N 8 notes.txt
+od -t d2 -t u2 -t d4 -t u4 -t d8 -t u8 -t o8 -t x8 -N 16 notes.txt
+od -t o4 -t x4 -t u4 -N 12 fruit.txt
+od -i -l -s -N 16 notes.txt
+od -d -o -N 8 notes.txt
+printf '\x00\x00\x80\x3f\x00\x00\x00\xc0\x9a\x99\x99\x99\x99\x99\xb9\x3f' | od -t f4 -t f8
+printf '\x00\x00\x80\x3f' | od -f
+head -c 64 /dev/zero | od -x
+head -c 64 /dev/zero | od -v -A d -x
+printf 'ab\0hello\0xyzw\0q' | od -S 3
+printf 'ab\0hello\0xyzw\0q' | od -S 4 -A x
+printf 'abc' | od -x
+printf 'abc' | od -t x4 -c
+od -j 3 -N 4 -c fruit.txt
+od -j 1000 fruit.txt; echo "st=$?"
+od -t x2 --endian=big -N 8 fruit.txt
+od -c photos/cat.jpg | head -n 3
+od -t q fruit.txt; echo "st=$?"
+od -w3 -t x2 -N 6 fruit.txt
+od -t c fruit.txt +10
+
+# base64, base32, basenc
+base64 fruit.txt
+base64 -w 20 notes.txt
+base64 -w 0 numbers.txt
+printf '' | base64 | od -c
+echo aGk | base64 -d
+echo 'aG k=' | base64 -d; echo "st=$?"
+echo 'aG!k=' | base64 -di; echo "st=$?"
+echo 'aGk=x' | base64 -d; echo "st=$?"
+base64 fruit.txt numbers.txt; echo "st=$?"
+base64 -w x fruit.txt; echo "st=$?"
+base64 photos/party.jpg | head -n 2
+base64 fruit.txt | base64 --decode | md5sum
+base32 fruit.txt
+echo NBUQ==== | base32 -d
+base32 -w 16 numbers.txt
+base32 nope; echo "st=$?"
+printf 'hi?>' | basenc --base64url
+printf 'hi' | basenc --base16
+printf 'hi' | basenc --base2msbf
+printf 'hi' | basenc --base2lsbf
+printf 'hi' | basenc --base32hex
+printf 'hello' | basenc --base58
+printf 'abcd' | basenc --z85
+basenc fruit.txt; echo "st=$?"
+echo 6869 | basenc -d --base16
+echo 6a6b | basenc --base16 -d
+printf 'abc' | basenc --z85; echo "st=$?"
+echo Cn8eVZg | basenc --base58 -d
+echo vpA.S | basenc --z85 -d
+echo 0110100001101001 | basenc --base2msbf -d
+basenc --base64 -w 30 poem.txt
+
+# fold
+fold -w 20 notes.txt
+fold -s -w 20 notes.txt
+fold -w 12 poem.txt | head -n 8
+printf 'a\tb\tc\td\n' | fold -w 10
+printf 'héllo wörld\n' | fold -w 4
+printf 'héllo\n' | fold -b -w 2 | od -c
+fold -b -w 30 access.log | head -n 4
+fold -c -w 7 fruit.txt | head -n 4
+fold -15 notes.txt
+fold -w 0 notes.txt; echo "st=$?"
+
+# fmt
+fmt poem.txt
+fmt -w 30 poem.txt
+fmt -w 40 notes.txt
+fmt -u data/readme.txt
+fmt -s -w 20 notes.txt
+fmt -40 src/README
+fmt -g 30 poem.txt
+printf 'This is a sentence.  Another one here. And a third sentence follows it, which is long enough to wrap.\n' | fmt -w 30
+printf '  indented first line of a paragraph\nsecond line\nthird line goes on\n' | fmt -c -w 20
+printf '  tagged first line\n    second line with more words\n    third\n' | fmt -t -w 25
+printf '# one two three four five six\n# seven eight nine ten\nnot prefixed line\n# eleven twelve\n' | fmt -p '# ' -w 20
+printf 'a\tb c\n\tindented with tab and more words to wrap around\n' | fmt -w 20
+fmt -w x poem.txt; echo "st=$?"
+fmt -w 2501 poem.txt; echo "st=$?"
+fmt nope; echo "st=$?"
+fmt -w 15 people.csv | head -n 5
+
+# pr
+pr fruit.txt
+pr -t -3 words.txt
+pr -t -2 numbers.txt
+pr -h 'My fruit' fruit.txt | head -n 5
+pr -l 15 fruit.txt
+pr -t -n fruit.txt
+pr -t -d numbers.txt
+pr -t -o 4 fruit.txt
+pr -m -t fruit.txt numbers.txt
+pr -t -a -3 fruit.txt
+pr -t -3 -w 40 words.txt
+pr -t -2 -s, numbers.txt
+pr -t -2 -S' | ' numbers.txt
+pr -t -J -2 numbers.txt
+pr -n -l 20 numbers.txt
+pr -D '%d/%m/%Y' -l 12 fruit.txt
+pr -t -e4 src/Makefile
+pr -t -i src/README
+pr -t -W 10 notes.txt
+pr --pages=2 -l 15 fruit.txt
+pr +2:2 -l 15 access.log | head -n 8
+pr nope; echo "st=$?"
+pr -r nope fruit.txt | tail -n 3; echo "st=$?"
+pr -m -2 fruit.txt numbers.txt; echo "st=$?"
+pr -t -n: -3 words.txt
+pr -l 3 fruit.txt
+
+# head, tail
+head notes.txt
+head -n 3 fruit.txt numbers.txt
+head -c 20 notes.txt
+head -n -10 access.log | wc -l
+head -c -5 fruit.txt
+head -3 fruit.txt
+head -2c fruit.txt
+head -q -n 1 fruit.txt numbers.txt
+head -v -n 1 fruit.txt
+head -n x fruit.txt; echo "st=$?"
+head nope; echo "st=$?"
+head -n 1 fruit.txt data fruit.txt; echo "st=$?"
+head -c 1k access.log | wc -c
+head -n 2K numbers.txt | wc -l
+printf 'a\0b\0c\0' | head -z -n 2 | od -c
+cat fruit.txt | head -n 2 - numbers.txt
+tail notes.txt
+tail -n 3 fruit.txt
+tail -n +10 fruit.txt
+tail -c 15 notes.txt
+tail -c +60 fruit.txt
+tail -3 fruit.txt
+tail -2c fruit.txt
+tail +3 fruit.txt; echo "st=$?"
+tail -n 2 fruit.txt numbers.txt
+tail -q -n 1 fruit.txt numbers.txt
+tail -n 1x fruit.txt; echo "st=$?"
+tail nope; echo "st=$?"
+tail data; echo "st=$?"
+printf 'a\nb' | tail -n 1
+tail -n 0 fruit.txt; echo "st=$?"
+printf 'a\0b\0c\0' | tail -z -n 1 | od -c
+tail -v -n 1 numbers.txt
+# real tail -f never exits; the sandbox prints the end once
+tail -f -n 2 numbers.txt  # skip-diff
+
+# split
+split -l 4 fruit.txt; echo x*; cat xab
+split -b 20 notes.txt p; echo p*; cat pac
+split -n 3 fruit.txt; wc -c x*
+split -n l/3 fruit.txt; wc -c x*
+split -n r/3 fruit.txt; cat xaa
+split -n 2/3 numbers.txt
+split -n l/2/3 fruit.txt
+split -d -l 3 numbers.txt; echo x*
+split -a 3 -l 5 fruit.txt; echo x*
+split --verbose -l 5 fruit.txt q
+split -l 0 fruit.txt; echo "st=$?"
+split -l 1 -b 2 fruit.txt; echo "st=$?"
+split -n 20 -e numbers.txt; echo x* | wc -w
+split -n 30 numbers.txt; echo x* | wc -w; wc -c xaa xab
+split -x -l 2 fruit.txt hx --additional-suffix=.txt; echo hx*
+split --numeric-suffixes=5 -l 4 fruit.txt; echo x*
+split -C 15 notes.txt; wc -c x*
+split -t , -l 1 people.csv; echo x* | wc -w; cat xab
+cat fruit.txt | split -l 6 - in.; echo in.*
+split -l 5 fruit.txt a b c; echo "st=$?"
+split -n 0 fruit.txt; echo "st=$?"
+split -n 4/3 fruit.txt; echo "st=$?"
+split nope; echo "st=$?"
+split --filter='wc -l' -l 5 fruit.txt
+for i in {1..700}; do echo $i; done | split -l 1; echo x* | wc -w; echo xz*
+
+# csplit
+csplit numbers.txt 4 8; echo xx*
+csplit -f part access.log '/GET \/blog/' '{*}'; echo part*
+csplit -f pre -n 3 numbers.txt %19% /56/+1; echo pre*; cat pre000
+csplit numbers.txt /999/; echo "st=$?"; echo xx*
+csplit numbers.txt 30; echo "st=$?"
+csplit -k numbers.txt 3 '{9}'; echo "st=$?"; echo xx*
+csplit -s --suppress-matched fruit.txt /apple/ '{*}'; echo xx*; cat xx01
+csplit -z fruit.txt /a/ '{*}'; echo xx*
+csplit -b '%03x.part' numbers.txt 5; echo xx*
+csplit numbers.txt 6 3; echo "st=$?"
+csplit numbers.txt /7/-1 /88/; cat xx00
+csplit numbers.txt; echo "st=$?"
+csplit; echo "st=$?"
+csplit numbers.txt x; echo "st=$?"
+csplit numbers.txt 0; echo "st=$?"
+csplit nope 3; echo "st=$?"
+csplit -s fruit.txt /cherry/ '{1}'; wc -l xx*
+
+# wc
+wc fruit.txt
+wc -l fruit.txt
+wc fruit.txt numbers.txt
+wc -c fruit.txt numbers.txt
+wc data; echo "st=$?"
+wc nope fruit.txt; echo "st=$?"
+wc < fruit.txt
+cat fruit.txt | wc
+cat fruit.txt | wc -l
+wc -lw < poem.txt
+wc -L notes.txt access.log
+wc -m poem.txt
+printf 'é\tb\n' | wc -mcL
+printf 'one  two\tthree\nfour' | wc
+wc --total=only fruit.txt numbers.txt
+wc --total=always fruit.txt
+wc --total=never fruit.txt numbers.txt
+wc --total=bogus fruit.txt; echo "st=$?"
+printf 'fruit.txt\0numbers.txt\0' | wc --files0-from=-
+wc -w data/*.csv
+wc photos/cat.jpg
+
+# sum and cksum
+sum fruit.txt
+sum fruit.txt numbers.txt
+sum -s fruit.txt
+sum -s fruit.txt numbers.txt
+sum < fruit.txt
+sum -s < fruit.txt
+sum data; echo "st=$?"
+sum photos/mountain.jpg
+cksum fruit.txt
+cksum < fruit.txt
+cksum fruit.txt numbers.txt photos/cat.jpg
+cksum -a md5 fruit.txt
+cksum -a md5 < fruit.txt
+cksum -a sha2 fruit.txt; echo "st=$?"
+cksum -a sha2 -l 256 fruit.txt
+cksum -a sha2 -l 384 notes.txt
+cksum -a sha3 -l 256 fruit.txt
+cksum -a sha3 -l 512 photos/party.jpg
+cksum -a blake2b -l 128 fruit.txt
+cksum -a sm3 fruit.txt
+cksum -a crc32b fruit.txt
+cksum -a sysv fruit.txt
+cksum -a bsd fruit.txt
+cksum --untagged -a md5 fruit.txt
+cksum -a md5 --base64 fruit.txt
+cksum -a bogus fruit.txt; echo "st=$?"
+cksum -a sha1 fruit.txt > s5; cksum -c s5
+cksum -a sha256 numbers.txt > s6; cksum --check s6 && echo verified
+cksum -a sha3 fruit.txt; echo "st=$?"
+
+# md5sum and friends
+md5sum fruit.txt numbers.txt
+md5sum --tag fruit.txt
+md5sum -b fruit.txt
+md5sum nope; echo "st=$?"
+md5sum data; echo "st=$?"
+printf 'x' > 'c\d'; md5sum 'c\d'
+md5sum -z fruit.txt | od -c | tail -n 2
+md5sum < fruit.txt
+md5sum fruit.txt numbers.txt > sums; md5sum -c sums
+md5sum fruit.txt numbers.txt > sums; echo 1 >> numbers.txt; md5sum -c sums; echo "st=$?"
+md5sum fruit.txt numbers.txt > sums; echo 1 >> numbers.txt; md5sum -c --quiet sums; echo "st=$?"
+md5sum fruit.txt > sums; md5sum -c --status sums; echo "st=$?"
+md5sum fruit.txt > sums; printf 'garbage\n' >> sums; md5sum -c sums; echo "st=$?"
+md5sum fruit.txt > sums; printf 'garbage\n' >> sums; md5sum -c -w sums
+md5sum fruit.txt > sums; printf 'garbage\n' >> sums; md5sum -c --strict sums; echo "st=$?"
+echo "00000000000000000000000000000000  nope" > s2; md5sum -c s2; echo "st=$?"
+echo "00000000000000000000000000000000  nope" > s2; md5sum -c --ignore-missing s2; echo "st=$?"
+echo junk > s3; md5sum -c s3; echo "st=$?"
+md5sum --tag fruit.txt > s4; md5sum -c s4; sha1sum -c s4; echo "st=$?"
+md5sum --quiet fruit.txt; echo "st=$?"
+md5sum fruit.txt | md5sum -c
+sha1sum fruit.txt photos/sunset.jpg
+sha224sum fruit.txt
+sha256sum fruit.txt notes.txt
+sha384sum fruit.txt
+sha512sum fruit.txt
+sha512sum photos/beach.jpg
+sha256sum --tag numbers.txt
+sha256sum fruit.txt > s7; sha256sum -c s7
+b2sum fruit.txt
+b2sum -l 256 fruit.txt
+b2sum --tag -l 256 fruit.txt
+b2sum -l 7 fruit.txt; echo "st=$?"
+b2sum -l 1024 fruit.txt; echo "st=$?"
+b2sum --tag fruit.txt
+b2sum -l 160 fruit.txt > s8; b2sum -c s8
+b2sum photos/cat.jpg
+
+# echo and yes
+/usr/bin/echo hello world
+/usr/bin/echo -e 'a\tb\x41\0101\c zzz'
+/usr/bin/echo -n x
+/usr/bin/echo a --help
+/usr/bin/echo -- -n
+/usr/bin/echo -neE 'q\n'
+/usr/bin/echo -e 'x\ny'
+/usr/bin/echo --version | head -n 1
+yes | head -n 3
+yes a b | head -n 2
+yes --version | head -n 1
+yes no | head -c 9
+yes -x; echo "st=$?"
+
+# --help runs cleanly (texts differ from GNU's)
+cat --help  # skip-diff
+od --help  # skip-diff
+cksum --help  # skip-diff
+/usr/bin/echo --help  # skip-diff
+
+# more pr
+pr -t -2 access.log | head -n 5
+pr -2 -l 20 fruit.txt
+pr -3 -l 14 numbers.txt
+pr -t -a -2 -n numbers.txt
+pr -t -m -n fruit.txt numbers.txt
+pr -t -m fruit.txt numbers.txt words.txt
+pr -t -m -s fruit.txt numbers.txt
+pr -t -4 -w 30 people.csv
+pr -t -2 -W 30 people.csv
+pr -l 20 -d fruit.txt
+pr -t -c src/Makefile | head -n 5
+printf 'a\tb\x01c\n' | pr -t -v
+printf 'p1\fp2\n' | pr -t
+printf 'p1\fp2\n' | pr -l 15 -h X - | wc -l
+pr -t -N 7 -n fruit.txt | head -n 3
+pr -t -n3 numbers.txt | head -n 3
+pr -F -l 15 fruit.txt | od -c | tail -n 3
+pr -o 3 -l 15 fruit.txt | head -n 4
+pr -h '' -l 12 fruit.txt
+
+# more fmt
+fmt notes.txt
+fmt -w 50 access.log | head -n 6
+fmt -w 60 people.csv
+fmt -w 20 src/README
+fmt -s src/hello.c
+fmt -u -w 35 poem.txt
+fmt -c -w 30 data/readme.txt
+fmt -t -w 30 data/readme.txt
+fmt -w 25 -p '  ' src/Makefile
+printf 'one.\ntwo three (four five) six, seven: eight! nine? "ten." eleven\n' | fmt -w 18
+printf 'Dr. Smith went. To the store!  Then home.\n\n\nNext para here with words.\n' | fmt -w 22
+printf '   lead\n   more lead words here\n\n  other\n' | fmt -w 12
+
+# more od
+od -t a -t x1 -N 20 photos/cat.jpg
+od -t u2z -N 20 notes.txt
+od -A x -t x4z -N 40 access.log
+od -t d8 -N 16 photos/beach.jpg
+od -An -c -w20 poem.txt | head -n 3
+od -t x1 -j 0x10 -N 0x8 notes.txt
+od -N 1K photos/cat.jpg | tail -n 3
+od -s -N 10 notes.txt
+od --format=c --read-bytes=5 fruit.txt
+od -x fruit.txt +0x10
+od -c fruit.txt 20
+
+# more checks and digests
+md5sum fruit.txt notes.txt | sed 's/  / */' > bs; md5sum -c bs
+printf '%s  %s\n' 4270f30ef42823dce92ba0eb07ebb533 fruit.txt | md5sum -c -
+printf '%s %s\n' 4270f30ef42823dce92ba0eb07ebb533 fruit.txt | md5sum -c
+printf '# comment\n\n%s  %s\n' 4270F30EF42823DCE92BA0EB07EBB533 fruit.txt | md5sum -c
+b2sum fruit.txt numbers.txt > b2s; b2sum -c b2s
+b2sum -l 256 fruit.txt > b2t; b2sum -c b2t; b2sum -l 512 -c b2t; echo "st=$?"
+sha256sum fruit.txt nope > ss; cat ss; sha256sum -c ss; echo "st=$?"
+cksum -a sha512 --untagged fruit.txt > cu; cksum -a sha512 -c cu
+cksum -a blake2b fruit.txt numbers.txt > cb; cksum -c cb
+cksum -a sm3 notes.txt > cs; cksum -c cs
+cksum -a crc -c cs; echo "st=$?"
+cksum --raw -a md5 fruit.txt | od -An -tx1
+# 4 random-looking bytes with no control characters: the sandbox cannot tell them from Latin-1 text
+cksum --raw fruit.txt | od -An -tx1  # skip-diff
+cksum -a md5 --raw fruit.txt numbers.txt; echo "st=$?"
+cksum -a sha1 --base64 fruit.txt > c64; cksum -c c64
+sha1sum -c --status nope; echo "st=$?"
+printf 'x' > 'new
+line'; md5sum new* | od -c | head -n 3
+md5sum -c --tag fruit.txt; echo "st=$?"
+sum -r fruit.txt
+sum -rs fruit.txt
+sum -
+cksum -
+md5sum -b -t fruit.txt
+sha384sum --zero fruit.txt numbers.txt | od -c | tail -n 2
+cksum -l 256 fruit.txt; echo "st=$?"
+
+# more head, tail, wc, cat, tac, nl, base*
+head -c 3 <<< 'héllo' | od -c
+tail -c 4 <<< 'héllo' | od -c
+head -n 2 -q fruit.txt - numbers.txt < poem.txt
+tail -n +2 people.csv | head -n 3
+tail -c 1K access.log | wc -c
+head --lines=2 --verbose numbers.txt
+tail --lines=+9 --quiet numbers.txt fruit.txt
+wc -c photos/*.jpg
+wc -L poem.txt src/hello.c
+wc -lwmcL notes.txt
+wc --total=always -l < fruit.txt
+cat -A src/Makefile | head -n 5
+cat -v photos/cat.jpg | head -c 40; echo
+cat -ns data/readme.txt
+tac -b -s , people.csv | head -c 60; echo
+tac -r -s 'a\|e' fruit.txt | head -n 4
+nl -s '' -w 2 fruit.txt | head -n 3
+nl -ba -n rz poem.txt | head -n 6
+base64 -i fruit.txt | base64 -d -i
+# "hi>\xff" has no control characters either: read back as Latin-1 text
+printf 'aGk-_w==' | basenc --base64url -d | od -An -c  # skip-diff
+printf '%%%%%%' | basenc --base64 -d; echo "st=$?"
+basenc --base16 -w 4 fruit.txt | head -n 3
+base32 -d <<< 'MFRGG==='
+printf '\x00\x00ab' | basenc --base58
+yes ab | head -c 1000 | wc -c
+
+# binary round trips and multi-page output
+head -c 1000 photos/cat.jpg | md5sum
+base64 photos/cat.jpg | base64 -d | sha1sum
+split -b 50K photos/beach.jpg piece.; cat piece.* | md5sum; md5sum photos/beach.jpg
+tail -c 100 photos/sunset.jpg | od -A d -t x1 | tail -n 3
+pr -l 30 access.log | head -n 70 | tail -n 12
+pr -2 -l 30 access.log | wc -l
+pr -t -3 -a access.log | head -n 3
+nl -bt -s '|' access.log | tail -n 2
+fold -w 60 -s access.log | head -n 4
+fmt -w 72 access.log | wc -l
+od -c data/app.log | tail -n 4
+csplit -s -f log data/app.log '/ERROR/' '{*}'; wc -l log*
+cat -n data/app.log | tac | head -n 3

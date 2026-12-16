@@ -1,0 +1,752 @@
+# Adversarial differential cases for js/gnu/cmd-files.js: edge cases, odd flags,
+# empty input, unicode, binary bytes, permission errors, option permutation.
+# Run: tests/gnu/difftest.sh tests/gnu/cases/files-adv.txt
+# Same caveats as files.txt: avoid inode numbers, directory sizes, link counts,
+# real readdir order and the SELinux "." after the mode.
+
+# ---------- ls ----------
+ls -1 -- data/empty.txt -nope
+ls -1 data -r src
+ls -1d
+ls -1 '' ; echo $?
+ls -1 nope1 nope2; echo $?
+ls -1 nope data/empty.txt
+touch 'a b' $'tab\there' 'quo"te' "it's" 'back\slash'; ls -1 | cat
+touch 'a b' $'nl\nx' "it's"; ls --quoting-style=shell-escape -1
+touch 'a b' $'nl\nx' "it's"; ls -b -1
+touch 'a b' $'nl\nx' "it's"; ls -N -1 | od -c | head -3
+touch 'a b' $'nl\nx' "it's"; ls --quoting-style=c -1
+touch 'a b' $'nl\nx' "it's"; ls --quoting-style=escape -1
+touch 'a b' "it's"; ls --quoting-style=shell-always -1
+touch 'a b'; ls --quoting-style=bogus
+touch 'é' 'zebra' 'Apple' '_x' '10' '9'; ls -1
+touch 'é' 'zebra' 'Apple'; ls -m
+touch a.tar.gz a.c b.C a A.c .h; ls -1X
+touch f1 f10 f2 f02 f1.10 f1.9 a-1 a-01; ls -1v
+touch x~ y~ z; ls -1B
+touch x~ y~ z; ls -1 --hide='*~' -a | grep -v '^\.'
+ls -1 --ignore=*.jpg --ignore=c* photos
+ls -1 -I '*.jpg' -a photos | grep -c .
+ls -d -1 ./ ../ /
+ls -1d data/ data//archive/// /usr//share
+ls -1F /dev/null /bin
+mkfifo p; ln -s nope dang; ls -1F p dang
+mkfifo p; ln -s nope dang; ls -1 --indicator-style=file-type p dang
+ln -s data dl; ls -1 dl; ls -1F dl; ls -1d dl; ls -1H dl | head -2
+ln -s data dl; ls -1L -d dl
+ln -s nope dang; ls -1L dang; echo $?
+ln -s nope dang; ls -lL dang 2>&1 >/dev/null; echo $?
+ls -w 0 -C photos
+ls -w 1 -C photos
+ls -w -5 photos
+ls -w abc photos
+ls -T x photos
+ls -1 --sort=none photos | sort
+ls -1 -U photos | sort
+ls -1t -r -S photos
+ls -1Sr photos
+ls -1 --sort=extension src
+ls -1 --sort=version src
+ls -1 --time=bogus photos
+ls --format=bogus photos
+ls -l --time-style=+%Y photos/cat.jpg | cut -d' ' -f5-
+ls -l --time-style=iso photos/cat.jpg data/old.log | cut -d' ' -f5-
+ls -l --time-style=full-iso photos/cat.jpg | cut -d' ' -f5-
+ls -l --time-style=bogus photos
+ls -g photos/cat.jpg | cut -d' ' -f2-
+ls -o photos/cat.jpg | cut -d' ' -f2-
+ls -lG photos/cat.jpg | cut -d' ' -f2-
+ls -n photos/cat.jpg | cut -d' ' -f2-
+ls -l --author photos/cat.jpg | cut -d' ' -f2-
+ls -lh photos data/big.log | grep -v total | cut -d' ' -f2-
+ls -l --si photos | grep -v total | cut -d' ' -f2-
+ls -l --block-size=K photos | grep -v total | cut -d' ' -f2-
+ls -l --block-size=1M photos/mountain.jpg | cut -d' ' -f2-
+ls -l --block-size=bogus photos
+ls -s --block-size=1 photos | cat
+ls -sk photos | cat
+ls -1s data/empty.txt
+ls --full-time photos/cat.jpg | cut -d' ' -f2-
+ls -l -c --time-style=+%F notes.txt >/dev/null; echo $?
+ls -1Rp data
+ls -R data/archive notes.txt | cat
+ls -1 data/archive/
+ls -dl / >/dev/null; echo $?
+ls --zero photos | od -c | tail -3
+ls -1Q --quoting-style=literal src
+ls -lh /dev/null 2>&1 | wc -l
+ls -1 notes.txt notes.txt
+ls -1 data data
+# skip-diff: the sandbox builds --help from its own flag table
+ls --help | head -3  # skip-diff
+chmod 000 data; ls data; echo $?
+chmod 000 data; ls -1 data/app.log; echo $?
+chmod 000 data; ls -d data; echo $?
+chmod 300 src; ls -1 src; echo $?
+chmod 100 src; ls -1 src/README; echo $?
+ls -1 /root; echo $?
+
+# ---------- cp ----------
+cp -r nope1 nope2 data; echo $?
+cp notes.txt data/; cmp notes.txt data/notes.txt && echo same
+cp notes.txt fruit.txt/; echo $?
+cp notes.txt nodir/; echo $?
+cp -r data data; echo $?
+cp -r data data2/; ls -1 data2
+cp -r data/ d3; ls -1 d3 | head -2
+cp -R src/. s4; ls -1 s4
+cp -v notes.txt x y data/archive
+cp -rv src/README src/hello.c data
+cp -b notes.txt fruit.txt; ls -1 fruit.txt*; echo "$(<fruit.txt~)" | head -1
+cp --backup=numbered notes.txt fruit.txt; cp --backup=numbered notes.txt fruit.txt; ls -1 fruit*
+cp -S .bak -b notes.txt fruit.txt; ls -1 fruit*
+cp --backup=bogus notes.txt fruit.txt
+cp -f nope x; echo $?
+chmod 444 fruit.txt; cp notes.txt fruit.txt; echo $?
+chmod 444 fruit.txt; cp -f notes.txt fruit.txt; echo $?; head -1 fruit.txt
+chmod 000 notes.txt; cp notes.txt x; echo $?
+chmod 500 data; cp notes.txt data/; echo $?
+cp /dev/null e; stat -c %s e
+cp -a /dev/null e 2>&1; echo $?
+printf '' > z; cp z z2; stat -c %s z2
+printf 'a\0b\377c' > bin; cp bin bin2; cmp bin bin2 && echo ok
+cp notes.txt ./notes.txt
+cp notes.txt data/../notes.txt
+ln notes.txt h; cp notes.txt h
+ln -s notes.txt s; cp s notes.txt
+cp -n notes.txt notes.txt; echo $?
+cp --no-target-directory src s5 && ls -1 s5
+cp -T src data
+cp -t nope notes.txt
+cp -t notes.txt fruit.txt
+cp -rT data/archive src; ls -1 src | head -3
+cp --attributes-only notes.txt ao; stat -c %s ao
+cp --update=none notes.txt fruit.txt; echo $?; head -1 fruit.txt
+cp --update=bogus notes.txt fruit.txt
+cp -ln notes.txt fruit.txt; echo $?
+cp -sr notes.txt x; echo $?
+
+# ---------- mv ----------
+mv notes.txt fruit.txt/; echo $?
+mv notes.txt nodir/; echo $?
+mv data/ d2 && ls -1d d2
+mv -v notes.txt ./notes.txt
+mv notes.txt n; mv n ../learner/n; ls -1 n
+mv -b notes.txt fruit.txt; ls -1 fruit*
+mv --backup=numbered notes.txt fruit.txt; mv --backup=t poem.txt fruit.txt; ls -1 fruit*
+mv -fn notes.txt fruit.txt; echo $?; ls -1 notes.txt
+mv -nf notes.txt fruit.txt; echo $?; ls -1 notes.txt
+mv data .; echo $?
+mv . x; echo $?
+mv .. x; echo $?
+chmod 500 data; mv data/app.log .; echo $?
+chmod 500 data; mv notes.txt data; echo $?
+mv -T src data; echo $?
+mkdir e; mv -T src e; ls -1 e | head -1
+mv --no-clobber notes.txt fruit.txt nodir
+mv notes.txt fruit.txt data/archive/2025-q4.csv
+mv -t
+mv -t data
+mv nope1 nope2 data; echo $?
+mv -v nope notes.txt data; echo $?
+touch 'é'; mv é ü; ls -1 ü
+ln -s nope dang; mv dang dang2; readlink dang2
+mv -u data/old.log notes.txt; echo $?; ls -1 data/old.log
+
+# ---------- rm ----------
+rm -r nope; echo $?
+rm -rf nope data/nope; echo $?
+rm ''; echo $?
+rm -f ''; echo $?
+rm -r ./; echo $?
+rm -r data/.; echo $?
+rm -r data/..; echo $?
+rm -r data/archive/. ; echo $?
+rm -rf ./.; echo $?
+rm -v -- -x 2>&1; echo $?
+touch -- -x; rm -x
+touch -- -x; rm -- -x; ls -1
+rm -d data; echo $?
+rm -dv data/empty.txt
+mkdir -p a/b; rm -d a; echo $?
+chmod 444 notes.txt; rm -f notes.txt; ls -1 notes.txt
+chmod 500 data; rm -f data/app.log; echo $?
+# skip-diff: real readdir order decides which file is reported first
+chmod 500 data; rm -rf data; echo $?  # skip-diff
+chmod 000 data/archive; rm -rf data; echo $?
+rm -r data/archive data/archive; echo $?
+ln -s data dl; rm -r dl/; echo $?
+ln -s data dl; rm dl; ls -1d data
+ln -s data dl; rm -r dl; ls -1d data
+rm --preserve-root=all /; echo $?
+rm --no-preserve-root; echo $?
+rm -rf /etc/passwd; echo $?
+rm /etc/passwd < /dev/null; echo $?
+rm -i nope; echo $?
+echo n | rm -i notes.txt; echo $?
+rm -f -i notes.txt < /dev/null; echo $?; ls -1 notes.txt
+
+# ---------- mkdir / rmdir ----------
+mkdir ''; echo $?
+mkdir -p ''; echo $?
+mkdir -p a//b///c/; ls -1d a/b/c
+mkdir -pv a/./b/../c
+mkdir -m 0 z; stat -c %a z
+mkdir -m 7777 z; stat -c %a z
+mkdir -m +t z; stat -c %a z
+mkdir -m g-x z; stat -c %a z
+mkdir -pm 700 a/b; stat -c '%a %n' a a/b
+mkdir --mode=a=rwx z; stat -c %a z
+mkdir x x; echo $?
+mkdir nope/a nope/b; echo $?
+chmod 500 data; mkdir data/x; echo $?
+chmod 500 data; mkdir -p data/x/y; echo $?
+mkdir é; ls -1d é
+rmdir -p data/archive; echo $?
+rmdir -p a/b/c; echo $?
+mkdir -p a/b; rmdir a/b/; echo $?
+mkdir -p a/b; rmdir -v a/b a; echo $?
+rmdir ..; echo $?
+rmdir /; echo $?
+mkdir e; ln -s e el; rmdir el; echo $?
+mkdir e; ln -s e el; rmdir el/; echo $?
+rmdir --ignore-fail-on-non-empty -p data/archive; echo $?
+
+# ---------- touch ----------
+touch -d '2020-01-02 03:04:05' t; stat -c %y t
+touch -d @0 t; stat -c %y t
+touch -d '@1700000000.5' t; stat -c %y t
+touch -t 202001020304 t; stat -c %y t
+touch -t 2001020304.59 t; stat -c %y t
+touch -t 01020304 t; stat -c '%y' t | cut -c5-
+touch -t 99999999 t; echo $?
+touch -t bogus t; echo $?
+touch -d bogus t; echo $?
+touch -c nope; echo $?; ls nope
+touch -h -c nope; echo $?
+touch -r data/old.log t; stat -c %y t
+touch -r nope t; echo $?
+touch -a -d @1000 notes.txt; stat -c '%x|%y' notes.txt
+touch -m -d @1000 notes.txt; stat -c '%x|%y' notes.txt
+touch -d '2024-02-29' t; stat -c %y t
+touch -d '2023-02-29' t; echo $?
+touch nodir/x; echo $?
+touch /etc/passwd; echo $?
+chmod 500 data; touch data/new; echo $?
+touch ''; echo $?
+touch --date=2020-05-05T10:00:00Z t; stat -c %y t
+ln -s data/old.log sl; touch -h -d @5 sl; stat -c %y data/old.log; stat -c %Y sl
+
+# ---------- chmod ----------
+chmod u+x,g=u,o-r notes.txt; stat -c %A notes.txt
+chmod a=,u=r notes.txt; stat -c %A notes.txt
+chmod =rwx,g-w notes.txt; stat -c %a notes.txt
+chmod +X notes.txt; stat -c %a notes.txt
+chmod -R +X data; stat -c '%a %n' data/archive data/old.log
+chmod 4755 notes.txt; stat -c %A notes.txt
+chmod 2644 notes.txt; stat -c %A notes.txt
+chmod 1644 notes.txt; stat -c %A notes.txt
+chmod 7000 notes.txt; stat -c %A notes.txt
+chmod u+s,g+s,o+t notes.txt; stat -c '%a %A' notes.txt
+chmod 0 notes.txt; chmod o+t notes.txt; stat -c %A notes.txt
+chmod 8 notes.txt; echo $?
+chmod 77777 notes.txt; echo $?
+chmod u+q notes.txt; echo $?
+chmod ug=o notes.txt; stat -c %a notes.txt
+chmod u-w notes.txt; chmod o=u notes.txt; stat -c %a notes.txt
+chmod -v 644 notes.txt
+chmod -c 600 notes.txt fruit.txt
+chmod -c 644 notes.txt
+chmod -v 644 nope notes.txt; echo $?
+chmod -f 644 nope; echo $?
+chmod 644; echo $?
+chmod; echo $?
+chmod 755 /etc/passwd; echo $?
+chmod --reference=data/old.log notes.txt; echo $?
+chmod --reference=nope notes.txt; echo $?
+chmod 644 -v notes.txt
+chmod -w notes.txt; stat -c %a notes.txt
+chmod a-rwx,u+rw notes.txt; ls -l notes.txt | cut -c1-10
+chmod 755 notes.txt -- fruit.txt; stat -c %a fruit.txt
+umask 077; chmod +w notes.txt; stat -c %a notes.txt
+umask 022; chmod 600 notes.txt; chmod +rw notes.txt; stat -c %a notes.txt
+ln -s notes.txt sl; chmod 600 sl; stat -c %a notes.txt
+
+# ---------- chown / chgrp ----------
+chown learner notes.txt; echo $?
+chown learner: notes.txt; echo $?
+chown :learner notes.txt; echo $?
+chown 1000:1000 notes.txt; echo $?
+chown root notes.txt; echo $?
+chown nosuchuser notes.txt; echo $?
+chown :nosuchgroup notes.txt; echo $?
+chown learner:nosuch notes.txt; echo $?
+chown -v learner notes.txt
+chown -c learner notes.txt
+chown learner nope; echo $?
+chown; echo $?
+chown learner; echo $?
+chgrp learner notes.txt; echo $?
+chgrp nosuch notes.txt; echo $?
+chgrp -v learner notes.txt
+chgrp root notes.txt; echo $?
+chgrp; echo $?
+chown --reference=notes.txt fruit.txt; echo $?
+chown -f root notes.txt; echo $?
+
+# ---------- ln / readlink / realpath ----------
+ln -s '' e; echo $?
+ln -s 'a b' sp; readlink sp
+ln -s x/ y; readlink y
+ln -sv data/archive/notes-2025.txt .
+ln -s nope dang; ln -s dang d2; readlink -f d2; readlink -e d2; echo $?
+ln -s loop1 loop2; ln -s loop2 loop1; cat loop1; echo $?
+ln -s loop1 loop2; ln -s loop2 loop1; readlink -f loop1; echo $?
+ln -s loop1 loop2; ln -s loop2 loop1; readlink -m loop1/x; echo $?
+ln -s loop1 loop2; ln -s loop2 loop1; realpath loop1; echo $?
+ln -s loop1 loop2; ln -s loop2 loop1; ls -1L loop1; echo $?
+ln -s self self; stat self 2>&1 | head -1; stat -L self; echo $?
+ln data/archive h; echo $?
+ln -f notes.txt notes.txt; echo $?
+ln -sf notes.txt notes.txt; echo $?
+ln -b notes.txt fruit.txt; ls -1 fruit*
+ln -sn data notes.txt; echo $?
+ln -T notes.txt data; echo $?
+ln -s -t nodir x; echo $?
+ln -L notes.txt x; echo $?
+ln -s notes.txt a; ln -P a b; readlink b
+ln -s notes.txt a; ln -L a b; readlink b; echo $?
+ln -sr /etc/passwd p; readlink p
+ln -sr data/archive data/archive/self; readlink data/archive/self
+ln -sr . here; readlink here
+readlink -f ''; echo $?
+readlink ''; echo $?
+readlink -f /; readlink -f //; readlink -f ///x
+readlink -f ./data/../data/./archive/
+readlink -m /../../a/./b/../c
+readlink -e /etc/passwd/; echo $?
+readlink -f /etc/passwd/; echo $?
+readlink -m /etc/passwd/x; echo $?
+readlink -f -n data; echo "|"
+readlink -fz data notes.txt | od -c | head -2
+realpath -e notes.txt data
+realpath -E nope/x/y; echo $?
+realpath --relative-to=src --relative-base=/usr src/hello.c
+realpath --relative-to=. .
+realpath --relative-to=/ /
+realpath --relative-to=data/archive data
+realpath --relative-to=/usr/share/dict /usr/bin
+realpath --relative-to=nope/x src; echo $?
+realpath -z notes.txt data | od -c | head -2
+realpath ''; echo $?
+realpath -s ./a/../b
+realpath -sm a//b/
+realpath //tmp
+realpath ///tmp
+
+# ---------- basename / dirname ----------
+basename ''
+basename /
+basename //
+basename ///a///
+basename a/b/
+basename .
+basename ..
+basename /usr/
+basename a.c .c
+basename .c .c
+basename a.c a.c
+basename a/b.c b.c
+basename -s .c a.c b.c x.c.c
+basename -a a/b c/d/
+basename -z a/b; echo
+basename -as .txt x/1.txt 2.txt; echo $?
+basename a b c; echo $?
+basename; echo $?
+basename -- -x
+basename -s '' a
+basename --suffix=.txt notes.txt
+basename 'a b/c d.txt' .txt
+basename é/ü.txt .txt
+dirname ''
+dirname /
+dirname //
+dirname ///
+dirname a
+dirname a/
+dirname /a
+dirname //a
+dirname a//b
+dirname a/b/
+dirname a/b//
+dirname /usr/bin/ls /etc
+dirname .
+dirname ..
+dirname -z a/b x | od -c
+dirname; echo $?
+dirname -- -x/y
+
+# ---------- pathchk / mktemp / pwd ----------
+pathchk ''; echo $?
+pathchk -p ''; echo $?
+pathchk -P ''; echo $?
+pathchk -P -a; echo $?
+pathchk -P a/-b; echo $?
+pathchk -p 'a b'; echo $?
+pathchk -p é; echo $?
+pathchk --portability a/b.c; echo $?
+pathchk "$(printf 'x%.0s' {1..300})"; echo $?
+pathchk -p "$(printf 'x%.0s' {1..15})"; echo $?
+pathchk -p "$(printf 'x/%.0s' {1..130})x"; echo $?
+pathchk notes.txt/x; echo $?
+pathchk -P '//a'; echo $?
+pathchk; echo $?
+mktemp -u XX; echo $?
+mktemp -u Xab; echo $?
+mktemp foo; echo $?
+mktemp -u fooXXXXXXbar >/dev/null; echo $?
+mktemp -u --suffix=.txt fooXXX | grep -c '^foo...\.txt$'
+mktemp -u --suffix=/x fooXXX; echo $?
+mktemp -u fooXXX.c --suffix=.c; echo $?
+mktemp -u -p /nope XXXX | grep -c '^/nope/....$'
+mktemp -p /nope XXXX; echo $?
+mktemp -d -p nodir; echo $?
+mktemp -q -p nodir; echo $?
+mktemp -u a/XXX/b; echo $?
+mktemp -u -t abc.XXXX | grep -c '^/tmp/abc\.....$'
+mktemp -u /abs/XXX -p /tmp; echo $?
+TMPDIR=data mktemp | grep -c '^data/tmp\.'
+TMPDIR=data mktemp -p '' | grep -c '^data/tmp\.'
+d=$(mktemp -d); stat -c %a "$d"
+f=$(mktemp); stat -c '%a %s' "$f"
+mktemp a b; echo $?
+cd data; /usr/bin/pwd; /usr/bin/pwd -P
+ln -s data/archive al; cd al; /usr/bin/pwd -L; /usr/bin/pwd -P; /usr/bin/pwd
+ln -s data/archive al; cd al; PWD=/bogus /usr/bin/pwd -L
+/usr/bin/pwd x; echo $?
+/usr/bin/pwd -x; echo $?
+
+# ---------- stat ----------
+stat -c '%n|%N|%F|%s|%a|%A|%u|%U|%g|%G|%h' notes.txt
+stat -c %N /bin
+ln -s 'a b' sp; stat -c %N sp
+touch "it's"; stat -c %N "it's"
+stat -c '%y %Y %x %X %z' data/old.log | cut -d' ' -f1-4
+stat -c '%w %W' notes.txt >/dev/null; echo $?
+stat -c '%%|%Q|%' notes.txt
+stat -c '' notes.txt | od -c
+stat --printf='%n\n%s\t%a\\n' notes.txt
+stat --printf='%5s|%-5s|%05s|' notes.txt; echo
+stat -c '%10n|%-10n|' notes.txt
+stat -c '%.3Y' data/old.log
+stat -c '%.Y|%.9Y' data/old.log
+stat -L -c %F /bin
+stat -c %F /bin /dev/null data notes.txt data/empty.txt
+mkfifo p; stat -c '%F %A' p
+stat -t notes.txt | cut -d' ' -f1-3
+stat -c %s nope notes.txt; echo $?
+stat; echo $?
+stat -c; echo $?
+stat --format; echo $?
+stat -c %s -- -x; echo $?
+stat -c '%b %B' data/empty.txt
+stat -c %m notes.txt
+stat -f -c '%T' / >/dev/null; echo $?
+stat -c '%n' data/ data//archive
+stat -c '%i' nope; echo $?
+stat --terse nope; echo $?
+# skip-diff: stat - describes standard input, which the sandbox does not model
+stat - < notes.txt 2>&1 | head -1 | cut -c1-12  # skip-diff
+
+# ---------- du ----------
+du -s data/empty.txt
+du -b data/empty.txt notes.txt
+du -sb photos | cut -f2
+du -ab photos | sort | cut -f2
+du -b --max-depth=0 data | cut -f2
+du -bd 0 data | cut -f2
+du -b -d -1 data | cut -f2; echo $?
+du -b -d x data; echo $?
+du -ah --apparent-size photos | sort -k2 | cut -f2
+du -sh --apparent-size photos data/big.log | cut -f2
+du -cb notes.txt fruit.txt
+du -cbs photos src | cut -f2
+du -b notes.txt notes.txt
+du -b photos photos/cat.jpg | cut -f2
+du -bl photos photos/cat.jpg | cut -f2
+du -sb nope; echo $?
+du -b --exclude='*.jpg' photos | cut -f2
+du -ab --exclude='*.log' data | cut -f2 | sort
+du -b -0 notes.txt | od -c | tail -2
+du -bS data | sort | cut -f2
+du -b -t 100000 photos/*
+du -b -t -100000 photos/*
+du -b --threshold=bogus photos | cut -f2; echo $?
+du --block-size=1 notes.txt
+du -B1K --apparent-size notes.txt
+du -B bogus notes.txt; echo $?
+du --inodes -s src
+chmod 000 data/archive; du -sb data >/dev/null; echo $?
+du -sb --time notes.txt 2>/dev/null >/dev/null; echo $?
+du -b -s -a photos; echo $?
+
+# ---------- dd ----------
+dd if=/dev/null status=none | od -c
+printf '' | dd status=none; echo $?
+printf 'abc' | dd bs=1 count=2 status=none; echo
+printf 'abcdef' | dd bs=2 skip=10 status=none; echo $?
+printf 'abcdefghij' | dd ibs=3 obs=4 status=none; echo
+printf 'abcdefghij' | dd bs=3 count=2 2>&1 | head -2
+printf 'abc\nde\n' | dd cbs=4 conv=block status=none | od -c | head -2
+printf 'ab  cd  ' | dd cbs=4 conv=unblock status=none | od -c
+printf 'abc' | dd conv=swab status=none; echo
+printf 'aBc' | dd conv=ucase,swab status=none; echo
+printf 'abcdef' | dd bs=2 count=1 skip=1 status=none; echo
+printf 'abc' | dd bs=0 status=none; echo $?
+printf 'abc' | dd count=-1 status=none; echo $?
+printf 'abc' | dd bs=1k count=1 status=none | od -c
+dd if=notes.txt bs=1 count=5 skip=1000 status=none; echo "[$?]"
+dd if=notes.txt of=o bs=5 count=1 seek=3 status=none; od -c o | head -2
+dd if=notes.txt of=notes.txt status=none; stat -c %s notes.txt
+dd if=notes.txt bs=1M count=1 status=none | wc -c
+dd if=/dev/zero bs=1 count=3 status=none | od -An -tx1
+printf 'abcdef' | dd bs=1 count=3 iflag=fullblock status=none; echo
+printf 'abc' | dd oflag=bogus status=none; echo $?
+printf 'abc' | dd iflag=bogus status=none; echo $?
+dd if=notes.txt of=/etc/passwd status=none; echo $?
+dd if=notes.txt bs=1 count=3 of=/dev/null 2>&1 | sed 's/[0-9.e+-]* s,/T s,/; s/, [0-9.]* [kMG]*B\/s/, R/'
+printf 'hello' | dd bs=1 count=2 2>&1 >/dev/null | sed 's/[0-9.e+-]* s,/T s,/; s/, [0-9.]* [kMG]*B\/s/, R/'
+printf 'abcdefgh\n' | dd cbs=4 conv=block 2>&1 >/dev/null | head -3
+printf 'hello' | dd status=progress 2>/dev/null; echo
+dd if=notes.txt of=out conv=excl status=none; dd if=notes.txt of=out conv=excl status=none; echo $?
+printf 'xyz' | dd of=fruit.txt seek=1 bs=1 conv=notrunc status=none; head -c 6 fruit.txt; echo
+dd if=notes.txt count=1 bs=1KiB status=none | wc -c
+dd if=notes.txt count=1 bs=1kB status=none | wc -c
+dd if=notes.txt count=1 bs=1b status=none | wc -c
+dd if=notes.txt count=1 bs=1w status=none | wc -c
+
+# ---------- shred / install / link / unlink / mkfifo / mknod ----------
+shred -n -1 notes.txt; echo $?
+shred -s bogus notes.txt; echo $?
+shred -s 0 -v notes.txt
+chmod 444 notes.txt; shred notes.txt; echo $?
+chmod 444 notes.txt; shred -f -v -n 1 notes.txt
+# skip-diff: the real shred never finishes on /dev/null
+shred /dev/null; echo $?  # skip-diff
+shred -u nope; echo $?
+install -d; echo $?
+install -d a b/c; ls -1d a b/c
+install -D notes.txt a/b/; echo $?
+install -D notes.txt a/b/c; ls -1 a/b
+install -m 4755 notes.txt x; stat -c %A x
+install -m +x notes.txt x; stat -c %a x
+install -m a-w notes.txt x; stat -c %a x
+install -C notes.txt x; install -C -v notes.txt x; echo $?
+install -b notes.txt fruit.txt; ls -1 fruit*
+# skip-diff: the test container has no strip program
+install -s notes.txt x 2>&1; echo $?  # skip-diff
+install notes.txt notes.txt; echo $?
+install -T notes.txt data; echo $?
+install -t nope notes.txt; echo $?
+install -g nosuch notes.txt x; echo $?
+install -dm 1777 t; stat -c %A t
+link data x; echo $?
+link notes.txt nodir/x; echo $?
+link notes.txt data/; echo $?
+link -- notes.txt -x; ls -1 -- -x
+unlink ''; echo $?
+unlink -- nope; echo $?
+unlink /etc/passwd; echo $?
+ln -s data dl; unlink dl; ls -1d data dl; echo $?
+chmod 500 data; unlink data/app.log; echo $?
+mkfifo ''; echo $?
+mkfifo data; echo $?
+mkfifo -m 1777 p; stat -c %A p
+mkfifo -m bogus p; echo $?
+mkfifo a b c; stat -c %F a b c
+mkfifo nodir/p; echo $?
+mknod -m 600 q p; stat -c '%A %F' q
+mknod c1 c 1 3; echo $?
+mknod b1 b; echo $?
+mknod u1 u 1 2; echo $?
+mknod x p extra; echo $?
+mknod x c 1 x; echo $?
+
+# ---------- df ----------
+df nope; echo $?
+df -h nope notes.txt >/dev/null; echo $?
+df --output=bogus; echo $?
+df -t bogusfs; echo $?
+df -x; echo $?
+df -B bogus; echo $?
+df --output=target notes.txt
+df --output=target,fstype -T; echo $?
+df --output=file notes.txt data
+df --total --output=target / >/dev/null; echo $?
+
+# ---------- file ----------
+# skip-diff: file(1) is not in the difftest image; tests/gnu/files-adv.test.js holds the real outputs
+file data/empty.txt notes.txt data src  # skip-diff
+file /dev/null /dev/zero  # skip-diff
+file -b notes.txt  # skip-diff
+file -L /bin  # skip-diff
+file -h /bin  # skip-diff
+file nope; echo $?  # skip-diff
+file -E nope; echo $?  # skip-diff
+file; echo $?  # skip-diff
+file - < notes.txt  # skip-diff
+printf '' | file -  # skip-diff
+printf '#!/bin/sh\necho hi\n' > s; file s  # skip-diff
+printf '#!/bin/bash\necho hi\n' > s; file s  # skip-diff
+printf '#!/usr/bin/env bash\necho hi\n' > s; file s  # skip-diff
+printf '#!/usr/bin/env python3\nprint(1)\n' > s; file s  # skip-diff
+printf '#!/usr/bin/perl\n' > s; file s  # skip-diff
+printf '\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x10\0\0\0\x08\x08\x06\0\0\0' > i.png; file i.png  # skip-diff
+printf '\xff\xd8\xff\xe0\0\x10JFIF\0\x01\x01\0\0\x01\0\x01\0\0' > i.jpg; file i.jpg  # skip-diff
+printf 'GIF89a\x10\0\x08\0\x80\0\0' > i.gif; file i.gif  # skip-diff
+printf '%%PDF-1.4\n' > d.pdf; file d.pdf  # skip-diff
+printf 'hello' | gzip -n > g.gz; file g.gz  # skip-diff
+printf 'hello\n' > h; tar -cf t.tar h; file t.tar  # skip-diff
+printf 'PK\x03\x04' > z.zip; file z.zip  # skip-diff
+printf 'caf\xc3\xa9\n' > u; file u  # skip-diff
+printf 'caf\xe9\n' > l1; file l1  # skip-diff
+printf 'a\r\nb\r\n' > crlf; file crlf  # skip-diff
+printf 'a\rb\r' > cr; file cr  # skip-diff
+printf 'no newline' > nn; file nn  # skip-diff
+printf '\0\1\2\3' > b; file b  # skip-diff
+printf '\x7fELF\x02\x01\x01\0' > e; file e  # skip-diff
+printf '\n\n\n' > nl; file nl  # skip-diff
+printf '\xef\xbb\xbfhi\n' > bom; file bom  # skip-diff
+printf '{"a": 1}\n' > j.json; file j.json  # skip-diff
+printf '<?xml version="1.0"?>\n<a/>\n' > x.xml; file x.xml  # skip-diff
+printf '<!DOCTYPE html>\n<html></html>\n' > x.html; file x.html  # skip-diff
+printf '%%s\n' "$(printf 'x%.0s' {1..400})" > long; file long  # skip-diff
+file -i notes.txt data/empty.txt data  # skip-diff
+file --mime-type notes.txt src/hello.c  # skip-diff
+file -b --mime-encoding notes.txt  # skip-diff
+file src/hello.c src/util.h src/Makefile  # skip-diff
+file -F : notes.txt  # skip-diff
+file -N notes.txt  # skip-diff
+file -0 notes.txt | od -c | head -2  # skip-diff
+ln -s nope dang; file dang  # skip-diff
+ln -s nope dang; file -L dang; echo $?  # skip-diff
+chmod 000 notes.txt; file notes.txt; echo $?  # skip-diff
+file photos/cat.jpg  # skip-diff
+
+# ---------- dircolors / vdir / dir ----------
+dircolors -b | tail -1
+dircolors -c | tail -1
+dircolors -p | head -3 >/dev/null; echo $?
+dircolors -b -c; echo $?
+dircolors nope; echo $?
+SHELL=/bin/csh dircolors | tail -1
+SHELL=/bin/zsh dircolors | head -c 10; echo
+dir -1 photos
+dir photos src
+vdir photos/cat.jpg | cut -d' ' -f2-
+dir --format=long photos/cat.jpg | cut -d' ' -f2-
+
+# ---------- crash attempts (run-only) ----------
+yes x | head -c 300000 > big; ls -l big | cut -d' ' -f5
+mkdir -p $(printf 'd/%.0s' {1..60})x; ls -R d | wc -l
+mkdir -p $(printf 'd/%.0s' {1..60})x; du -b d | wc -l
+mkdir -p $(printf 'd/%.0s' {1..60})x; rm -r d; echo $?
+mkdir -p a; cp -r a a/b 2>&1; echo $?
+ln -s . self; ls -R self | head -5  # skip-diff
+ln -s .. up; ls -LR up >/dev/null 2>&1; echo $?  # skip-diff
+ln -s .. up; du -L -s . >/dev/null 2>&1; echo $?  # skip-diff
+ln -s .. up; cp -rL up x >/dev/null 2>&1; echo $?  # skip-diff
+dd if=/dev/zero bs=1M count=100 status=none | wc -c  # skip-diff
+dd if=/dev/urandom bs=1 count=0 status=none | wc -c
+dd if=/dev/zero bs=99999999999999999999 count=1 status=none; echo $?  # skip-diff
+dd if=/dev/zero bs=1 count=99999999999 status=none | head -c 3 | od -c  # skip-diff
+shred -n 999999 notes.txt; echo $?
+shred -s 999999999999 notes.txt; echo $?  # skip-diff
+truncate_not_here=1; mktemp -u $(printf 'X%.0s' {1..300}) | wc -c
+ls -w 99999999 photos | cat
+ls -w 99999999 -C photos
+ls -T 99999 -C photos | wc -l  # skip-diff
+stat -c "$(printf '%%n%.0s' {1..2000})" notes.txt | wc -c
+stat -c '%999999999s' notes.txt | wc -c  # skip-diff
+basename "$(printf 'a/%.0s' {1..5000})"
+chmod -R 755 . ; echo $?
+cp -r . ../learner/x; echo $?  # skip-diff
+mv . ./x; echo $?
+
+# ---------- added after the first round of fixes ----------
+dd if=notes.txt bs=7 count=1 conv=block,unblock status=none; echo
+printf 'abc' | dd conv=block,unblock status=none
+printf 'abc\n' | dd cbs=4 conv=ucase,block status=none | od -c
+dd if=notes.txt of=notes.txt conv=notrunc status=none; stat -c %s notes.txt
+du --inodes -a src | sort
+du --inodes -b src
+du -t 1k -a data | cut -f2 | sort
+du -t -0 data/archive; echo $?
+du -s -t 999999999 data; echo $?
+du -bL data/archive notes.txt notes.txt | cut -f2
+ln notes.txt h; du -b notes.txt h; du -bl notes.txt h
+cp --backup=existing notes.txt fruit.txt; cp --backup=numbered notes.txt fruit.txt; cp --backup=existing notes.txt fruit.txt; ls -1 fruit*
+VERSION_CONTROL=numbered cp -b notes.txt fruit.txt; ls -1 fruit*
+SIMPLE_BACKUP_SUFFIX=.old cp -b notes.txt fruit.txt; ls -1 fruit*
+cp --backup=nu notes.txt fruit.txt; ls -1 fruit*
+cp --backup=n notes.txt fruit.txt
+cp -b --backup=none notes.txt fruit.txt; ls -1 fruit*
+cp -bv notes.txt fruit.txt
+mv -bv notes.txt fruit.txt
+ln -bv notes.txt fruit.txt
+ln -sbv notes.txt fruit.txt
+install -bv notes.txt fruit.txt
+mv -S .bak notes.txt fruit.txt; ls -1 fruit*
+mv -t nope notes.txt
+ln -v notes.txt x; ln -sv notes.txt y; ln -sv notes.txt data
+ln -sf notes.txt data/notes.txt; readlink data/notes.txt
+# skip-diff: SELinux adds a '.' after the mode on the real side
+ls --zero -l photos | od -c | head -3  # skip-diff
+ls --zero -go photos/cat.jpg photos/sunset.jpg | tr '\0' '|' | sed 's/^\(.\{10\}\)\./\1/; s/|\(.\{10\}\)\./|\1/'
+ls --zero -R data/archive | od -c
+ls --zero -C photos | od -c | head -2
+ls -l --author -n photos/cat.jpg | cut -d' ' -f2-
+ls -l --time-style=locale photos/cat.jpg | cut -d' ' -f2-
+ls -l --time-style=posix-iso photos/cat.jpg | cut -d' ' -f2-
+ls -l --time-style=posix-bogus photos/cat.jpg
+mkdir -m +t z; mkdir -m g+s y; mkdir -m o-r,+t w; mkdir -m =rx v; mkdir -m u=rwx u; stat -c '%a %n' z y w v u
+umask 077; mkdir -m +x z; mkdir -m a+rwx y; mkdir -pm g+w a/b; stat -c '%a %n' z y a a/b
+mkfifo -m 4644 p; echo $?; mknod -m 1777 q p; echo $?; mkfifo -m +t r; echo $?; mkfifo -m g+s s; echo $?
+mkdir e; ln -s e el; rmdir el; echo $?
+mkdir e; ln -s e el; rmdir -v el// ; echo $?
+ln -s data dl; rm -r dl/; echo $?; ls data | wc -l; ls -d dl
+ln -s data dl; rm -rf dl/; echo $?; ls data | wc -l; ls -d dl
+ln -s data dl; rm -d dl/; echo $?; ls -d dl
+ln -s data dl; rm dl/; echo $?; ls -d dl
+ln -s notes.txt nl; rm nl/; echo $?
+rm -f notes.txt/; echo $?
+rm notes.txt/x; echo $?
+rm -f notes.txt/x; echo $?
+rm -r data/; echo $?; ls -d data
+touch -- -x -y; rm -x -y
+touch -- -x; rm -xv -- -x; ls -- -x
+stat -c '%.3Y|%.Y|%.9Y|%.1X|%10.3Y|%.0Y|%.12Y|' data/old.log
+touch -d '2020-01-01 00:00:00.123' t; stat -c '%.3Y|%.Y|%.1y|%Y' t
+stat -c '%.3s|%.3a|%.3n' data/old.log
+df --output=target,target /
+df -h --output=size,avail,pcent / | head -1
+df --output=target -i
+df -P --output=target
+df --output=file notes.txt /etc
+df --output=itotal,iused,iavail,ipcent,fstype --total >/dev/null; echo $?
+realpath -s data/../nope/x; echo $?
+realpath -s -e data/./archive/../readme.txt
+realpath -sm a//b/../c
+readlink -f notes.txt/; echo $?
+readlink -m notes.txt/; echo $?
+readlink -e data/archive/; echo $?
+mktemp -u -q $(printf 'X%.0s' {1..300}); echo $?
+realpath -s ./a/../b; echo $?
+realpath -s nope/x/y; echo $?
+realpath -s a/..; echo $?
+realpath -s nope/../data; echo $?
+realpath -se data/../nope; echo $?
+realpath -s notes.txt/x; echo $?
+df -B0; echo $?
+ls --block-size=0 photos; echo $?
+du -B 0 notes.txt; echo $?

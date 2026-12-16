@@ -1,5 +1,7 @@
 /* =====================================================================
-   Carino Learn — course: GNU UTILS  (coreutils + grep/sed/awk/find/tar)
+   Carino Learn — course: GNU  (the whole GNU system, from coreutils up)
+   Stages 0–11 live here; stages 12–27 are in js/courses/gnu-stage-*.js,
+   which push onto this course's stages array in order.
    Goal: turn a complete beginner into someone who can chew through any
    text file or pile of files from the command line with confidence.
    Written for someone who has NEVER opened a terminal in anger:
@@ -9,23 +11,29 @@
 window.COURSES = window.COURSES || {};
 window.COURSES["gnu"] = {
   id: "gnu",
-  title: "GNU Utils",
-  tag: "coreutils · text power tools",
+  title: "GNU",
+  tag: "coreutils · toolchain · the GNU system",
   icon: "tool",
-  blurb: "Bend any text file to your will with tiny composable commands.",
+  blurb: "Every GNU tool, from ls to the compiler: a GNU terminal that runs in your browser and an atlas of all 385 packages.",
   intro:
-    "The GNU command-line utilities are dozens of small, sharp tools — each does one thing well, " +
-    "and you snap them together with the pipe `|` to do almost anything to text. " +
-    "Twelve hands-on stages take you from simply looking at a file to building real " +
-    "pipelines with grep, sed, awk, find and tar. No prior terminal experience assumed — " +
-    "by the end you'll read a log, hunt a file, and reshape a CSV without breaking a sweat.",
-  meta: [["Toolkit", "GNU coreutils"], ["Host", "Linux"], ["Style", "pipelines"]],
+    "GNU is the free operating system whose tools run on almost every Linux machine: the " +
+    "command-line utilities, the shell, the compiler, the debugger, the build system, the " +
+    "encryption and hundreds more. The first twelve stages make you fluent in the text " +
+    "toolkit — `grep`, `sed`, `awk`, `find`, `sort`, `tar` — composed into pipelines. Then " +
+    "every remaining coreutil, diff and patch, building software with `gcc` and `make`, " +
+    "GnuPG, disks, documents, and the GNU system itself. Practice in the GNU terminal below, a " +
+    "simulation that runs in your browser, and browse the atlas of all 385 GNU packages.",
+  meta: [["Packages", "385 in the atlas"], ["Host", "GNU/Linux"], ["Style", "pipelines"]],
 
   tracks: [
     { id: "look",   label: "Looking at files",    stages: [0, 1, 2, 3] },
     { id: "find",   label: "Finding & filtering", stages: [4, 5, 6] },
     { id: "shape",  label: "Reshaping text",      stages: [7, 8, 9] },
     { id: "manage", label: "Files & archives",    stages: [10, 11] },
+    { id: "core",   label: "Every coreutil",      stages: [12, 13, 14, 15] },
+    { id: "build",  label: "Building software the GNU way", stages: [16, 17, 18] },
+    { id: "work",   label: "GNU at work",         stages: [19, 20, 21, 22, 23, 24] },
+    { id: "system", label: "The GNU system",      stages: [25, 26, 27] },
   ],
 
   reference: [
@@ -180,7 +188,7 @@ df -h                   # free space on every mounted disk`,
         "**Reading the long line**: the first column is the permission bits (next we'll decode them; covered fully in stage 10), then a link count, the **owner**, the **group**, the **size in bytes**, the **last-modified date**, and finally the **name**.",
         "**`stat fruit.txt`** — `stat` prints *everything* the filesystem records: exact byte size, the three timestamps (accessed / modified / changed), permissions in both forms, and more.",
         "**`file fruit.txt`** — `file` inspects the *contents* and guesses the type: 'ASCII text', 'PNG image', 'ELF executable'. Handy when a file has no extension or a misleading one.",
-        "**`du -h`** ('disk usage') reports how much space a file or folder actually occupies; **`du -sh .`** adds **`-s`** ('summarise') to print one grand total for the current directory (`.`). **`df -h`** ('disk free') shows space *remaining* on each disk.",
+        "**`du -h`** ('disk usage') reports how much space a file or folder actually occupies; **`du -sh .`** adds **`-s`** ('summarize') to print one grand total for the current directory (`.`). **`df -h`** ('disk free') shows space *remaining* on each disk.",
       ],
       exercise:
         "In any directory with a few files:\n" +
@@ -292,8 +300,8 @@ printf 'b 3\\na 1\\nc 2\\n' | sort -k2 -n`,
         "**`sort items.txt`** puts the lines in alphabetical order. **`sort -r`** adds **`-r`** ('reverse') for Z-to-A. By default `sort` compares lines as *text*, character by character.",
         "**The numeric trap**: as text, `\"10\"` comes before `\"2\"` because `'1'` is less than `'2'`. **`sort -n`** — the **`-n`** ('numeric') flag — compares lines as numbers instead, giving the correct `2, 4, 10, 33`.",
         "**`sort -rn`** stacks `-r` and `-n`: numeric order, largest first. This exact combo is what you'll use to put the biggest counts on top.",
-        "**`uniq`** removes duplicate lines — but only when they're **adjacent**. It walks the file once and collapses runs of identical neighbours, so unsorted duplicates slip past it.",
-        "**`sort items.txt | uniq`** is therefore the correct idiom: sort first so all duplicates become neighbours, *then* `uniq` collapses them. Remember: **`uniq` almost always follows `sort`**.",
+        "**`uniq`** removes duplicate lines — but only when they're **adjacent**. It walks the file once and collapses runs of identical neighbors, so unsorted duplicates slip past it.",
+        "**`sort items.txt | uniq`** is therefore the correct idiom: sort first so all duplicates become neighbors, *then* `uniq` collapses them. Remember: **`uniq` almost always follows `sort`**.",
         "**`uniq -c`** — the **`-c`** ('count') flag prefixes each line with how many times it occurred. Now you have counts, but in alphabetical order.",
         "**`sort items.txt | uniq -c | sort -rn`** — the famous pipeline. Stage 1 groups duplicates, stage 2 counts each group, stage 3 sorts those counts biggest-first. The result is a ranked frequency table. Burn this into memory.",
         "**`sort -k2 -n`** — the **`-k2`** ('key') flag sorts by the **2nd** whitespace-separated column instead of the whole line. Combined with `-n` it sorts that column numerically — how you order a table by one of its fields.",

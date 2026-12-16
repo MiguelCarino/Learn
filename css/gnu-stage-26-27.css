@@ -1,0 +1,135 @@
+/* Carino Learn — GNU course, stages 26 and 27: labs
+   (six GNU languages, GNU libraries inside programs, terminal fallback).
+   Every class starts with g26-. Colours come from carino-ui.css tokens only. */
+
+.g26-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.g26-noterm { color: var(--text-sec); font-size: var(--fs-sec); line-height: 1.55; }
+
+.g26-h {
+  margin: 0 0 6px; font-family: var(--mono); font-size: var(--fs-micro); font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted);
+}
+.g26-idea { margin: 0 0 10px; font-size: var(--fs-sec); line-height: 1.6; color: var(--text-sec); }
+.g26-idea b { color: var(--text); }
+.g26-idea code, .g26-pkg code, .g26-prog-what code {
+  font-family: var(--mono); font-size: .88em; color: var(--accent);
+  background: var(--bg-elev); border: 1px solid var(--border); border-radius: 4px; padding: 0 5px;
+}
+.g26-cmd { margin: 10px 0 0; }
+
+.g26-six button:focus-visible, .g26-libs button:focus-visible,
+.g26-panel:focus-visible, .g26-code:focus-visible, .g26-out:focus-visible, .g26-edit:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---------- six languages: tabs ---------- */
+.g26-tabs {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px;
+}
+.g26-tab {
+  display: grid; gap: 2px; justify-items: start; text-align: left; min-width: 0; min-height: 44px;
+  padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-sec);
+  transition: border-color .2s, background-color .2s, color .2s, box-shadow .2s;
+}
+.g26-tab:hover { border-color: var(--accent); color: var(--text); }
+.g26-tab.g26-on {
+  border-color: var(--accent); background: var(--accent-faint); color: var(--accent);
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+.g26-tab-name { font-family: var(--mono); font-size: var(--fs-mono); font-weight: 700; overflow-wrap: anywhere; }
+.g26-tab-fam { font-size: var(--fs-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.g26-tab.g26-on .g26-tab-fam { color: var(--accent); }
+
+.g26-panel { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--bg); }
+.g26-panel-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+.g26-src, .g26-side { min-width: 0; }
+.g26-src-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.g26-file { font-family: var(--mono); font-size: var(--fs-label); color: var(--accent); font-weight: 700; }
+.g26-live-tag {
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ok); border: 1px solid var(--ok); border-radius: 999px; padding: 1px 8px;
+}
+.g26-live-tag[hidden] { display: none; }
+.g26-code, .g26-out, .g26-edit {
+  margin: 0; padding: 10px 12px; width: 100%; box-sizing: border-box;
+  font-family: var(--mono); font-size: var(--fs-sm); line-height: 1.55; tab-size: 4;
+  color: var(--text-sec); background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+}
+.g26-code { white-space: pre; overflow: auto; max-height: 320px; }
+.g26-edit { display: block; resize: vertical; min-height: 110px; white-space: pre; overflow: auto; color: var(--text); }
+.g26-edit:focus { border-color: var(--accent); }
+.g26-edit-l { display: block; }
+.g26-edit-l[hidden] { display: none; }
+.g26-ctrls { margin: 10px 0 0; }
+.g26-ctrls[hidden] { display: none; }
+.g26-kbd { font-family: var(--mono); font-size: var(--fs-micro); color: var(--text-muted); }
+.g26-pkg { margin: 0 0 12px; font-size: var(--fs-sm); color: var(--text-muted); }
+.g26-out { white-space: pre; overflow: auto; max-height: 260px; color: var(--text); }
+.g26-out.g26-err { border-color: var(--err); }
+.g26-status { margin: 8px 0 0; font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); }
+
+/* ---------- libraries inside programs ---------- */
+.g26-libs-h {
+  margin: 0 0 8px; font-family: var(--mono); font-size: var(--fs-micro); font-weight: 700;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--text-muted);
+}
+.g26-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.g26-chip {
+  min-height: 36px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  font-family: var(--mono); font-size: var(--fs-btn);
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-sec);
+  transition: border-color .2s, background-color .2s, color .2s, box-shadow .2s;
+}
+.g26-chip:hover { border-color: var(--accent); color: var(--text); }
+.g26-chip.g26-on { border-color: var(--accent); background: var(--accent-faint); color: var(--accent); }
+.g26-chip[aria-pressed="true"] { box-shadow: 0 0 10px var(--accent-glow); font-weight: 700; }
+
+.g26-progs {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px;
+}
+.g26-prog {
+  display: grid; gap: 4px; justify-items: start; text-align: left; min-width: 0; min-height: 44px;
+  padding: 9px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-sec);
+  transition: border-color .2s, background-color .2s, opacity .2s, box-shadow .2s;
+}
+.g26-prog:hover { border-color: var(--accent); }
+.g26-prog.g26-on { border-color: var(--accent); background: var(--accent-faint); }
+.g26-prog.g26-dim { opacity: .55; }
+.g26-prog.g26-dim:hover, .g26-prog.g26-dim:focus-visible { opacity: 1; }
+.g26-prog[aria-pressed="true"] { box-shadow: 0 0 10px var(--accent-glow); }
+.g26-prog-name { font-family: var(--mono); font-size: var(--fs-mono); font-weight: 700; color: var(--text); }
+.g26-prog.g26-on .g26-prog-name { color: var(--accent); }
+.g26-prog-what { font-size: var(--fs-label); color: var(--text-muted); }
+.g26-dots { display: flex; gap: 3px; margin-top: 2px; }
+.g26-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--border); }
+.g26-dots i.g26-has { background: var(--text-muted); border-color: var(--text-muted); }
+.g26-dots i.g26-hl { background: var(--accent); border-color: var(--accent); }
+
+.g26-libs-detail { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--bg); }
+.g26-libs-detail .g26-cmd { margin: 0 0 10px; }
+.g26-users { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); }
+
+/* ---------- motion ---------- */
+.g26-flash { animation: g26-in .22s ease-out; }
+@keyframes g26-in { from { opacity: .4; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .g26-flash { animation: none; }
+  .g26-tab, .g26-chip, .g26-prog { transition: none; }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 900px) {
+  .g26-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g26-panel-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .g26-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g26-panel { padding: 10px; }
+  .g26-progs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g26-prog-what { overflow-wrap: anywhere; }
+}

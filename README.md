@@ -21,7 +21,7 @@ bar once you're inside one. Progress is saved per-course in your browser.
 | - | --- | --- |
 | 01 | **Assembly** (x86-64 · NASM · Linux) | From your first `syscall` to boot sectors, interrupts, paging and context switching — assembly as a flashlight for understanding operating systems. 13 stages. |
 | 02 | **Bash** | Living in the shell, then writing robust scripts: quoting, expansion, pipes, conditionals, loops, functions, arrays, `set -euo pipefail`, traps. 12 stages. |
-| 03 | **GNU Utils** | The classic text-processing toolkit: `ls`/`cat`/`grep`/`find`/`sort`/`cut`/`tr`/`sed`/`awk`/`xargs`/`tar`, composed into pipelines. 12 stages. |
+| 03 | **GNU** (the tools, the toolchain, the system) | The whole GNU toolkit in a simulated GNU terminal that runs in your browser: first the classic text tools (`ls`/`cat`/`grep`/`find`/`sort`/`cut`/`tr`/`sed`/`awk`/`xargs`/`tar`) composed into pipelines, then every remaining coreutil, bytes and checksums, links and inodes, `gcc`/binutils/`gdb`, `make` and the Autotools, `bison`/`flex`/`gettext`/Texinfo, `diff`/`patch`, archives and disks (`tar`, `parted`, `ddrescue`, `xorriso`), `wget`, GnuPG, everyday tools (`screen`, `parallel`, `stow`, `bc`, `datamash`, recutils), documents and printing (`groff`, Ghostscript), the GNU system and its licenses, GNU languages and libraries, and a from-tarball-to-installed capstone. Labs: the GNU terminal with a quest tour and command coverage, an atlas of all 385 GNU packages, and inline labs after the stages. 28 stages. |
 | 04 | **Linux** (Fedora · CentOS · RHEL) | Administering the Red Hat family: FHS, users & permissions, `dnf`/`rpm`, systemd, journald, networking (`nmcli`), firewalld, SELinux, LVM, timers. 12 stages. |
 | 05 | **Networking** (from the wire up) | The practical basis of all networking: layers, network hardware (NIC/switch/router/AP), addressing & subnets, ports/sockets, routing & NAT, a DNS deep-dive + "is it DNS?" playbook, `tcpdump`, network mapping (`nmap`/`ip neigh`), TLS, firewalls, and a layered troubleshooting method. Links the [topo.carino.systems](https://topo.carino.systems) toolkit. 13 stages. |
 | 06 | **Netplan** (declarative Linux networking) | Describe the network you want in YAML and let netplan render it via systemd-networkd or NetworkManager: the declarative model & `/etc/netplan` merge order, just-enough YAML, the two renderers, DHCP, static addressing & DNS, the `try`/`apply`/`generate` workflow (never get locked out of a remote box), matching & renaming NICs, headless Wi-Fi, VLANs, bonds, bridges, routes & policy routing, and a troubleshooting ladder + bond→VLAN→bridge capstone. Labs: a YAML→network pipeline playground, an indentation puzzle, a `netplan try` countdown simulator. 13 stages. |
@@ -36,7 +36,7 @@ bar once you're inside one. Progress is saved per-course in your browser.
 | 15 | **Survival Languages** (24 · 48 · 72 hours) | A plan for someone who needs Spanish, Japanese, Russian or Portuguese in one, two or three days: what to learn first, what to skip and how to make it stick. About a hundred phrases, ten sentence frames, the numbers, survival signs and emergency lines, in three 24-hour tracks. Pick the language and the clock at the top; every stage, deck and cheat-sheet follows. Phrase decks with a hide-and-recall self-test and, where the device has a voice for the language, on-device playback. The one module whose content is translated: the guide reads in en, es, pt-BR, ja or ru, with notes on what the reader's own language already gives them. 10 stages. |
 
 Each course is split into 3–4 **tracks** (foundations → applied → advanced) and ends with a
-capstone that ties the pieces together. **190 stages across 15 courses, more than 50 interactive labs.** The acronym-dense
+capstone that ties the pieces together. **206 stages across 15 courses, 100 interactive labs.** The acronym-dense
 Networking and Web Browsers courses expand every acronym on first use and include an
 "acronyms & jargon" glossary reference card.
 
@@ -68,7 +68,9 @@ js/labs.js              # inline mini-labs placed inside the roadmap (window.COU
 js/courses/
   assembly.js           # each course registers itself into window.COURSES
   bash.js
-  gnu.js
+  gnu.js                # GNU course, stages 0-11 and the track list
+  gnu-stage-NN-MM.js    #   stages 12-27, two per file (+ css/gnu-stage-NN-MM.css)
+  gnu-practice.js       #   practice quests for the GNU terminal
   linux.js
   networking.js
   browser.js
@@ -83,6 +85,12 @@ js/courses/
                         #   language learned and the reader's language
   survival-data.js      #   the phrase table (es, ja, ru, pt + English), decks, scenes
   survival-<locale>.js  #   the guide text, one pack per reader language (en is the source)
+js/gnu/                 # the GNU course's in-browser terminal and atlas:
+  sh.js                 #   the shell engine and in-memory file system (window.GNUSH)
+  cmd-*.js              #   the commands it runs (coreutils, grep, sed, gawk, toolchain...)
+  term.js, headline.js  #   the terminal UI and the course's headline lab
+  atlas*.js             #   the GNU Atlas: one entry per GNU package (window.GNU_ATLAS)
+tests/gnu/              # node tests for the GNU terminal (see tests/gnu/README.md)
 logo.svg
 ```
 
