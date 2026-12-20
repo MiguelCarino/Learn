@@ -585,8 +585,8 @@ printf '\\x0bMSH|^~\\&|TEST|ME|RIS|RAD|20260724||ADT^A08|1|P|2.5\\x0d\\x1c\\x0d'
 `# dcmdump chest_ct_001.dcm      (a real header, abridged)
 
 # -- file meta (group 0002: about the FILE, always explicit little endian)
-(0002,0010) UI =LittleEndianExplicit                    #  TransferSyntaxUID
 (0002,0002) UI =CTImageStorage                          #  MediaStorageSOPClassUID
+(0002,0010) UI =LittleEndianExplicit                    #  TransferSyntaxUID
 
 # -- the dataset (about the PATIENT / STUDY / IMAGE)
 (0008,0016) UI =CTImageStorage                          #  SOPClassUID
@@ -999,7 +999,7 @@ curl -s 'https://hapi.fhir.org/baseR4/Patient?name=garcia&_count=1' | jq .
         "**The identifier block** is PID-3 grown up: `system` (a URI naming the assigning authority) + `value`. The same patient can carry MRN, national ID and insurance number as separate identifiers — no more counting carets.",
         "**References** stitch resources together: a ServiceRequest points at `\"subject\": {\"reference\": \"Patient/12345\"}`. Where v2 **copies** patient demographics into every message, FHIR **links** — normalised, like a sane database.",
         "**Search parameters** — `GET /ServiceRequest?subject=Patient/12345&status=active` — replace an entire class of v2 query messages with query strings anyone can read.",
-        "**ImagingStudy** is the bridge to your DICOM half: it mirrors the study/series/instance hierarchy **with the same UIDs**, so an EMR can list studies via FHIR and then fetch pixels via **DICOMweb** — QIDO-RS (find ≈ C-FIND), WADO-RS (retrieve ≈ C-MOVE), STOW-RS (store ≈ C-STORE), all plain HTTPS.",
+        "**ImagingStudy** is the bridge to your DICOM half: it mirrors the study/series/instance hierarchy **with the same UIDs**, so an EMR can list studies via FHIR and then fetch pixels via **DICOMweb** — QIDO-RS (find ≈ C-FIND), WADO-RS (retrieve ≈ C-GET), STOW-RS (store ≈ C-STORE), all plain HTTPS.",
         "**The catch**: FHIR dominates new APIs (patient apps, SMART-on-FHIR, national exchanges) while v2 still dominates hospital-internal feeds. Real integration work is **translation** — an engine mapping ADT^A01 → Encounter is the 2020s' bread and butter.",
       ],
       exercise:

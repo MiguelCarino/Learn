@@ -30,7 +30,7 @@
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px;
 }
 .g26-tab {
-  display: grid; gap: 2px; justify-items: start; text-align: left; min-width: 0; min-height: 44px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; justify-items: start; text-align: left; min-width: 0; min-height: 44px;
   padding: 8px 10px; border-radius: 8px; cursor: pointer;
   border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-sec);
   transition: border-color .2s, background-color .2s, color .2s, box-shadow .2s;
@@ -92,7 +92,7 @@
   display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 16px;
 }
 .g26-prog {
-  display: grid; gap: 4px; justify-items: start; text-align: left; min-width: 0; min-height: 44px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: start; text-align: left; min-width: 0; min-height: 44px;
   padding: 9px 10px; border-radius: 8px; cursor: pointer;
   border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-sec);
   transition: border-color .2s, background-color .2s, opacity .2s, box-shadow .2s;

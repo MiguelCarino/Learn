@@ -97,7 +97,7 @@ window.COURSES["linux"] = {
 cat /etc/os-release        # NAME, VERSION_ID, ID (fedora / centos / rhel)
 
 # Kernel version and machine architecture
-uname -r                   # e.g. 6.8.10-300.fc40.x86_64
+uname -r                   # e.g. 7.3.9-300.fc45.x86_64
 uname -m                   # x86_64 / aarch64
 
 # Walk the most important top-level directories
@@ -113,7 +113,7 @@ file /usr/bin/ls           # ask what a file actually is`,
       walkthrough: [
         "**The family tree.** **Fedora** is the fast-moving upstream where new ideas land first — great on a laptop. **CentOS Stream** is the rolling preview of the *next* RHEL. **RHEL** (Red Hat Enterprise Linux) is the stable, supported, paid product companies run in production. They share the same DNA: `dnf`, `rpm`, `systemd`, `firewalld`, SELinux. Learn one and you can drive all three.",
         "**`cat /etc/os-release`** prints machine-readable lines describing the OS. The **`ID`** field (`fedora`, `centos`, `rhel`) and **`VERSION_ID`** are the reliable way to know what you're on — far better than guessing.",
-        "**`uname -r`** prints the running *kernel* version. The tail like `.fc40` or `.el9` even tells you the distro (`fc` = Fedora, `el` = Enterprise Linux). **`uname -m`** prints the CPU architecture.",
+        "**`uname -r`** prints the running *kernel* version. The tail like `.fc45` or `.el9` even tells you the distro (`fc` = Fedora, `el` = Enterprise Linux). **`uname -m`** prints the CPU architecture.",
         "**`/etc`** holds configuration — almost every setting on the system is a plain text file under here. It's pronounced 'etsy' or 'et-see'. You will spend a lot of time in `/etc`.",
         "**`/var`** holds *variable* data the system writes while running: **`/var/log`** (logs), spool files, databases. When something misbehaves, `/var/log` is where the evidence is.",
         "**`/usr`** holds the installed software: **`/usr/bin`** the commands, `/usr/lib` their libraries, `/usr/share` their data. **`/home`** holds each user's personal files, one directory per person.",
@@ -132,7 +132,7 @@ file /usr/bin/ls           # ask what a file actually is`,
         "Run `file /etc/os-release` and `file /usr/bin/bash` and compare what `file` reports for each.",
       ],
       note:
-        "RHEL and CentOS use the `.el9` / `.el10` kernel naming and move slowly; Fedora uses `.fc40` " +
+        "RHEL and CentOS use the `.el9` / `.el10` kernel naming and move slowly; Fedora uses `.fc45` " +
         "and moves fast, getting new kernels and tools first. AlmaLinux and Rocky Linux are free " +
         "rebuilds of RHEL — everything in this course applies to them unchanged.",
     },
@@ -167,8 +167,8 @@ ls --help | less           # pipe into less so you can scroll
 apropos network            # search man page descriptions by keyword
 
 # "Something mentions a command I don't have — what installs it?"
-sudo dnf provides '*/bin/htop'     # which package provides htop?
-sudo dnf provides /usr/bin/dig     # which package provides dig?
+dnf provides '*/bin/htop'          # which package provides htop?
+dnf provides /usr/bin/dig          # which package provides dig?
 
 # "This file is on my system — where did it come from?"
 rpm -qf /usr/bin/ssh       # query which package owns a file
@@ -179,7 +179,7 @@ rpm -qf /etc/hostname`,
         "**Manual sections matter.** `man` is split into numbered sections. **`man 5 passwd`** shows the *file format* of `/etc/passwd` (section 5 = file formats), while plain `man passwd` shows the *command* to change a password (section 1). When a name is both, you pick with the number.",
         "**`--help`** is the fast path: almost every command prints a short usage summary when you add `--help`. Piping into **`| less`** lets you scroll long output. Use `--help` for a reminder, `man` for the full story.",
         "**`apropos network`** (same as `man -k`) searches the *one-line descriptions* of every man page for a keyword — perfect for 'I know what I want to do but not the command name'.",
-        "**`dnf provides`** answers 'what would I install to get this?'. Give it a path pattern like **`'*/bin/htop'`** (quote it so the shell doesn't expand the `*`) and it names the package — here, `htop`. You haven't installed it yet; you're asking *which* package to install.",
+        "**`dnf provides`** answers 'what would I install to get this?'. Give it a path pattern like **`'*/bin/htop'`** (quote it so the shell doesn't expand the `*`) and it names the package — here, `htop`. You haven't installed it yet; you're asking *which* package to install. It only reads repository data, so no `sudo` is needed.",
         "**`rpm -qf /usr/bin/ssh`** runs in reverse: it takes a file *already on disk* and tells you which installed package owns it (`q` = query, `f` = which file). Indispensable when you find a mystery file and want to know where it came from.",
         "**Optional but lovely:** `tldr` (install with `sudo dnf install tldr`) gives short, example-first cheat sheets — `tldr tar` shows the five `tar` commands you actually use, instead of 200 lines of `man`.",
       ],
@@ -294,11 +294,11 @@ dnf info htop                     # version, size, summary, project URL
 
 # Groups: install a whole role at once
 dnf group list                    # see available groups
-sudo dnf group install "Development Tools"   # gcc, make, git, ... in one go
+sudo dnf group install c-development   # gcc, make, gdb, ... in one go
 
 # Repositories live as .repo files here
 ls /etc/yum.repos.d/
-sudo dnf install -y epel-release  # add EPEL: extra community packages (RHEL/CentOS)
+sudo dnf install -y epel-release  # add EPEL: extra community packages (CentOS Stream; RHEL differs)
 
 # rpm: query the LOCAL package database (q = query)
 rpm -qa | wc -l                   # -a: count every installed package
@@ -309,9 +309,9 @@ rpm -ql htop                      # -l: list every file the package installed`,
         "**`dnf install htop`** is the workhorse: it resolves *dependencies* (the other packages htop needs), downloads them all, checks cryptographic signatures, and installs. **`-y`** answers 'yes' to the confirmation prompt — handy in scripts, but read what it's about to do first.",
         "**`dnf remove`** uninstalls, and will also offer to remove now-unneeded dependencies. **`dnf upgrade`** (the modern spelling; `update` is an alias) brings every installed package up to the latest version in your repos — the core of keeping a system patched.",
         "**`dnf search`** and **`dnf info`** need no `sudo` because they only read. `search` finds packages by keyword across names and summaries; `info` prints the details of one package so you can decide before installing.",
-        "**Groups** bundle related packages. **`dnf group install \"Development Tools\"`** pulls in `gcc`, `make`, `git` and friends together. **`dnf group list`** shows what's available — great for setting up a build or server role in one command.",
+        "**Groups** bundle related packages. **`dnf group install c-development`** (\"C Development Tools and Libraries\") pulls in `gcc`, `make`, `gdb` and friends together; on Fedora the similarly named \"Development Tools\" group is only `git`, `patch` and the like, without a compiler. **`dnf group list`** shows what's available — great for setting up a build or server role in one command.",
         "**Repositories** are the catalogues `dnf` reads from, defined by `.repo` files in **`/etc/yum.repos.d/`**. Each lists a URL and a signing key. **`dnf repolist`** shows which are enabled.",
-        "**EPEL** ('Extra Packages for Enterprise Linux') is a hugely useful add-on repo for RHEL/CentOS that provides software not in the base channels (like `htop` historically). **`sudo dnf install epel-release`** adds it. On Fedora you rarely need it — Fedora's own repos are already large.",
+        "**EPEL** ('Extra Packages for Enterprise Linux') is a hugely useful add-on repo for RHEL/CentOS that provides software not in the base channels (like `htop` historically). On CentOS Stream **`sudo dnf install epel-release`** adds it. On real RHEL that package isn't in Red Hat's repos: enable CodeReady Builder (`sudo subscription-manager repos --enable codeready-builder-for-rhel-10-$(arch)-rpms`) and install it from Fedora's URL (`sudo dnf install https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm`). On Fedora you rarely need it — Fedora's own repos are already large.",
         "**`rpm`** is the low-level tool `dnf` is built on; you use it to *query* what's installed. **`-qa`** lists all packages, **`-qi`** shows info on one, **`-ql`** lists the files a package put on disk, and (from stage 1) **`-qf`** maps a file back to its package. `rpm` knows nothing about repos or dependencies — that's `dnf`'s job.",
         "**`dnf history`** is your safety net: it logs every transaction and lets you **`sudo dnf history undo <id>`** to roll back an install or update that went wrong.",
       ],
@@ -319,7 +319,7 @@ rpm -ql htop                      # -l: list every file the package installed`,
         "Install, inspect and remove a package the proper way. Run `dnf info htop` and read its summary, " +
         "then `sudo dnf install -y htop`. Use `rpm -ql htop` to list the files it added and find where its " +
         "binary landed (`rpm -qf $(which htop)` to confirm). Run `dnf history` and note the transaction ID " +
-        "for that install. Finally `sudo dnf remove htop`. Bonus: run `dnf grouplist` and identify one group " +
+        "for that install. Finally `sudo dnf remove htop`. Bonus: run `dnf group list` and identify one group " +
         "you'd install on a fresh server.",
       drills: [
         "Run `dnf repolist` to list your enabled repositories. Is EPEL among them?",
@@ -329,9 +329,10 @@ rpm -ql htop                      # -l: list every file the package installed`,
       ],
       note:
         "Fedora and RHEL 8+ use `dnf`; you'll still see `yum` typed everywhere — on these systems `yum` is " +
-        "just a symlink to `dnf`, so old habits keep working. RHEL 8/9 also feature *modules* and *application " +
-        "streams* (`dnf module list`) that let you pick, say, a specific PostgreSQL version — a wrinkle Fedora " +
-        "doesn't have.",
+        "just a symlink to `dnf`, so old habits keep working. RHEL 8/9 also feature *modules* " +
+        "(`dnf module list`) that let you pick, say, a specific PostgreSQL version. RHEL 10 dropped modules " +
+        "(other versions ship as separately named packages instead), and Fedora retired its modular repos " +
+        "around Fedora 39, so you'll meet them only on older systems.",
     },
 
     /* -------------------------------------------------------------- 4 */
@@ -439,8 +440,8 @@ journalctl -p err                 # only priority 'error' and worse
 sudo mkdir -p /var/log/journal
 sudo systemctl restart systemd-journald
 
-# The classic plain-text logs still exist too
-ls /var/log                       # messages, secure, dnf.log, boot.log ...`,
+# The classic plain-text logs (RHEL: messages, secure; Fedora: fewer)
+ls /var/log                       # dnf5.log, boot.log ... (+ messages, secure with rsyslog)`,
       lang: "bash",
       walkthrough: [
         "**`journalctl`** with no arguments dumps the whole journal into a pager. Useful flags right away: **`-e`** jumps to the newest entries, **`-r`** reverses to newest-first, and **`-n 50`** shows just the last 50 lines.",
@@ -449,7 +450,7 @@ ls /var/log                       # messages, secure, dnf.log, boot.log ...`,
         "**`-b`** limits output to the *current* boot — invaluable for 'what happened since I turned it on?'. **`-b -1`** shows the *previous* boot, which is how you investigate a crash or unexpected reboot after the machine comes back.",
         "**`-p err`** filters by *priority*. The levels run `emerg, alert, crit, err, warning, notice, info, debug`; naming one shows that level **and everything more severe**. `journalctl -b -p err` ('errors this boot') is a fast triage command.",
         "**Persistence.** By default some systems keep the journal only in RAM (`/run`), so it's wiped on reboot — which means `-b -1` shows nothing. Creating **`/var/log/journal`** and restarting `systemd-journald` makes the journal *persistent* on disk. Fedora enables this out of the box; a minimal RHEL install may not.",
-        "**The old `/var/log` files still exist.** `rsyslog` (the traditional logging daemon) writes human-readable text files: **`/var/log/messages`** (general), **`/var/log/secure`** (logins and sudo), `/var/log/dnf.log`. Many tools and habits still rely on these, so know both systems — the journal for rich queries, the text files for grep-and-go.",
+        "**The old `/var/log` files.** `rsyslog` (the traditional logging daemon) copies the journal into human-readable text files: **`/var/log/messages`** (general) and **`/var/log/secure`** (logins and sudo). RHEL and CentOS install it by default; Fedora doesn't, so on Fedora those two files are missing unless you `sudo dnf install rsyslog` and enable it. Some programs still write their own files there regardless, like `dnf`'s **`/var/log/dnf5.log`** on Fedora (`/var/log/dnf.log` on RHEL). Many tools and habits still rely on these, so know both systems — the journal for rich queries, the text files for grep-and-go.",
       ],
       exercise:
         "Investigate your own system like an admin. Run `journalctl -b -p err` and read any errors from this " +
@@ -460,7 +461,7 @@ ls /var/log                       # messages, secure, dnf.log, boot.log ...`,
       drills: [
         "Run `journalctl -k` to see only *kernel* messages (the equivalent of `dmesg`).",
         "Run `journalctl --disk-usage` to see how much space the journal occupies.",
-        "Run `sudo tail -f /var/log/secure` in one window and `sudo -i` then `exit` in another — watch sudo get logged.",
+        "Run `sudo journalctl -f -t sudo` in one window and `sudo -i` then `exit` in another — watch sudo get logged. (On RHEL, `sudo tail -f /var/log/secure` shows the same thing.)",
         "Run `journalctl -u sshd -o json-pretty | head -40` to see the structured fields behind each log line.",
       ],
       note:
@@ -571,7 +572,7 @@ nmcli connection show "ens18"     # all settings for one connection
 # Set a static IP on a connection profile (then bring it up)
 sudo nmcli connection modify "ens18" ipv4.method manual \\
      ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 \\
-     ipv4.dns "1.1.1.1 8.8.8.8"
+     ipv4.dns 192.168.1.1
 sudo nmcli connection up "ens18"
 
 # Hostname and DNS
@@ -587,7 +588,7 @@ curl -I https://example.com       # fetch just the HTTP headers of a site`,
       walkthrough: [
         "**`ip addr`** (short: `ip a`) lists every network interface and its addresses — the modern replacement for `ifconfig`. **`ip route`** shows where traffic goes; the line starting **`default`** is your gateway (the door to the rest of the network).",
         "**NetworkManager is in charge.** On Fedora/RHEL/CentOS it owns the configuration, so editing files by hand can get overwritten. **`nmcli`** is its command-line front end. **`nmcli device status`** shows interfaces and connection state; **`nmcli connection show`** lists saved *profiles* (NetworkManager separates the physical *device* from the *connection profile* applied to it).",
-        "**Setting a static IP** edits the *profile*, not the live interface: **`nmcli connection modify`** changes settings (`ipv4.method manual` turns off DHCP, then you supply `addresses`, `gateway`, `dns`), and **`nmcli connection up`** applies them. The change is saved, so it survives reboots — unlike a raw `ip addr add`, which vanishes on restart.",
+        "**Setting a static IP** edits the *profile*, not the live interface: **`nmcli connection modify`** changes settings (`ipv4.method manual` turns off DHCP, then you supply `addresses`, `gateway`, `dns`; here the LAN's own router at `192.168.1.1` also answers DNS), and **`nmcli connection up`** applies them. The change is saved, so it survives reboots — unlike a raw `ip addr add`, which vanishes on restart.",
         "**`/24`** in `192.168.1.50/24` is the *netmask* in CIDR form — it says the first 24 bits are the network, so this host shares a network with `192.168.1.1`–`192.168.1.254`. You'll see `/24`, `/16` and `/8` constantly.",
         "**`hostnamectl`** reads and sets the machine's name. **`hostnamectl set-hostname web01.example.com`** writes it to **`/etc/hostname`** persistently (replacing the old trick of editing that file *and* running `hostname` separately).",
         "**DNS** turns names into IPs. The active servers are listed in **`/etc/resolv.conf`** — but NetworkManager *manages* that file, so set DNS via `nmcli` (as above) rather than editing it, or your edit gets overwritten.",

@@ -39,7 +39,7 @@ window.COURSES["iso27001"] = {
       title: "The mandatory clauses (4–10)",
       head: ["clause", "name", "what it demands"],
       rows: [
-        ["4", "Context",       "Understand the org, interested parties, and define the ISMS scope"],
+        ["4", "Context",       "Understand the org (including whether climate change is relevant), interested parties, and define the ISMS scope"],
         ["5", "Leadership",    "Top management commitment, the top-level policy, roles"],
         ["6", "Planning",      "Risk assessment & treatment, Statement of Applicability, objectives"],
         ["7", "Support",       "Resources, competence, awareness training, documented information"],
@@ -104,7 +104,9 @@ window.COURSES["iso27001"] = {
       note:
         "The 2022 revision merged the old 114 controls (14 families) into 93 controls (4 families) " +
         "and added 11 new ones — threat intelligence, cloud security, data masking, web filtering, " +
-        "secure coding among them. If you see 'A.9 Access Control' in a blog post, it's the 2013 edition.",
+        "secure coding among them. If you see 'A.9 Access Control' in a blog post, it's the 2013 edition. " +
+        "The transition ended on 31 October 2025: every valid certificate is now to the 2022 edition. " +
+        "Amendment 1:2024 added one more thing: Clause 4.1 now asks whether climate change is a relevant issue.",
     },
     /* -------------------------------------------------------------- 1 */
     {
@@ -118,7 +120,7 @@ window.COURSES["iso27001"] = {
         "this document first, because an ISMS with a fuzzy boundary can't be audited at all.",
       concepts: ["interested parties", "scope boundaries", "exclusions", "interfaces & dependencies"],
       walkthrough: [
-        "**Interested parties** — list who cares about your security: customers, regulators, staff, suppliers, insurers — and what they require of you.",
+        "**Interested parties** — list who cares about your security: customers, regulators, staff, suppliers, insurers — and what they require of you. Since Amendment 1:2024, also decide whether climate change is a relevant issue for you (Clause 4.1), and note any climate-related requirements these parties have (Clause 4.2).",
         "**Boundaries** — name the sites, org units, information assets and business processes inside the ISMS. 'The whole company' is valid but expensive; a product line or data centre is a common first scope.",
         "**Exclusions** — anything left out needs a written justification (e.g. a subsidiary running its own certified ISMS).",
         "**Interfaces** — where in-scope processes touch out-of-scope parties (cloud providers, payroll bureau), the boundary must be named, because risk flows across it.",
@@ -216,11 +218,11 @@ window.COURSES["iso27001"] = {
       tag: "risk",
       time: "1.5 h",
       payoff:
-        "For every unacceptable risk you choose: **modify** (apply controls), **transfer** " +
-        "(insure/outsource), **avoid** (stop the activity) or **retain** (accept, signed). The " +
+        "For every unacceptable risk you choose: **modify** (apply controls), **share** " +
+        "(insure/outsource; older texts say 'transfer'), **avoid** (stop the activity) or **retain** (accept, signed). The " +
         "Statement of Applicability then reconciles your choices against all 93 Annex A controls " +
         "— it is the single most-audited document in the standard.",
-      concepts: ["treat / transfer / avoid / retain", "residual risk", "Statement of Applicability", "control selection"],
+      concepts: ["modify / share / avoid / retain", "residual risk", "Statement of Applicability", "control selection"],
       walkthrough: [
         "**Treatment plan** — each treated risk gets controls, an owner, a deadline and the expected residual risk. Retained risks need a sign-off by someone entitled to accept them.",
         "**The SoA** — walk all 93 Annex A controls: applicable or not, justification either way, and implementation status. 'Applicable because it treats risks R-012, R-031' is the pattern.",

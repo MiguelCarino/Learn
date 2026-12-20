@@ -21,7 +21,7 @@
 window.SURVIVAL_DATA = {
   phrases: {
     /* ---- deck 2: the core eighteen ---- */
-    hello:        { en: "Hello", es: "Hola", pt: "Olá", ja: ["こんにちは", "Konnichiwa"], ru: ["Здравствуйте", "Zdrávstvuyte"] },
+    hello:        { en: "Hello", es: "Hola", pt: "Olá", ja: ["こんにちは", "Konnichiwa"], ru: ["Здравствуйте", "Zdrástvuyte"] },
     thanks:       { en: "Thank you", es: "Gracias", pt: "Obrigado (obrigada)", ja: ["ありがとうございます", "Arigatō gozaimasu"], ru: ["Спасибо", "Spasíbo"] },
     please:       { en: "Please", es: "Por favor", pt: "Por favor", ja: ["お願いします", "Onegai shimasu"], ru: ["Пожалуйста", "Pozháluysta"] },
     excuse:       { en: "Excuse me", es: "Disculpe", pt: "Com licença", ja: ["すみません", "Sumimasen"], ru: ["Извините", "Izviníte"] },
@@ -113,6 +113,7 @@ window.SURVIVAL_DATA = {
     morning:   { en: "Good morning", es: "Buenos días", pt: "Bom dia", ja: ["おはようございます", "Ohayō gozaimasu"], ru: ["Доброе утро", "Dóbroye útro"] },
     evening:   { en: "Good evening", es: "Buenas noches", pt: "Boa noite", ja: ["こんばんは", "Konbanwa"], ru: ["Добрый вечер", "Dóbryy vécher"] },
     meet:      { en: "Nice to meet you", es: "Mucho gusto", pt: "Muito prazer", ja: ["はじめまして", "Hajimemashite"], ru: ["Очень приятно", "Óchen' priyátno"] },
+    meettoo:   { en: "Nice to meet you, too", es: "Igualmente", pt: "Igualmente", ja: ["はじめまして。よろしくお願いします", "Hajimemashite. Yoroshiku onegai shimasu"], ru: ["Мне тоже очень приятно", "Mne tózhe óchen' priyátno"] },
     yourname:  { en: "What is your name?", es: "¿Cómo se llama?", pt: "Como você se chama?", ja: ["お名前は？", "Onamae wa?"], ru: ["Как вас зовут?", "Kak vas zovút?"] },
     howareyou: { en: "How are you?", es: "¿Cómo está?", pt: "Tudo bem?", ja: ["お元気ですか", "Ogenki desu ka"], ru: ["Как у вас дела?", "Kak u vas delá?"] },
     fine:      { en: "Fine, thank you", es: "Bien, gracias", pt: "Tudo bem, obrigado (obrigada)", ja: ["元気です", "Genki desu"], ru: ["Хорошо, спасибо", "Khoroshó, spasíbo"] },
@@ -232,8 +233,8 @@ window.SURVIVAL_DATA = {
     ],
     7: [
       ["you",  "morning", "meet", "myname"],
-      ["them", "meet", "howareyou"],
-      ["you",  "fine", "from", "work"],
+      ["them", "meettoo"],
+      ["you",  "from", "work"],
       ["you",  "notwell"],
       ["them", "noproblem"],
       ["you",  "thanks"],

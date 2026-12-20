@@ -704,7 +704,7 @@
         const RULES = ["accept", "reject", "drop"];
         const FEEL = {
           accept: ["connection established ✓", "open"],
-          reject: ["instant “connection refused” (RST/ICMP came back)", "closed"],
+          reject: ["instant failure: a TCP reset gives “connection refused”; an ICMP reject (firewalld's default) gives “no route to host”", "closed (RST) / filtered (ICMP)"],
           drop:   ["…hangs, then times out (nothing came back)", "filtered"],
         };
         host.innerHTML = `

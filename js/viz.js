@@ -342,7 +342,7 @@
           const can = (m, label) => `<span class="lnx-can ${g & m ? "yes" : "no"}">${g & m ? "✓" : "✗"} ${label}</span>`;
           return `<div class="lnx-user"><div class="lnx-user-h">${u.name} <em>${u.tag}</em></div>
             ${can(4, "read")}${can(2, "write")}${can(1, "execute")}
-            <div class="lnx-verdict">${g & 1 ? `<code>./report.sh</code> runs` : `<code>./report.sh</code> → Permission denied`}</div>
+            <div class="lnx-verdict">${(g & 5) === 5 ? `<code>./report.sh</code> runs` : (g & 1) ? `<code>./report.sh</code> → Permission denied (a script also needs <b>r</b>: the shell has to read it)` : `<code>./report.sh</code> → Permission denied`}</div>
           </div>`;
         }).join("");
       }
@@ -457,8 +457,8 @@
         { k: "TCP",   say: "Three packets open a reliable byte-pipe to 203.0.113.80:443.",
           art: `<div class="br-shake"><span>SYN →</span><span>← SYN-ACK</span><span>ACK →</span></div>` },
         { k: "TLS",   say: "The handshake proves the server's identity (certificate) and agrees on session keys. Everything after this line is encrypted.",
-          art: `<div class="br-shake"><span>ClientHello →</span><span>← cert + ServerHello</span><span>keys agreed 🔒</span></div>` },
-        { k: "HTTP",  say: "Now, finally, the actual request — and the response with headers and HTML body.",
+          art: `<div class="br-shake"><span>ClientHello →</span><span>← ServerHello + cert</span><span>keys agreed 🔒</span></div>` },
+        { k: "HTTP",  say: "Now, finally, the actual request — and the response with headers and HTML body. Shown here as HTTP/1.1 for readability; most sites now speak HTTP/2, and HTTP/3 runs over QUIC (UDP), which folds the TCP and TLS steps into one handshake.",
           art: `<div class="br-http"><pre>GET / HTTP/1.1\nHost: shop.example</pre><pre>HTTP/1.1 200 OK\nContent-Type: text/html\n\n&lt;html&gt;…</pre></div>` },
         { k: "Parse", say: "The parser reads HTML top-to-bottom, building the <b>DOM tree</b> — watch it grow on the right. Scripts can pause this; stylesheets build the CSSOM alongside.", grow: 4 },
         { k: "DOM ✓", say: "Tree complete — <code>DOMContentLoaded</code> fires. The render tree combines DOM + CSSOM, layout assigns every box a position and size.", grow: 7 },

@@ -95,11 +95,11 @@ window.COURSES["assembly"] = {
       code:
 `# Fedora / RHEL / CentOS
 sudo dnf install nasm gcc gdb binutils \\
-                 qemu-system-x86 strace
+                 qemu-system-x86 strace ltrace time
 
 # Debian / Ubuntu
 sudo apt install nasm build-essential gdb binutils \\
-                 qemu-system-x86 strace
+                 qemu-system-x86 strace ltrace time
 
 # Confirm each tool is installed (each prints a version)
 nasm  --version
@@ -114,6 +114,7 @@ qemu-system-x86_64 --version`,
         "**`objdump`** — *disassembles* a finished program back into assembly, so you can check what the tools produced.",
         "**`qemu-system-x86_64`** — a *virtual computer*. Later you'll write code that runs with no OS underneath it; QEMU lets you boot that safely instead of rebooting your real machine.",
         "**`strace`** — prints every request a program makes to the kernel. That request boundary is exactly what this course is about.",
+        "**`ltrace`** and **`time`** — `ltrace` shows the calls a program makes into shared libraries like the C library (stage 6), and the `time` package gives you **`/usr/bin/time -v`**, which reports page faults and context switches (stages 11 and 12). It's a separate program from the shell's built-in `time` keyword.",
       ],
       exercise:
         "Run every `--version` command above and confirm each one prints something. If one " +
@@ -624,7 +625,7 @@ _start:
         "Now remove the operating system entirely. When a PC powers on, the firmware loads " +
         "the first 512 bytes of a disk and jumps to them — and now *you* are the only " +
         "software running. This is where an operating system literally begins, and where " +
-        "16-bit 'real mode', the GDT, and the jump to 64-bit mode become real.",
+        "16-bit 'real mode' becomes real: the old mode every x86 CPU still wakes up in.",
       concepts: ["the 512-byte boot sector", "real mode & BIOS int 0x10", "the boot signature 0xAA55", "QEMU"],
       code:
 `; A boot sector that prints a message using the BIOS, then halts forever.
@@ -667,7 +668,7 @@ dw 0xAA55                   ; the 2-byte signature firmware looks for`,
         "Run `ls -l boot.bin` and confirm it is exactly 512 bytes.",
         "Change the message and re-boot it. (Edit → `nasm -f bin` → run QEMU.)",
         "Remove the `dw 0xAA55` line, rebuild, and watch QEMU refuse to boot it.",
-        "Stretch: read the OSDev wiki's 'Babystep' pages and add code to switch the CPU from 16-bit real mode into 32-bit protected mode (this needs a GDT).",
+        "Stretch: read the OSDev wiki's 'Babystep' pages and add code to switch the CPU from 16-bit real mode into 32-bit protected mode (this needs a GDT), then on into 64-bit long mode (this also needs page tables, stage 11). Stage 10's code assumes you've made that climb.",
       ],
       note:
         "OS payoff: this is 'bring-up'. There is no `printf`, no `malloc`, no `syscall` — those " +
@@ -688,10 +689,11 @@ dw 0xAA55                   ; the 2-byte signature firmware looks for`,
         "literal heartbeat of every preemptive operating system.",
       concepts: ["the IDT", "exceptions vs hardware IRQs", "ring 0 vs ring 3", "in / out ports", "the timer tick"],
       code:
-`; A skeleton timer interrupt handler. (This runs inside the little kernel
-; you started building in stage 9, NOT under Linux.)
+`; A skeleton timer interrupt handler. (This runs inside a 64-bit hobby
+; kernel, NOT under Linux: stage 9's boot sector grown up, with a GDT and
+; long mode set up as in the OSDev wiki's tutorials.)
 isr_timer:
-    push rax                ; the CPU already saved rip/cs/flags for us;
+    push rax                ; the CPU already saved ss/rsp/rflags/cs/rip;
     push rcx                ; we save the general registers we will use
     push rdx
     ; --- a real kernel would call the scheduler about here ---
@@ -700,7 +702,7 @@ isr_timer:
     pop  rdx
     pop  rcx
     pop  rax
-    iretq                   ; "interrupt return": restore rip/cs/flags, resume
+    iretq                   ; "interrupt return": restore rip/cs/rflags/rsp/ss
 
 ; The CPU finds this handler through the IDT (Interrupt Descriptor Table):
 ; a 256-entry table where entry N holds the address of the handler for
@@ -710,21 +712,23 @@ isr_timer:
       walkthrough: [
         "An **interrupt** is the CPU stopping whatever it's doing to run a special handler — triggered by hardware (a key press, a timer) or by an error (divide-by-zero).",
         "**The IDT** (Interrupt Descriptor Table) is a 256-slot lookup table. Slot N stores the address of the routine to run for interrupt number N. You build it, then point the CPU at it with the **`lidt`** instruction.",
-        "**`isr_timer:`** is one such handler ('ISR' = interrupt service routine). When the timer fires, the CPU automatically saves the interrupted code's `rip`/`cs`/`flags` and jumps here.",
+        "**`isr_timer:`** is one such handler ('ISR' = interrupt service routine). When the timer fires, the CPU automatically pushes the interrupted code's `ss`, `rsp`, `rflags`, `cs` and `rip` onto the stack (in 64-bit mode it always saves all five, even when no ring change happens) and jumps here.",
         "**`push rax/rcx/rdx`** — we save any general registers we'll modify, because the interrupted program expects them untouched when it resumes. We restore them before returning.",
         "**`mov al, 0x20` / `out 0x20, al`** — `out` sends a byte to a hardware 'port' (a side channel to devices). This particular write tells the interrupt controller chip 'I've handled this interrupt', so it can deliver the next one.",
-        "**`iretq`** — 'interrupt return'. It restores the `rip`/`cs`/`flags` the CPU saved and hands control back to whatever was interrupted, as if nothing happened.",
+        "**`iretq`** — 'interrupt return'. It pops the `rip`, `cs`, `rflags`, `rsp` and `ss` the CPU saved and hands control back to whatever was interrupted, as if nothing happened.",
         "**Rings**: user programs run in ring 3 (restricted — no `out`, no `lidt`). The kernel runs in ring 0 (full power). An interrupt is one of the few ways to cross from ring 3 up into ring 0.",
       ],
       exercise:
-        "In your hobby kernel: create one IDT entry pointing at `isr_timer`, load the table with " +
-        "`lidt`, program the timer chip (PIT) to fire about 100 times a second, then run `sti` to " +
+        "In your hobby kernel: first *remap* the interrupt controller (the 8259 PIC) so hardware " +
+        "IRQs 0–15 arrive as interrupts 32–47; out of the box IRQ 0 lands on 8, the same number as " +
+        "the CPU's double-fault exception. Create IDT entry 32 pointing at `isr_timer`, load the table " +
+        "with `lidt`, program the timer chip (PIT) to fire about 100 times a second, then run `sti` to " +
         "enable interrupts. Increment a counter inside the handler and print it — proof the CPU is " +
         "being interrupted on a clock.",
       drills: [
         "On plain Linux first, run `cat /proc/interrupts` and watch the timer and keyboard counts climb.",
         "Explain in one sentence why a user program is *not allowed* to run the `out` or `lidt` instructions.",
-        "Add a second IDT entry for the keyboard (IRQ 1) that reads the pressed key from port `0x60`.",
+        "Add a second IDT entry for the keyboard (IRQ 1, so entry 33 after the remap) that reads the pressed key from port `0x60`.",
         "What happens to the whole machine if your handler forgets the `out 0x20, al` acknowledgement? (Predict, then try it.)",
       ],
       note:
@@ -768,7 +772,7 @@ isr_timer:
       walkthrough: [
         "**Virtual vs physical**: the addresses your program uses are *virtual*. The actual RAM chips use *physical* addresses. The MMU translates one to the other on every single access.",
         "**Paging** chops memory into 4096-byte 'pages'. A **page table** is a big lookup that says 'virtual page X currently lives at physical page Y' — or 'X isn't mapped at all'.",
-        "x86-64 uses **four levels** of tables (PML4 → PDPT → PD → PT) because one flat table would be enormous. The CPU uses 9 bits of the address to index each level, like following signposts.",
+        "x86-64 uses **four levels** of tables (PML4 → PDPT → PD → PT) because one flat table would be enormous. The CPU uses 9 bits of the address to index each level, like following signposts. Newer server CPUs can add a fifth level (*5-level paging*, `LA57`) for 57-bit addresses; the idea is the same, just one more signpost.",
         "**The entry flags** matter for the OS: `P` (present) lets you mark a page as 'not in RAM right now'; `RW` controls writability; `US` enforces the kernel/user boundary; `NX` blocks executing data (a security win).",
         "**`mov cr3, rax`** — `CR3` is a control register that holds the *physical address of the top-level table*. Loading it installs an entire address space at once. This one instruction is how the kernel switches which process's memory is visible.",
         "**The TLB** is a small cache of recent translations, because walking four tables on every access would be slow. Changing `CR3` flushes it, which is why context switches have a real cost.",

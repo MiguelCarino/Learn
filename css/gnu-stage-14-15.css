@@ -1,7 +1,8 @@
 /* Carino Learn — GNU course, stages 14 and 15 labs (classes prefixed g14-).
    Uses only the tokens declared in carino-ui.css; raw colours appear only as fallbacks. */
 
-.g14-lab { display: grid; gap: 14px; }
+.g14-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.g14-lab > * { min-width: 0; }
 .g14-label {
   display: block; margin-bottom: 6px;
   font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase;
@@ -22,7 +23,7 @@
 /* free-form command builder */
 .g14-free { margin: 0; }
 .g14-free-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
-.g14-field { display: grid; gap: 3px; }
+.g14-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
 .g14-field[hidden] { display: none; }
 .g14-field > span { font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
 .g14-field select,
