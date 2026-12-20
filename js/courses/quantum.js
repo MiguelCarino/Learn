@@ -55,7 +55,7 @@ window.COURSES["quantum"] = {
       title: "Algorithm scoreboard",
       head: ["algorithm", "speedup", "breaks / helps what", "qubits needed (ballpark)"],
       rows: [
-        ["Shor (factoring / discrete log)", "exponential → polynomial", "breaks RSA, DH, ECDH, ECDSA — all deployed public-key crypto", "~2n+3 logical for n-bit RSA ≈ 4,100 logical ≈ millions physical"],
+        ["Shor (factoring / discrete log)", "exponential → polynomial", "breaks RSA, DH, ECDH, ECDSA — all deployed public-key crypto", "textbook ~2n+3 logical for n-bit RSA ≈ 4,100; Gidney 2025: RSA-2048 with under 1M noisy physical qubits"],
         ["Grover (unstructured search)",    "quadratic: N → √N",        "halves symmetric-key security bits: AES-128 → 64-ish",         "thousands logical, but the depth (sequential steps) is the killer"],
         ["Quantum simulation",              "exponential (for quantum systems)", "helps chemistry, materials, drug candidates — the near-term hope", "hundreds to thousands of good logical qubits"],
         ["QFT / phase estimation",          "building block",           "the engine inside Shor; reads out periods hiding in amplitudes",  "scales with problem size; needs error correction"],
@@ -146,7 +146,7 @@ window.COURSES["quantum"] = {
         "**The 2^n table is the whole argument.** A system of n quantum particles is described by one amplitude per possible configuration — 2^n of them, all needed at once. Classical simulation must store and update every single one; at n = 50 the world's biggest machines wheeze, at n = 300 the universe runs out of atoms to write with.",
         "**Feynman's move was jujitsu**: if the bookkeeping is the problem, build the computer out of the thing being simulated. A quantum machine with n qubits **is** a 2^n-amplitude object physically — no RAM required, the state just exists.",
         "**Quantum advantage is task-specific by definition.** The claim is always 'for THIS problem, the quantum machine beats the best classical algorithm we know'. Both halves matter: classical algorithms improve too, and several early advantage claims were later matched by better classical tricks — that is science working, not scandal.",
-        "**The 2026 state of play, without spin**: machines with hundreds-to-thousands of noisy physical qubits exist (stage 10); error-corrected logical qubits exist in single digits to low tens; nothing cryptographically relevant has been factored. The threat to RSA is a **timeline**, not a today-problem — but stage 9 explains why you must act on timelines.",
+        "**The 2026 state of play, without spin**: machines with hundreds-to-thousands of noisy physical qubits exist (stage 10); error-corrected logical qubits exist in the tens; nothing cryptographically relevant has been factored. The threat to RSA is a **timeline**, not a today-problem — but stage 9 explains why you must act on timelines.",
         "**Know the non-goals now**: quantum computers will not speed up your compiler, your SQL joins, or serving web pages. The course ends (stage 12) with the honest map of what they are for: simulation, some algebra, cryptanalysis — and that short list is still world-changing.",
       ],
       exercise:
@@ -862,8 +862,10 @@ print(sim.run(transpile(qc, sim), shots=1000).result().get_counts())
     logical qubits:    ~2n+3  ≈ 4,100 good, error-corrected qubits
     physical qubits:   ~1,000 physical per logical (stage 10)
                        -> famous estimate: ~20 MILLION noisy qubits,
-                          ~8 hours (Gidney-Ekera 2019); improvements
-                          since push toward ~1M with better codes
+                          ~8 hours (Gidney-Ekera 2019)
+                       -> current estimate: UNDER 1 MILLION noisy
+                          qubits, under a week (Gidney 2025) —
+                          fewer qubits, traded for more time
     where we are:      ~10^3 physical qubits, logical qubits in the
                        tens. largest honest Shor factorization: 21.
     the gap is ORDERS OF MAGNITUDE — but it is an engineering gap,
@@ -937,7 +939,7 @@ print(sim.run(transpile(qc, sim), shots=1000).result().get_counts())
                     connectivity — but slow gates and hard to scale
                     past ~100 per trap.
   neutral atom      QuEra, Pasqal. atoms held in laser tweezer arrays.
-                    scales to 1,000+ atoms cheaply; young gate tech,
+                    arrays of thousands of atoms; young gate tech,
                     rising fast — the 2020s dark horse.
   photonic          PsiQuantum, Xanadu. qubits are light; room
                     temperature, fiber-friendly, but gates are
@@ -1003,7 +1005,7 @@ print(sim.run(transpile(qc, sim), shots=1000).result().get_counts())
         "The 1000:1 overhead is a 2026 snapshot, not a law of nature — better codes (qLDPC), better " +
         "qubits, and cat/bosonic qubits with built-in bias all push it down, and estimates for breaking " +
         "RSA-2048 have already fallen from ~a billion physical qubits (2012 assumptions) to ~20 million " +
-        "(2019) toward ~1 million (mid-2020s proposals). When the overhead moves, every timeline in stage " +
+        "(2019) to under 1 million (Gidney, 2025). When the overhead moves, every timeline in stage " +
         "9 moves with it. That one ratio is the single most consequential number in applied quantum " +
         "computing — worth checking on annually, like you'd check a CVE feed.",
     },
@@ -1024,9 +1026,15 @@ print(sim.run(transpile(qc, sim), shots=1000).result().get_counts())
 `  THE DEFENSE ROSTER (NIST standards, August 2024)
 
   FIPS 203  ML-KEM   (Kyber)      key exchange     lattice (Module-LWE)
-  FIPS 204  ML-DSA   (Dilithium)  signatures       lattice (Module-LWE)
+  FIPS 204  ML-DSA   (Dilithium)  signatures       lattice (Module-LWE
+                                                   + Module-SIS)
   FIPS 205  SLH-DSA  (SPHINCS+)   signatures       hash-based (backup
                                                    of a different color)
+  and since:
+  FIPS 206  FN-DSA   (Falcon)     signatures       lattice (NTRU; being
+                                                   finalized)
+  pending   HQC                   key exchange     code-based (picked
+                                                   2025 as ML-KEM's backup)
   none need quantum hardware. they are classical code — a software
   update, running today on the same CPUs, phones and smart cards.
 
@@ -1064,9 +1072,14 @@ print(sim.run(transpile(qc, sim), shots=1000).result().get_counts())
                   verified in 2040 — sign with ML-DSA (or hybrid) now.
 
   DEADLINES ALREADY ON PAPER
-    CNSA 2.0 (US national security systems): PQC for firmware signing
-    by 2025-2030, everything by ~2033. browsers/CDNs: hybrid KEX is
-    already the default path. your projects: see exercise.`,
+    CNSA 2.0 (US national security systems): support and prefer PQC
+    from 2025-2027 depending on the category; use it EXCLUSIVELY
+    for software/firmware signing and networking gear (VPNs,
+    routers) by 2030, for browsers, servers, cloud and operating
+    systems by 2033; ALL systems quantum-resistant by 2035.
+    NIST IR 8547 (draft): RSA/ECC deprecated after 2030, disallowed
+    after 2035. browsers/CDNs: hybrid KEX is already the default
+    path. your projects: see exercise.`,
       lang: "txt",
       walkthrough: [
         "**Get the framing right: PQC is a software problem with a deadline, not a physics problem.** Nothing in this stage needs a qubit. The threat (stage 9) is quantum; the defense is classical algorithms whose hardness has no period for the QFT to bite — that asymmetry is the whole strategy.",
@@ -1084,9 +1097,10 @@ print(sim.run(transpile(qc, sim), shots=1000).result().get_counts())
         "  2. Crypto-inventory one real system you run (a server, the PACS project, a\n" +
         "     repo with signing keys): list every asymmetric algorithm in use, its data\n" +
         "     lifetime, and a verdict per row (migrate now / hybrid handles it / lazy).\n" +
-        "  3. Generate a PQC keypair locally: recent OpenSSH supports hybrid KEX\n" +
-        "     (sntrup761x25519 / mlkem768x25519); check ssh -Q kex on your machine and\n" +
-        "     confirm which your server negotiates.\n" +
+        "  3. Check PQC in your SSH: OpenSSH has no post-quantum keypair to generate yet —\n" +
+        "     its PQC is the hybrid KEX (sntrup761x25519 / mlkem768x25519, the default\n" +
+        "     since OpenSSH 10.0); check ssh -Q kex on your machine and confirm which\n" +
+        "     your server negotiates (ssh -v shows it).\n" +
         "  4. Write the three-sentence explanation of why your Lamport demo survives a\n" +
         "     quantum computer, suitable for the hash.carino.systems page itself.\n" +
         "  5. Order these by migration urgency and justify: session TLS, 25-year firmware\n" +
@@ -1193,7 +1207,7 @@ print("grover:", sim.run(transpile(g, sim), shots=1000).result().get_counts())
         "Where to go from here, in effort order: run everything in this course on real IBM hardware " +
         "(free); read Nielsen & Chuang chapters 1-2 and 4 (the field's bible — you already speak its " +
         "language now); implement Simon's algorithm, the bridge between Deutsch-Jozsa and Shor; then " +
-        "the Gidney-Ekera paper for the RSA-2048 resource estimate you quoted in stage 9. And keep the " +
+        "the Gidney-Ekera (2019) and Gidney (2025) papers for the RSA-2048 resource estimates you quoted in stage 9. And keep the " +
         "annual habit: check the logical-qubit count and the physical-per-logical ratio each year — " +
         "those two numbers ARE the countdown clock.",
     },

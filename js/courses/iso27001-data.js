@@ -248,15 +248,30 @@ The following are explicitly excluded from the ISMS scope:
   Justification: [REASON — e.g., Managed entirely by third party under
   their own certified ISMS (Cert No. XXXX)]
 
-4. INTERFACES AND DEPENDENCIES
+4. CONTEXT AND INTERESTED PARTIES (Clauses 4.1, 4.2)
+─────────────────────────────────────────────────────
+Internal / external issues considered: [e.g., growth plans, threat
+landscape, regulation, reliance on suppliers]
+
+Climate change (Amd 1:2024): [IS / IS NOT] a relevant issue for this ISMS.
+  Reason: [e.g., flood or heat risk to the data center, supplier
+  disruption, customer or regulator expectations]
+
+Interested parties and their requirements:
+• [CUSTOMERS] — [e.g., contractual security clauses]
+• [REGULATOR] — [e.g., data protection law]
+• [STAFF / SUPPLIERS / INSURERS] — [REQUIREMENTS, including any
+  related to climate change]
+
+5. INTERFACES AND DEPENDENCIES
 ───────────────────────────────
 The ISMS interfaces with the following external parties:
 • [SUPPLIER / PARTNER NAME] — [NATURE OF INTERFACE]
 • [CLOUD / HOSTING PROVIDER] — Infrastructure as a Service
 
-5. APPLICABLE STANDARDS AND REGULATIONS
+6. APPLICABLE STANDARDS AND REGULATIONS
 ─────────────────────────────────────────
-• ISO/IEC 27001:2022
+• ISO/IEC 27001:2022 (incl. Amd 1:2024)
 • [GDPR / HIPAA / PCI-DSS / LOCAL REGULATION]
 • [INDUSTRY-SPECIFIC COMPLIANCE REQUIREMENT]
 
@@ -551,7 +566,7 @@ Score  Label        Criteria
 Risk Score = Likelihood × Impact
 
   Score 1–4   : LOW      (Accept / Monitor)
-  Score 5–9   : MEDIUM   (Treat / Transfer)
+  Score 5–9   : MEDIUM   (Treat / Share)
   Score 10–16 : HIGH     (Treat urgently / Escalate)
   Score 17–25 : CRITICAL (Immediate treatment required)
 
@@ -592,7 +607,7 @@ LEGEND
 Likelihood (L): 1=Rare  2=Unlikely  3=Possible  4=Likely  5=Almost Certain
 Impact     (I): 1=Negligible  2=Minor  3=Moderate  4=Major  5=Catastrophic
 Score = L × I  │  LOW=1-4  MEDIUM=5-9  HIGH=10-16  CRITICAL=17-25
-Treatment  (T): A=Accept  M=Mitigate  T=Transfer  V=Avoid
+Treatment  (T): A=Accept  M=Mitigate  S=Share  V=Avoid
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 RISK-001
@@ -636,7 +651,7 @@ Threat        : Cloud provider outage / Data loss
 Vulnerability : Single cloud provider dependency
 Existing Ctrl : Basic backups, SLA agreement
 L             : 2  I: 4  Score: 8  Rating: MEDIUM
-Treatment (T) : T — Transfer (cyber insurance) + M
+Treatment (T) : S — Share (cyber insurance) + M
 Treatment Plan: Obtain cyber liability insurance,
                 implement multi-region backups,
                 test restore procedures bi-annually.
@@ -718,7 +733,7 @@ ACTION-03 — Database Encryption
 
 ACTION-04 — Cyber Insurance
   Risk Ref    : RISK-003
-  Control     : Risk transfer
+  Control     : Risk sharing (insurance)
   Description : Obtain cyber liability insurance policy covering
                 data breach response, ransomware, and business interruption.
   Resources   : [BROKER], [BUDGET]
@@ -1580,11 +1595,12 @@ Standard │ Algorithm           │ Based On    │ Type                  │ P
 FIPS 203 │ ML-KEM (Kyber)      │ Lattice     │ Key Encapsulation     │ Replace ECDH/RSA KEX
 FIPS 204 │ ML-DSA (Dilithium)  │ Lattice     │ Digital Signatures    │ Replace ECDSA/RSA sig
 FIPS 205 │ SLH-DSA (SPHINCS+)  │ Hash-based  │ Digital Signatures    │ Stateless backup sig
-FIPS 206 │ FN-DSA (FALCON)     │ Lattice     │ Digital Signatures    │ Compact signatures
+FIPS 206 │ FN-DSA (FALCON)     │ Lattice     │ Digital Signatures    │ Compact sigs (being finalized)
 
 Additional candidates (NIST Round 4 / alternate diversity):
   • ML-KEM-1024 : Highest security level (equivalent ~256-bit classical)
-  • BIKE / HQC  : Code-based KEMs — under evaluation for redundancy
+  • HQC         : Code-based KEM — selected by NIST in March 2025 as a
+                  backup to ML-KEM; standard still pending
   • XMSS/LMS    : Stateful hash-based signatures (firmware/software signing)
 
 Recommended parameter levels:

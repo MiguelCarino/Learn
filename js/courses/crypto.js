@@ -46,9 +46,10 @@ window.COURSES["crypto"] = {
         ["ChaCha20-Poly1305", "symmetric AEAD — AES's rival; faster in software without AES hardware (mobile, embedded)"],
         ["SHA-256 / SHA-3", "hash — integrity, fingerprints, commitments; SHA-256 is everywhere, SHA-3 the newer sponge"],
         ["HMAC-SHA256", "keyed hash (MAC) — proves a message came from someone holding the key"],
-        ["RSA-2048/3072", "public-key — signatures and key transport; large keys, slow, ubiquitous, being phased toward ECC"],
+        ["RSA-2048/3072", "public-key — signatures and key transport; large keys, slow, ubiquitous; NIST plans to retire it (and ECC) for post-quantum, deprecated after 2030, disallowed after 2035"],
         ["ECDSA / Ed25519", "public-key on elliptic curves — small fast signatures; Ed25519 is the modern default"],
         ["X25519", "elliptic-curve key exchange — the Diffie-Hellman used in modern TLS"],
+        ["X25519MLKEM768", "hybrid key exchange — X25519 + ML-KEM together; already the default in Chrome, Firefox, OpenSSL 3.5 and OpenSSH 10"],
         ["argon2id", "password KDF — deliberately slow + memory-hard; the current recommendation for storing passwords"],
         ["ML-KEM (Kyber)", "post-quantum key exchange — NIST standard FIPS 203, quantum-resistant"],
         ["ML-DSA (Dilithium)", "post-quantum signature — NIST standard FIPS 204"],
@@ -75,7 +76,7 @@ window.COURSES["crypto"] = {
       kind: "cmds",
       title: "openssl one-liners you will actually use",
       rows: [
-        ["Encrypt a file (AEAD-ish)",  "openssl enc -aes-256-cbc -pbkdf2 -salt -in secret.txt -out secret.enc"],
+        ["Encrypt a file (CBC: no integrity check)",  "openssl enc -aes-256-cbc -pbkdf2 -salt -in secret.txt -out secret.enc"],
         ["Decrypt it back",            "openssl enc -d -aes-256-cbc -pbkdf2 -in secret.enc -out secret.txt"],
         ["Hash a file",                "sha256sum file.iso   # or: openssl dgst -sha256 file.iso"],
         ["Random 32-byte key (hex)",   "openssl rand -hex 32"],
@@ -723,7 +724,7 @@ git tag -s v1.0 -m "signed release"     # git tags & commits (GPG/SSH keys)
 openssl s_client -connect carino.systems:443 -servername carino.systems </dev/null \\
   | openssl x509 -noout -subject -issuer -dates
 #   subject= CN=carino.systems           <- who it is for
-#   issuer=  C=US, O=Let's Encrypt, CN=R3 <- who vouched for it
+#   issuer=  C=US, O=Let's Encrypt, CN=R12 <- who vouched for it
 #   notBefore/notAfter                     <- validity window (LE = 90 days)
 
 # See the full negotiated connection (version, cipher, chain, forward secrecy):
@@ -942,6 +943,10 @@ git log -p | grep -i "secret_key ="  # keys committed to repos, in logs,
 #   ML-KEM  (Kyber)     FIPS 203  -> key exchange / encryption (lattices)
 #   ML-DSA  (Dilithium) FIPS 204  -> signatures (lattices)
 #   SLH-DSA (SPHINCS+)  FIPS 205  -> signatures (HASH-BASED, conservative)
+# and more since:
+#   FN-DSA  (Falcon)    FIPS 206  -> signatures (lattices; being finalized)
+#   HQC                 picked 2025 -> backup key exchange (CODE-BASED;
+#                                      standard still pending)
 
 # HASH-BASED signatures rest ONLY on hash security — which Grover merely
 # dents. The simplest is LAMPORT, which you already built:
@@ -954,10 +959,10 @@ git log -p | grep -i "secret_key ="  # keys committed to repos, in logs,
         "**Quantum computers are not 'faster classical computers'** — they exploit superposition to attack specific mathematical structures. Two algorithms matter for cryptography, and they do very different amounts of damage, so the response differs by primitive.",
         "**Shor's algorithm is the catastrophe.** It factors large integers and computes discrete logarithms in polynomial time — efficiently solving the exact problems RSA, finite-field Diffie-Hellman, ECDH and ECDSA/Ed25519 depend on. A cryptographically-relevant quantum computer running Shor would break ALL of the public-key crypto in stages 6 through 9. Not weaken — break.",
         "**Grover's algorithm is the manageable threat.** It speeds up unstructured search quadratically, which effectively halves the security of symmetric ciphers and hashes: brute-forcing AES-256 drops to ~2^128 work, finding a hash preimage in a 256-bit hash to ~2^128. The fix is simply to use larger parameters — AES-256 instead of AES-128, SHA-384/512 — which is exactly why stage 2 flagged 256-bit keys as quantum margin. Symmetric crypto SURVIVES with bigger sizes.",
-        "**'Harvest now, decrypt later' is why this is urgent despite no quantum computer existing yet.** An adversary can record encrypted traffic TODAY and decrypt it once quantum hardware arrives. Anything that must stay secret for a decade — health records, state secrets, long-lived keys — is already at risk, which is why migration is happening now rather than when the machines appear.",
+        "**'Harvest now, decrypt later' is why this is urgent even though no cryptographically relevant quantum computer exists yet.** An adversary can record encrypted traffic TODAY and decrypt it once quantum hardware arrives. Anything that must stay secret for a decade — health records, state secrets, long-lived keys — is already at risk, which is why migration is happening now rather than when the machines appear.",
         "**NIST standardised the replacements in 2024.** The main winners are LATTICE-based: ML-KEM (formerly Kyber, FIPS 203) for key encapsulation / key exchange, and ML-DSA (formerly Dilithium, FIPS 204) for signatures. Their hardness rests on problems over high-dimensional lattices that neither Shor nor Grover is known to break. The cost is size — keys and signatures are kilobytes, not dozens of bytes — which is the main friction in deployment (recall stage 2's size table).",
         "**Hash-based signatures are the conservative hedge**, and you already understand them. SLH-DSA (SPHINCS+, FIPS 205) rests ONLY on the security of a hash function — no fancy new hardness assumption — so it is trusted even by those wary of lattices; it is slower and larger but maximally conservative. Its ancestor is the Lamport signature you built on `hash.carino.systems`: a private key of random values, a public key of their hashes, signing by revealing preimages. That toy is genuinely post-quantum, because Grover only dents hashes rather than breaking them.",
-        "**What to actually do**: for symmetric and hashing, use 256-bit keys and SHA-384/512 and you are already fine. For public-key, the migration is toward HYBRID schemes that run a classical algorithm (X25519) AND a post-quantum one (ML-KEM) together, so the connection is safe if EITHER holds — modern TLS and SSH are rolling this out now. You do not need to hand-roll anything; you need to track library and protocol support and prefer the hybrid modes as they land.",
+        "**What to actually do**: for symmetric and hashing, use 256-bit keys and SHA-384/512 and you are already fine. For public-key, the migration is toward HYBRID schemes that run a classical algorithm (X25519) AND a post-quantum one (ML-KEM) together, so the connection is safe if EITHER holds — and this is already the default: current Chrome and Firefox, OpenSSL 3.5 and OpenSSH 10 all negotiate hybrid X25519 + ML-KEM-768 out of the box. You do not need to hand-roll anything; you need to keep your libraries current and make sure nothing pins you to the old classical-only modes.",
       ],
       exercise:
         "Map the quantum threat onto everything you have learned:\n" +
@@ -967,13 +972,13 @@ git log -p | grep -i "secret_key ="  # keys committed to repos, in logs,
         "  2. Explain 'harvest now, decrypt later' and name one kind of data it threatens today.\n" +
         "  3. Revisit your Lamport demo: describe its private key, public key and signing step,\n" +
         "     and explain in two sentences why it is post-quantum where Ed25519 is not.\n" +
-        "  4. Look up whether your TLS stack (or OpenSSH) supports hybrid X25519+ML-KEM yet;\n" +
+        "  4. Check whether your TLS stack (or OpenSSH) already negotiates hybrid X25519+ML-KEM;\n" +
         "     note what you would enable to be quantum-ready on the carino.systems fleet.",
       drills: [
         "Which quantum algorithm breaks RSA and ECC, and which merely halves symmetric strength?",
         "Why does symmetric crypto survive quantum with only a size bump, while public-key needs replacing?",
         "What is 'harvest now, decrypt later' and why does it make migration urgent before quantum hardware exists?",
-        "Name the two NIST families (lattice-based and hash-based) and give one strength of each; relate the hash-based one to your Lamport demo.",
+        "Name the three post-quantum families NIST has picked (lattice-based, hash-based, and code-based HQC as a backup) and give one strength of each; relate the hash-based one to your Lamport demo.",
       ],
       note:
         "The migration will be gradual and hybrid: classical + post-quantum side by side, so a break in " +

@@ -9,7 +9,7 @@
 }
 .g16-chain-item { display: flex; flex: 1 1 96px; min-width: 0; }
 .g16-node {
-  flex: 1; min-width: 0; display: grid; gap: 3px; justify-items: center; text-align: center;
+  flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; justify-items: center; text-align: center;
   padding: 10px 8px; border-radius: 8px; cursor: pointer;
   border: 1px solid var(--border); background: var(--bg-elev); color: var(--text-sec);
   font-family: var(--mono); transition: border-color .2s, background-color .2s, box-shadow .2s, color .2s;
@@ -25,7 +25,7 @@
 .g16-node.is-on .g16-kind { color: var(--accent); }
 
 .g16-arrow {
-  flex: 0 0 auto; display: grid; justify-items: center; align-content: center; gap: 4px;
+  flex: 0 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; gap: 4px;
   min-width: 34px; color: var(--text-muted);
 }
 .g16-tool { font-family: var(--mono); font-size: var(--fs-label); }

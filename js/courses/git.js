@@ -22,7 +22,7 @@ window.COURSES["git"] = {
     "dozen repos on GitHub, static sites deploying from `main`, nobody to ask when a push is rejected. " +
     "Less team ceremony, more `reflog`, `add -p`, `bisect run` and hooks: never lose work, keep every " +
     "repo's history readable, and let the boring parts run themselves.",
-  meta: [["Tool", "git 2.4x · GitHub · gh"], ["Domain", "version control"], ["Style", "graph surgery"]],
+  meta: [["Tool", "git 2.5x · GitHub · gh"], ["Domain", "version control"], ["Style", "graph surgery"]],
 
   tracks: [
     { id: "model",   label: "The model",               stages: [0, 1, 2, 3] },
@@ -150,7 +150,8 @@ ls .git
         "Set your identity once before the first real commit: `git config --global user.name` and " +
         "`user.email` — every commit is stamped with them forever, and rewriting them later is exactly " +
         "the kind of history surgery stage 6 warns about. While you're there: `git config --global " +
-        "init.defaultBranch main` if your git is old enough to still say 'master'.",
+        "init.defaultBranch main` — every git 2.x still names the first branch 'master' unless told " +
+        "otherwise (git 3.0 is the release that switches the default to 'main').",
     },
 
     /* -------------------------------------------------------------- 1 */
@@ -254,7 +255,7 @@ git cat-file -p 5c1a83f | head -3 # the BLOB: the file's bytes. Nothing else.
 
 # Content addressing: the id IS the hash of the content
 echo 'carino' | git hash-object --stdin
-# 2c9c53a4a72a41f2c8c74ccbeff2716d5cee1af3
+# a0bc6c8875c993c622687cd025f9e5190e4fa334
 # same bytes, any machine on earth -> same id. One byte changes -> new id.
 
 # A commit hashes its tree + parents + author + message.
@@ -307,6 +308,8 @@ echo 'carino' | git hash-object --stdin
 `cat .git/refs/heads/main
 # c3f2a09d41e7b2a90cc4e6f1d88ab3c15e97f204
 # 40 hex chars + newline = 41 bytes. That file IS the branch.
+# (No such file? git may have packed it into .git/packed-refs, and newer
+#  repos can use the reftable format instead. git rev-parse main always works.)
 
 cat .git/HEAD
 # ref: refs/heads/main             <- HEAD = "which branch am I on"
@@ -331,7 +334,7 @@ git branch -D experiment           # capital D: yes, drop it anyway
 git branch -vv                     # every local branch, tip + tracking info`,
       lang: "bash",
       walkthrough: [
-        "**Read the two files first** — `refs/heads/main` holds a commit id; `HEAD` holds a branch name. All of `switch`, `branch`, `merge` and `reset` are ultimately edits to these tiny files plus a working-tree refresh. Nothing about your project is copied when you branch.",
+        "**Read the two files first** — `refs/heads/main` holds a commit id; `HEAD` holds a branch name. All of `switch`, `branch`, `merge` and `reset` are ultimately edits to these tiny files plus a working-tree refresh. (Git sometimes packs refs into one `.git/packed-refs` file, and repos created with the newer reftable format keep them in `.git/reftable/`; the idea is the same, and `git rev-parse main` prints the id either way.) Nothing about your project is copied when you branch.",
         "**Commit moves the branch, not you** — when you commit, git writes the new commit, then updates the file of whatever branch HEAD names. `main` isn't a place; it's a label that trails your work. This one sentence dissolves most branch confusion.",
         "**`switch` is the modern verb** — old tutorials say `checkout`, which also restores files and detaches heads and made a mess of itself. Use `git switch` for branches and `git restore` for files; let `checkout` retire with honor.",
         "**Detached HEAD, demystified** — HEAD pointing straight at a commit id instead of a branch name. Git's scary paragraph just means: 'commits made here have no label following them'. Look around old versions freely; the moment you want to keep new work, `switch -c name` pins a branch on it.",
@@ -340,7 +343,8 @@ git branch -vv                     # every local branch, tip + tracking info`,
       ],
       exercise:
         "All in the scratch repo:\n" +
-        "  1. cat .git/HEAD and cat .git/refs/heads/main. Write down both values.\n" +
+        "  1. cat .git/HEAD and cat .git/refs/heads/main (or git rev-parse main if that\n" +
+        "     file isn't there). Write down both values.\n" +
         "  2. git switch -c test-branch; commit once; cat both files again — which changed?\n" +
         "  3. git switch main — confirm the working tree changed back.\n" +
         "  4. git switch --detach HEAD~1; commit once; git switch main.\n" +
@@ -472,7 +476,7 @@ your tools, in escalation order:
       lang: "txt",
       walkthrough: [
         "**What a conflict actually is** — both branches edited the **same lines** since the merge base. Different files, or different regions of one file, merge silently; git only stops where an automatic choice would be a guess. Most merges in a solo repo have zero conflicts.",
-        "**Reading the markers** — between `<<<<<<< HEAD` and `=======` is **ours** (the branch you're on, the one receiving the merge); between `=======` and `>>>>>> player` is **theirs** (the branch coming in). Your job: replace the whole fenced block — markers included — with the correct final text. Sometimes that's one side, often it's a weave of both.",
+        "**Reading the markers** — between `<<<<<<< HEAD` and `=======` is **ours** (the branch you're on, the one receiving the merge); between `=======` and `>>>>>>> player` is **theirs** (the branch coming in). Your job: replace the whole fenced block — markers included — with the correct final text. Sometimes that's one side, often it's a weave of both.",
         "**The third voice** — the merge base version is what both sides diverged FROM, and seeing it usually makes the right answer obvious. `git config merge.conflictstyle zdiff3` puts it inside the markers between `|||||||` fences. Turn this on today; it's the single best conflict quality-of-life setting.",
         "**`add` means resolved** — git doesn't scan for leftover markers; staging the file is your signature that it's done. (This is also the trap: `git add .` with an unfixed file commits `<<<<<<<` into production — a Pages deploy with markers in `index.html` is a rite of passage you can skip.) `git commit` then completes the merge with a pre-written message.",
         "**Whole-file shortcuts** — `checkout --ours` / `--theirs` take one side of a file wholesale. Ideal for generated files (a built `dist/`, a lockfile) where 'weaving' is meaningless and you'll regenerate anyway.",
@@ -835,7 +839,7 @@ gh release create v1.4.0 --generate-notes    # tag -> Release page w/ changelog
 #    the repo and bytes elsewhere; for a static fleet, better: commit only
 #    final optimized assets, keep sources out of the repo.
 # 2. SUBMODULES: a repo pinned inside a repo. Powerful, and famously sharp:
-#    detached HEADs, forgotten --recurse-clones, two-step updates. For
+#    detached HEADs, forgotten --recurse-submodules, two-step updates. For
 #    sharing a navbar across the fleet, a copy script beats a submodule.`,
       lang: "bash",
       walkthrough: [
@@ -964,11 +968,11 @@ git bisect reset                            # always: return to where you starte
 `# --- HOOK: .git/hooks/pre-commit (chmod +x) -- runs before EVERY commit;
 #     nonzero exit ABORTS the commit. The fleet edition:
 #!/bin/sh
-for f in js/*.js js/courses/*.js; do
-  [ -f "$f" ] && { node --check "$f" || exit 1; }     # no broken JS on main
+for f in $(git diff --cached --name-only --diff-filter=ACM -- '*.js'); do
+  node --check "$f" || exit 1                      # no broken JS on main
 done
 if git diff --cached --name-only | grep -q '\\.html$'; then
-  git diff --cached | grep -n 'fonts.googleapis' &&
+  git diff --cached | grep -n '^+.*fonts\\.googleapis' &&
     { echo "BLOCKED: Google Fonts -- fleet self-hosts (carino-fonts.css)"; exit 1; }
 fi
 exit 0
@@ -995,13 +999,15 @@ done
 
 # --- BACKUP TRUTH: GitHub is a copy, not a policy. Mirror to a second disk:
 for r in ~/Github/*/; do
-  n=$(basename "$r")
-  [ -d "$r/.git" ] && git clone --mirror "$r" "/mnt/backup/git/$n.git" 2>/dev/null \\
-    || git -C "/mnt/backup/git/$n.git" remote update
+  [ -d "$r/.git" ] || continue                 # skip folders that aren't repos
+  m="/mnt/backup/git/$(basename "$r").git"
+  if [ -d "$m" ]; then git -C "$m" remote update   # mirror exists: refresh it
+  else git clone --mirror "$r" "$m"                # first run: create it
+  fi
 done                                           # cron it weekly. Full history, x2.`,
       lang: "bash",
       walkthrough: [
-        "**Hooks are git's event system** — executable scripts in `.git/hooks/` that git runs at named moments; `pre-commit` fires before the commit exists, and a nonzero exit cancels it. No framework needed: any script, any language, `chmod +x`. The demo hook encodes two real fleet rules — JS must parse, and no Google Fonts sneaks past the self-hosting convention.",
+        "**Hooks are git's event system** — executable scripts in `.git/hooks/` that git runs at named moments; `pre-commit` fires before the commit exists, and a nonzero exit cancels it. No framework needed: any script, any language, `chmod +x`. The demo hook encodes two real fleet rules — every staged `.js` file must parse, and no staged line may add Google Fonts past the self-hosting convention. (`git diff --cached --name-only` is the list of staged files; `node --check` reads the copy on disk, which matches what you're committing unless you staged only part of the file with `add -p`.)",
         "**Why pre-commit beats CI for a Pages fleet** — CI (stage 9) catches problems after push, but a branch-deployed `main` means push IS deploy. The hook moves the gate to the earliest possible moment: the broken commit never exists, so it can never deploy. Use both — hook for speed, CI as the backstop the hook can't be (hooks aren't in the repo and can be bypassed).",
         "**`core.hooksPath` scales it** — hooks live in `.git/`, which doesn't clone or push, so twelve repos would mean twelve hand-copied hooks drifting apart. One global hooks directory = one file to maintain, enforced everywhere. (The popular `pre-commit` Python framework solves the same problem with a per-repo config file — worth a namecheck if your hooks outgrow one script.)",
         "**Aliases make the right thing the short thing** — `st`, `lg`, `amend`, `undo`: each encodes a course lesson as the path of least resistance. Your `~/.gitconfig` — identity, `pull.rebase`, `rebase.autostash`, `rerere.enabled`, `conflictstyle zdiff3`, hooksPath, aliases — is now a policy document; keep a copy in a dotfiles repo so a new machine inherits the whole discipline in one file.",

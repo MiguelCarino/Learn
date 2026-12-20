@@ -28,6 +28,13 @@
   const STATUSES = [["active", "Active"], ["inactive", "Inactive"], ["decommissioned", "Decommissioned"]];
   const STATUS_LABEL = { active: "Active", inactive: "Inactive", decommissioned: "Decommissioned" };
   const QUIZ_KEY = "gnu-atlas-quiz";
+  // UI chrome goes through the site dictionary (i18n.js, keyed by the English
+  // string); package names, summaries and commands stay English
+  const tt = (s) => (typeof window.t === "function" ? window.t(s) : s);
+  const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+  const tf = (s, vars) => fill(tt(s), vars);
+  const catLabel = (k) => tt(CAT_LABEL[k] || "");
+  const statusLabel = (k) => tt(STATUS_LABEL[k] || "");
   const SVGNS = "http://www.w3.org/2000/svg";
 
   /* ---------- small helpers ---------- */
@@ -226,7 +233,7 @@
     if (btn) {
       const was = btn.dataset.label || btn.textContent;
       btn.dataset.label = was;
-      btn.textContent = ok ? "copied" : "select & copy";
+      btn.textContent = tt(ok ? "copied" : "select & copy");
       setTimeout(() => { btn.textContent = was; }, 1400);
     }
     return ok;
@@ -265,42 +272,41 @@
     host.innerHTML = `
       <div class="ga" id="${me}">
         <div class="ga-head">
-          <p class="ga-count"><b data-r="total">${E.length}</b> GNU packages · <b data-r="tryn">${tryable.size}</b> you can try here</p>
-          <div class="ga-views" role="group" aria-label="View">
-            <button type="button" class="ga-btn ga-view" data-view="grid" aria-pressed="true">Grid</button>
-            <button type="button" class="ga-btn ga-view" data-view="map" aria-pressed="false">Constellation</button>
-            <button type="button" class="ga-btn ga-view" data-view="quiz" aria-pressed="false">Quiz me</button>
-            <button type="button" class="ga-btn" data-act="random">Random package</button>
+          <p class="ga-count">${fill(esc(tt("{total} GNU packages · {try} you can try here")), { total: `<b data-r="total">${E.length}</b>`, try: `<b data-r="tryn">${tryable.size}</b>` })}</p>
+          <div class="ga-views" role="group" aria-label="${esc(tt("View"))}">
+            <button type="button" class="ga-btn ga-view" data-view="grid" aria-pressed="true">${esc(tt("Grid"))}</button>
+            <button type="button" class="ga-btn ga-view" data-view="map" aria-pressed="false">${esc(tt("Constellation"))}</button>
+            <button type="button" class="ga-btn ga-view" data-view="quiz" aria-pressed="false">${esc(tt("Quiz me"))}</button>
+            <button type="button" class="ga-btn" data-act="random">${esc(tt("Random package"))}</button>
           </div>
         </div>
         <div class="ga-tools">
           <label class="ga-search">
-            <span class="ga-sr">Search packages</span>
+            <span class="ga-sr">${esc(tt("Search packages"))}</span>
             <input type="search" data-r="q" autocomplete="off" spellcheck="false"
-              placeholder="Search ${E.length} packages: name, command, keyword">
+              placeholder="${esc(tf("Search {n} packages: name, command, keyword", { n: E.length }))}">
           </label>
-          <div class="ga-seg" role="group" aria-label="Status" data-r="status"></div>
+          <div class="ga-seg" role="group" aria-label="${esc(tt("Status"))}" data-r="status"></div>
           <label class="ga-switch">
             <input type="checkbox" data-r="tryonly">
             <span class="ga-switch-ui" aria-hidden="true"></span>
-            <span>Has a command I can try</span>
+            <span>${esc(tt("Has a command I can try"))}</span>
           </label>
         </div>
-        <div class="ga-cats" role="group" aria-label="Category" data-r="cats"></div>
+        <div class="ga-cats" role="group" aria-label="${esc(tt("Category"))}" data-r="cats"></div>
         <div class="ga-bar">
           <p class="ga-status" data-r="say" aria-live="polite"></p>
-          <button type="button" class="ga-link" data-act="clear" hidden>Clear filters</button>
+          <button type="button" class="ga-link" data-act="clear" hidden>${esc(tt("Clear filters"))}</button>
         </div>
         <div class="ga-pane" data-pane="grid">
-          <ul class="ga-grid" data-r="grid" aria-label="GNU packages. Arrow keys move between tiles, Enter opens one."></ul>
+          <ul class="ga-grid" data-r="grid" aria-label="${esc(tt("GNU packages. Arrow keys move between tiles, Enter opens one."))}"></ul>
           <div class="ga-empty" data-r="empty" hidden>
-            <p>No package matches these filters.</p>
-            <button type="button" class="ga-btn" data-act="clear">Clear filters</button>
+            <p>${esc(tt("No package matches these filters."))}</p>
+            <button type="button" class="ga-btn" data-act="clear">${esc(tt("Clear filters"))}</button>
           </div>
         </div>
         <div class="ga-pane" data-pane="map" hidden>
-          <p class="ga-hint">Each dot is a package, grouped by category; faint lines join related packages.
-            Packages outside your filters fade out. Hover or focus a dot to see its name; arrow keys move, Enter opens.</p>
+          <p class="ga-hint">${esc(tt("Each dot is a package, grouped by category; faint lines join related packages. Packages outside your filters fade out. Hover or focus a dot to see its name; arrow keys move, Enter opens."))}</p>
           <div class="ga-map" data-r="map"></div>
         </div>
         <div class="ga-pane" data-pane="quiz" hidden>
@@ -329,9 +335,9 @@
     drawer.hidden = true;
     drawer.innerHTML = `
       <div class="ga-d-top">
-        <button type="button" class="ga-btn ga-d-back" data-act="back" hidden>← Back</button>
+        <button type="button" class="ga-btn ga-d-back" data-act="back" hidden>← ${esc(tt("Back"))}</button>
         <span class="ga-d-gap"></span>
-        <button type="button" class="ga-btn ga-d-x" data-act="close" aria-label="Close details">✕</button>
+        <button type="button" class="ga-btn ga-d-x" data-act="close" aria-label="${esc(tt("Close details"))}">✕</button>
       </div>
       <div class="ga-d-body" data-r="dbody"></div>`;
     document.body.appendChild(scrim);
@@ -370,16 +376,16 @@
       });
       const present = CATS.filter(([k]) => E.some((e) => e.cat === k));
       $('[data-r="cats"]').innerHTML =
-        `<button type="button" class="ga-chip" data-cat="" aria-pressed="${!state.cat}">All <span class="ga-n">${catAll}</span></button>` +
-        present.map(([k, label]) => {
+        `<button type="button" class="ga-chip" data-cat="" aria-pressed="${!state.cat}">${esc(tt("All"))} <span class="ga-n">${catAll}</span></button>` +
+        present.map(([k]) => {
           const n = catCount[k] || 0;
           return `<button type="button" class="ga-chip${n ? "" : " is-zero"}" data-cat="${k}" aria-pressed="${state.cat === k}" style="--c:${catVar(k)}">` +
-            `<span class="ga-dot" aria-hidden="true"></span>${esc(label)} <span class="ga-n">${n}</span></button>`;
+            `<span class="ga-dot" aria-hidden="true"></span>${esc(catLabel(k))} <span class="ga-n">${n}</span></button>`;
         }).join("");
       $('[data-r="status"]').innerHTML =
-        `<button type="button" class="ga-seg-b" data-status="" aria-pressed="${!state.status}">All <span class="ga-n">${stAll}</span></button>` +
-        STATUSES.map(([k, label]) =>
-          `<button type="button" class="ga-seg-b" data-status="${k}" aria-pressed="${state.status === k}">${label} <span class="ga-n">${stCount[k]}</span></button>`).join("");
+        `<button type="button" class="ga-seg-b" data-status="" aria-pressed="${!state.status}">${esc(tt("All"))} <span class="ga-n">${stAll}</span></button>` +
+        STATUSES.map(([k]) =>
+          `<button type="button" class="ga-seg-b" data-status="${k}" aria-pressed="${state.status === k}">${esc(statusLabel(k))} <span class="ga-n">${stCount[k]}</span></button>`).join("");
     }
 
     function tileHtml(e, toks, active) {
@@ -387,9 +393,9 @@
       const cmds = e.cmds.slice(0, 4);
       return `<li class="ga-cell"><button type="button" class="ga-tile" data-id="${esc(e.id)}" tabindex="${active ? 0 : -1}"
           style="--c:${catVar(e.cat)}" aria-labelledby="${me}-n-${esc(e.id)}" aria-describedby="${me}-s-${esc(e.id)}">
-        <span class="ga-tile-top"><span class="ga-dot" aria-hidden="true"></span><span class="ga-tile-cat">${esc(CAT_LABEL[e.cat])}</span>
-          ${e.status !== "active" ? `<span class="ga-flag ga-flag-${e.status}">${esc(STATUS_LABEL[e.status])}</span>` : ""}
-          ${tries ? '<span class="ga-flag ga-flag-try" title="You can run it in the terminal on this page">▶ try</span>' : ""}</span>
+        <span class="ga-tile-top"><span class="ga-dot" aria-hidden="true"></span><span class="ga-tile-cat">${esc(catLabel(e.cat))}</span>
+          ${e.status !== "active" ? `<span class="ga-flag ga-flag-${e.status}">${esc(statusLabel(e.status))}</span>` : ""}
+          ${tries ? `<span class="ga-flag ga-flag-try" title="${esc(tt("You can run it in the terminal on this page"))}">▶ ${esc(tt("try"))}</span>` : ""}</span>
         <span class="ga-tile-name" id="${me}-n-${esc(e.id)}">${highlight(e.name, toks)}</span>
         <span class="ga-tile-sum" id="${me}-s-${esc(e.id)}">${highlightCode(e.summary, toks)}</span>
         ${cmds.length ? `<span class="ga-tile-cmds">${cmds.map((c) => `<code>${highlight(c, toks)}</code>`).join(" ")}${e.cmds.length > 4 ? ` <span>+${e.cmds.length - 4}</span>` : ""}</span>` : ""}
@@ -405,8 +411,8 @@
     function paintSay() {
       const n = shown.length;
       sayEl.textContent = anyFilter()
-        ? `${n} of ${E.length} package${E.length === 1 ? "" : "s"} match`
-        : `All ${E.length} packages, A to Z`;
+        ? tf(E.length === 1 ? "{n} of {total} package match" : "{n} of {total} packages match", { n, total: E.length })
+        : tf("All {total} packages, A to Z", { total: E.length });
       host.querySelectorAll('[data-act="clear"]').forEach((b, i) => { if (i === 0) b.hidden = !anyFilter(); });
     }
 
@@ -518,7 +524,7 @@
        ================================================================= */
     function cmdRow(prefix, line, extra) {
       return `<div class="ga-cmdline"><span class="ga-prompt" aria-hidden="true">${prefix}</span><code>${esc(line)}</code>` +
-        `<button type="button" class="ga-copy" data-copy="${esc(line)}" aria-label="Copy: ${esc(line)}">copy</button>${extra || ""}</div>`;
+        `<button type="button" class="ga-copy" data-copy="${esc(line)}" aria-label="${esc(tt("Copy:"))} ${esc(line)}">${esc(tt("copy"))}</button>${extra || ""}</div>`;
     }
 
     function detailHtml(e) {
@@ -526,17 +532,17 @@
       const st = e.stage != null ? stageTitle(e.stage) : "";
       const rel = e.related.map((id) => byId.get(id)).filter((x) => x && x.id !== e.id);
       const facts = [];
-      if (e.lang.length) facts.push(["Written in", esc(e.lang.join(", "))]);
-      if (e.since) facts.push(["First release", esc(e.since)]);
-      facts.push(["Status", `<span class="ga-flag ga-flag-${e.status}">${esc(STATUS_LABEL[e.status])}</span>`]);
-      if (e.tags.length) facts.push(["Keywords", e.tags.map((t) => `<span class="ga-tag">${esc(t)}</span>`).join(" ")]);
+      if (e.lang.length) facts.push([tt("Written in"), esc(e.lang.join(", "))]);
+      if (e.since) facts.push([tt("First release"), esc(e.since)]);
+      facts.push([tt("Status"), `<span class="ga-flag ga-flag-${e.status}">${esc(statusLabel(e.status))}</span>`]);
+      if (e.tags.length) facts.push([tt("Keywords"), e.tags.map((t) => `<span class="ga-tag">${esc(t)}</span>`).join(" ")]);
       let tryBlock = "";
       if (e.try) {
-        tryBlock = `<section class="ga-d-sec"><h4 class="ga-h">Try it</h4>` +
+        tryBlock = `<section class="ga-d-sec"><h4 class="ga-h">${esc(tt("Try it"))}</h4>` +
           (tries
             ? `<div class="ga-cmdline"><span class="ga-prompt" aria-hidden="true">$</span><code>${esc(e.try)}</code></div>
-               <button type="button" class="ga-btn ga-primary" data-act="try">▶ Run it in the terminal on this page</button>`
-            : cmdRow("$", e.try) + `<p class="ga-note">The terminal on this page does not have <code>${esc(firstWord(e.try))}</code>. Copy the line and run it on a GNU/Linux system with the package installed.</p>`) +
+               <button type="button" class="ga-btn ga-primary" data-act="try">▶ ${esc(tt("Run it in the terminal on this page"))}</button>`
+            : cmdRow("$", e.try) + `<p class="ga-note">${fill(esc(tt("The terminal on this page does not have {cmd}. Copy the line and run it on a GNU/Linux system with the package installed.")), { cmd: `<code>${esc(firstWord(e.try))}</code>` })}</p>`) +
           `</section>`;
       }
       const inst = [];
@@ -544,23 +550,23 @@
       if (e.brew) inst.push(cmdRow("macOS", "brew install " + e.brew));
       return `
         <div class="ga-d-kicker" style="--c:${catVar(e.cat)}"><span class="ga-dot" aria-hidden="true"></span>
-          <button type="button" class="ga-link" data-act="filtercat" data-c="${esc(e.cat)}">${esc(CAT_LABEL[e.cat])}</button>
+          <button type="button" class="ga-link" data-act="filtercat" data-c="${esc(e.cat)}">${esc(catLabel(e.cat))}</button>
           <span class="ga-d-id"><code>${esc(e.id)}</code></span></div>
         <h3 class="ga-d-title" id="${me}-dt">${esc(e.name)}</h3>
         ${e.summary ? `<p class="ga-d-sum">${inlineCode(e.summary)}</p>` : ""}
         ${e.about ? `<p class="ga-d-about">${inlineCode(e.about)}</p>` : ""}
-        ${e.cmds.length ? `<section class="ga-d-sec"><h4 class="ga-h">Commands it installs</h4><div class="ga-chips">${
-          e.cmds.map((c) => `<code class="ga-cmd${shellHas(c) ? " is-live" : ""}"${shellHas(c) ? ' title="In the terminal on this page"' : ""}>${esc(c)}</code>`).join("")}</div></section>` : ""}
+        ${e.cmds.length ? `<section class="ga-d-sec"><h4 class="ga-h">${esc(tt("Commands it installs"))}</h4><div class="ga-chips">${
+          e.cmds.map((c) => `<code class="ga-cmd${shellHas(c) ? " is-live" : ""}"${shellHas(c) ? ` title="${esc(tt("In the terminal on this page"))}"` : ""}>${esc(c)}</code>`).join("")}</div></section>` : ""}
         ${tryBlock}
-        ${e.example ? `<section class="ga-d-sec"><h4 class="ga-h">Example</h4><pre class="ga-code"><code>${esc(e.example)}</code></pre></section>` : ""}
+        ${e.example ? `<section class="ga-d-sec"><h4 class="ga-h">${esc(tt("Example"))}</h4><pre class="ga-code"><code>${esc(e.example)}</code></pre></section>` : ""}
         ${e.stage != null ? `<section class="ga-d-sec"><a class="ga-stage" href="#gnu/stage-${esc(e.stage)}" data-act="stage">
-            <span class="ga-stage-n">${esc(e.stage)}</span><span>Taught in stage ${esc(e.stage)}${st ? `: <b>${esc(st)}</b>` : ""}</span></a></section>` : ""}
-        <section class="ga-d-sec"><h4 class="ga-h">Install</h4>${inst.length ? inst.join("")
-          : '<p class="ga-note">No Fedora or Homebrew package is listed for it here; the project page has the source.</p>'}</section>
-        ${rel.length ? `<section class="ga-d-sec"><h4 class="ga-h">Related packages</h4><div class="ga-chips">${
+            <span class="ga-stage-n">${esc(e.stage)}</span><span>${esc(tf("Taught in stage {n}", { n: e.stage }))}${st ? `: <b>${esc(st)}</b>` : ""}</span></a></section>` : ""}
+        <section class="ga-d-sec"><h4 class="ga-h">${esc(tt("Install"))}</h4>${inst.length ? inst.join("")
+          : `<p class="ga-note">${esc(tt("No Fedora or Homebrew package is listed for it here; the project page has the source."))}</p>`}</section>
+        ${rel.length ? `<section class="ga-d-sec"><h4 class="ga-h">${esc(tt("Related packages"))}</h4><div class="ga-chips">${
           rel.map((r) => `<button type="button" class="ga-chip" data-rel="${esc(r.id)}" style="--c:${catVar(r.cat)}"><span class="ga-dot" aria-hidden="true"></span>${esc(r.name)}</button>`).join("")}</div></section>` : ""}
         <dl class="ga-facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-        <p class="ga-d-out"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.name)} on gnu.org <span aria-hidden="true">↗</span></a></p>`;
+        <p class="ga-d-out"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(tf("{name} on gnu.org", { name: e.name }))} <span aria-hidden="true">↗</span></a></p>`;
     }
 
     /** backticks in plain text become <code>; everything else is escaped */
@@ -658,7 +664,7 @@
       const narrow = w < 620;
       if (map && map.narrow === narrow) { paintMapFilter(); return; }
       const groups = CATS.map(([k, label]) => ({ k, label, items: E.filter((e) => e.cat === k) })).filter((g) => g.items.length);
-      if (!groups.length) { wrap.innerHTML = '<p class="ga-note">No packages loaded.</p>'; return; }
+      if (!groups.length) { wrap.innerHTML = `<p class="ga-note">${esc(tt("No packages loaded."))}</p>`; return; }
       const L = layoutClusters(groups, narrow);
       const pos = new Map(L.dots.map((d) => [d.e.id, d]));
       const seenPair = new Set();
@@ -673,13 +679,13 @@
       const labels = L.clusters.map((c) => `
         <g class="ga-m-cl" style="--c:${catVar(c.g.k)}">
           <circle class="ga-m-halo" cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${(c.r + 4).toFixed(1)}"></circle>
-          <text class="ga-m-label" x="${c.x.toFixed(1)}" y="${(c.y - c.r - 9).toFixed(1)}" text-anchor="middle">${esc(c.g.label)} <tspan class="ga-m-n">${c.g.items.length}</tspan></text>
+          <text class="ga-m-label" x="${c.x.toFixed(1)}" y="${(c.y - c.r - 9).toFixed(1)}" text-anchor="middle">${esc(tt(c.g.label))} <tspan class="ga-m-n">${c.g.items.length}</tspan></text>
         </g>`).join("");
       const dots = L.dots.map((d) => `<circle class="ga-m-dot" data-id="${esc(d.e.id)}" cx="${d.x.toFixed(1)}" cy="${d.y.toFixed(1)}" r="3.6"
-          style="--c:${catVar(d.e.cat)}" tabindex="-1" role="button" aria-label="${esc(d.e.name)}, ${esc(CAT_LABEL[d.e.cat])}"></circle>`).join("");
+          style="--c:${catVar(d.e.cat)}" tabindex="-1" role="button" aria-label="${esc(d.e.name)}, ${esc(catLabel(d.e.cat))}"></circle>`).join("");
       wrap.innerHTML = `
         <svg class="ga-svg${narrow ? " is-narrow" : ""}" viewBox="${b.x.toFixed(1)} ${b.y.toFixed(1)} ${b.w.toFixed(1)} ${b.h.toFixed(1)}"
-          role="group" aria-label="Constellation of ${E.length} GNU packages in ${groups.length} categories" preserveAspectRatio="xMidYMid meet">
+          role="group" aria-label="${esc(tf("Constellation of {n} GNU packages in {groups} categories", { n: E.length, groups: groups.length }))}" preserveAspectRatio="xMidYMid meet">
           <g aria-hidden="true">${labels}</g>
           <path class="ga-m-links" d="${lines}" aria-hidden="true"></path>
           <path class="ga-m-hot" d="" aria-hidden="true"></path>
@@ -838,8 +844,8 @@
       if (!n) return;
       const pool = quizPool();
       n.textContent = shown.length >= 4 && anyFilter()
-        ? `Questions come from the ${pool.length} packages your filters show.`
-        : `Questions come from all ${pool.length} packages. Narrow them with the filters above.`;
+        ? tf("Questions come from the {n} packages your filters show.", { n: pool.length })
+        : tf("Questions come from all {n} packages. Narrow them with the filters above.", { n: pool.length });
     }
     function shuffle(a) {
       for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
@@ -848,7 +854,7 @@
     function quizNext() {
       const pool = quizPool();
       const all = E.filter((e) => e.summary);
-      if (all.length < 4) { quizEl.innerHTML = '<p class="ga-note">The quiz needs at least four packages.</p>'; return; }
+      if (all.length < 4) { quizEl.innerHTML = `<p class="ga-note">${esc(tt("The quiz needs at least four packages."))}</p>`; return; }
       let cands = pool.filter((e) => quiz.recent.indexOf(e.id) < 0);
       if (!cands.length) cands = pool.length ? pool : all;
       const cur = cands[Math.floor(Math.random() * cands.length)];
@@ -867,14 +873,15 @@
     }
     function scoreText() {
       const s = quiz.score;
-      return `<b>${s.right}</b> right of <b>${s.total}</b> · streak <b>${s.streak}</b> · best streak <b>${s.best}</b>`;
+      return fill(esc(tt("{right} right of {total} · streak {streak} · best streak {best}")),
+        { right: `<b>${s.right}</b>`, total: `<b>${s.total}</b>`, streak: `<b>${s.streak}</b>`, best: `<b>${s.best}</b>` });
     }
     function paintQuiz() {
       const e = quiz.cur;
       quizEl.innerHTML = `
         <div class="ga-q-top"><p class="ga-q-score" data-r="qscore">${scoreText()}</p>
-          <button type="button" class="ga-link" data-q="reset">Reset score</button></div>
-        <p class="ga-q-ask" id="${me}-qa">Which GNU package is this?</p>
+          <button type="button" class="ga-link" data-q="reset">${esc(tt("Reset score"))}</button></div>
+        <p class="ga-q-ask" id="${me}-qa">${esc(tt("Which GNU package is this?"))}</p>
         <blockquote class="ga-q-sum">${esc(maskSummary(e))}</blockquote>
         <div class="ga-q-opts" role="group" aria-labelledby="${me}-qa">
           ${quiz.opts.map((o, i) => `<button type="button" class="ga-q-opt" data-q="pick" data-id="${esc(o.id)}" style="--c:${catVar(o.cat)}">
@@ -882,7 +889,7 @@
         </div>
         <div class="ga-q-fb" data-r="qfb" aria-live="polite"></div>
         <div class="ga-q-next">
-          <button type="button" class="ga-btn ga-primary" data-q="next">${quiz.answered ? "Next question" : "Skip"}</button>
+          <button type="button" class="ga-btn ga-primary" data-q="next">${esc(tt(quiz.answered ? "Next question" : "Skip"))}</button>
           <span class="ga-q-pool" data-r="qpool"></span>
         </div>`;
       quizPoolNote();
@@ -902,11 +909,11 @@
       });
       const e = quiz.cur;
       quizEl.querySelector('[data-r="qfb"]').innerHTML =
-        `<p class="${ok ? "ga-ok" : "ga-bad"}">${ok ? "Right." : "Not this time."} It is <b>${esc(e.name)}</b>${e.cmds.length ? " (" + e.cmds.slice(0, 3).map((c) => `<code>${esc(c)}</code>`).join(", ") + ")" : ""}.</p>
-         <button type="button" class="ga-link" data-q="open" data-id="${esc(e.id)}">Open ${esc(e.name)}</button>`;
+        `<p class="${ok ? "ga-ok" : "ga-bad"}">${esc(tt(ok ? "Right." : "Not this time."))} ${fill(esc(tt("It is {name}.")), { name: `<b>${esc(e.name)}</b>${e.cmds.length ? " (" + e.cmds.slice(0, 3).map((c) => `<code>${esc(c)}</code>`).join(", ") + ")" : ""}` })}</p>
+         <button type="button" class="ga-link" data-q="open" data-id="${esc(e.id)}">${esc(tf("Open {name}", { name: e.name }))}</button>`;
       quizEl.querySelector('[data-r="qscore"]').innerHTML = scoreText();
       const next = quizEl.querySelector('[data-q="next"]');
-      next.textContent = "Next question";
+      next.textContent = tt("Next question");
       next.focus();
     }
     quizEl.addEventListener("click", (ev) => {

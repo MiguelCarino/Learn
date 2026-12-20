@@ -58,7 +58,8 @@ window.COURSES["pcarch"] = {
       head: ["link", "throughput (each direction)"],
       rows: [
         ["PCIe 3.0 x4",        "~4 GB/s — the classic NVMe slot"],
-        ["PCIe 4.0 x4",        "~8 GB/s — current NVMe"],
+        ["PCIe 4.0 x4",        "~8 GB/s — most NVMe drives"],
+        ["PCIe 5.0 x4",        "~16 GB/s — gen5 NVMe, now mainstream"],
         ["PCIe 4.0 x16",       "~32 GB/s — the GPU slot"],
         ["PCIe 5.0 x16",       "~64 GB/s"],
         ["SATA III",           "0.6 GB/s ceiling — every SATA SSD parks against it"],
@@ -66,7 +67,7 @@ window.COURSES["pcarch"] = {
         ["DDR5-5600, 1 channel", "44.8 GB/s — two sticks = two channels = double"],
         ["USB 2.0",            "480 Mb/s (~40 MB/s real)"],
         ["USB 3.2 Gen 2",      "10 Gb/s (~1 GB/s)"],
-        ["USB4 / Thunderbolt", "40 Gb/s"],
+        ["USB4 / Thunderbolt 4", "40 Gb/s (USB4 v2 / Thunderbolt 5: 80 Gb/s)"],
         ["1 GbE / 10 GbE",     "~118 MB/s / ~1.2 GB/s"],
       ],
       foot: "PCIe roughly **doubles per lane each generation**: 3.0 ≈ 1, 4.0 ≈ 2, 5.0 ≈ 4 GB/s per lane. Multiply by lane count and you can size any link in your head.",
@@ -135,7 +136,7 @@ window.COURSES["pcarch"] = {
    +---------+           |  (x16)    |       |   (x4)     |
                          +-----------+       +------------+
                                |
-                     DMI link  |   (a PCIe-x4-ish umbilical)
+                     DMI link  |   (a PCIe x4-x8 umbilical)
                 +--------------+--------------+
                 |         CHIPSET (PCH)       |
                 |  SATA · USB · LAN · audio   |
@@ -153,7 +154,7 @@ window.COURSES["pcarch"] = {
         "**Von Neumann's move** was storing the program in the same memory as the data. That single decision defines the machine: the CPU spends its life fetching instructions and operands out of memory, and the whole hierarchy of caches and buses exists because memory can't keep up with the loop.",
         "**The CPU** is no longer just cores. The memory controller and the PCIe **root complex** moved onto the CPU die years ago (the old 'northbridge' chip is gone), so RAM, the GPU and your NVMe drive talk to the CPU **directly** — that's why those three links are drawn straight into it.",
         "**RAM** hangs off the CPU on dedicated DDR channels. It is the working memory: byte-addressable, fast-ish, and completely amnesiac at power-off. Stage 2 is all about it.",
-        "**The chipset** (Intel says PCH, AMD just says chipset) is the CPU's secretary: SATA ports, most USB, onboard ethernet and audio, plus extra PCIe lanes for lesser slots — all funneled through one **DMI link** back to the CPU. Everything below the chipset shares that one umbilical.",
+        "**The chipset** (Intel says PCH, AMD just says chipset) is the CPU's secretary: SATA ports, most USB, onboard ethernet and audio, plus extra PCIe lanes for lesser slots — all funneled through one **DMI link** back to the CPU (DMI is Intel's name; on AMD it's a plain PCIe link). Everything below the chipset shares that one umbilical.",
         "**A bus is just a shared road with rules**: address, data, and an agreement about who talks when. PCIe, DDR, SATA, USB — different roads, different speed limits (there's a reference card with the numbers), same idea.",
         "First command of the course: `lscpu`. Model name, socket count, cores, threads, cache sizes — the CPU box of this diagram, in text. `lstopo` (package **hwloc**) will literally draw the whole diagram for your machine.",
         "This course deliberately stops above the instruction set: **what** the CPU executes — registers, mov, jmp, the stack — is the Assembly module's territory. Here we care about the metal that feeds it.",
@@ -217,7 +218,7 @@ cpupower frequency-info | grep -A1 'hardware limits'
 #   one RAM trip = ~350 cycles the core could have spent computing`,
       lang: "bash",
       walkthrough: [
-        "**Core vs thread**: a core is real hardware — ALUs, its own L1/L2. SMT (Intel's Hyper-Threading) gives one core **two register sets**, so when thread A stalls on memory, thread B uses the idle execution units. Worth maybe 20–30% on mixed workloads, roughly nothing when the core is already saturated — which is why 6c/12t is not 12 cores.",
+        "**Core vs thread**: a core is real hardware — ALUs, its own L1/L2. SMT (Intel's Hyper-Threading) gives one core **two register sets**, so when thread A stalls on memory, thread B uses the idle execution units. Worth maybe 20–30% on mixed workloads, roughly nothing when the core is already saturated — which is why 6c/12t is not 12 cores. Intel's newest chips (Lunar Lake, Arrow Lake) dropped Hyper-Threading altogether, so there cores = threads.",
         "**Frequency & boost**: 'base' is the guaranteed all-core floor, 'boost' an opportunistic sprint the CPU sustains only while power and temperature allow. That's why frequency is a live negotiation (watch it move) and why cooling is a performance part — stage 6 closes that loop.",
         "**The cache hierarchy** is concentric rings of SRAM: tiny-and-instant L1 (split into data and instruction, per core), bigger L2 (per core), big-and-shared L3. Each level is roughly 4–10× larger and slower than the one inside it.",
         "**Why misses dominate**: at 4 GHz a cycle is 0.25 ns, and a RAM round-trip is ~90 ns — about **350 cycles of silence**. A program whose data fits in cache can beat an 'identical' one that misses constantly by 10× or more. The headline lab above turns these numbers into seconds and days — go click through it.",
@@ -243,7 +244,7 @@ cpupower frequency-info | grep -A1 'hardware limits'
       ],
       note:
         "The Assembly module shows these same mechanics from the software side — registers, the " +
-        "stack, `cmp`/`je` driving the pipeline's guesses. If you've done it, reread its stage 0 " +
+        "stack, `cmp`/`je` driving the pipeline's guesses. If you've done it, reread its stage 1 " +
         "after this one: the fetch–execute loop and the cache hierarchy are two halves of one story.",
     },
 
@@ -272,7 +273,7 @@ sudo dmidecode -t memory | grep -E 'Size|Locator|Speed|Total Width'
 #  Size: 16 GB   Locator: DIMM_A1   Speed: 3200 MT/s   Total Width: 64 bits
 #  Size: 16 GB   Locator: DIMM_B1   Speed: 3200 MT/s   Total Width: 64 bits
 # Two sticks in A1+B1 -> dual channel = double bandwidth.
-# Total Width 72 bits (64 data + 8 check) would mean ECC.
+# Total Width 72 bits (DDR4) or 80 bits (DDR5) would mean ECC.
 
 # Virtual memory at a glance:
 grep -E 'MemAvailable|SwapTotal|Dirty|Mapped' /proc/meminfo
@@ -285,7 +286,7 @@ sudo dmesg | grep -i 'out of memory'
         "**A DRAM bit is a leaky capacitor** — charged = 1, and it self-discharges, so every cell is re-read and re-written thousands of times a second (**refresh**). That's the D in DRAM and the reason it's dense and cheap but ~100× slower than the SRAM in your caches, which holds state with six transistors and no refresh.",
         "**Channels**: the memory controller has independent 64-bit channels, and two sticks in the right slots (usually A2+B2 — read the board manual) serve them in parallel. One stick literally halves memory bandwidth; it is the most common self-inflicted wound in budget builds.",
         "**DDR generations & timings**: DDR4-3200 means 3200 **MT/s** (transfers, not MHz — DDR is double data rate). CAS latency (CL) counts cycles to first data. The dirty secret: true latency in nanoseconds has hovered near ~10 ns for twenty years — generations buy **bandwidth**, not lower latency, which is why the cache lessons of stage 1 never expire.",
-        "**ECC** adds 8 check bits per 64 (Total Width: 72 bits) and corrects single-bit flips — which cosmic rays and marginal cells genuinely cause. Desktops shrug errors off as mystery crashes; a long-uptime server quietly corrupting an archive is worse. That's why stage 9 specs ECC for the PACS box.",
+        "**ECC** adds check bits — 8 per 64 on DDR4 (Total Width: 72 bits); DDR5 splits each stick into two 32-bit channels with 8 each (Total Width: 80 bits) — and corrects single-bit flips — which cosmic rays and marginal cells genuinely cause. Desktops shrug errors off as mystery crashes; a long-uptime server quietly corrupting an archive is worse. That's why stage 9 specs ECC for the PACS box.",
         "**Virtual memory**: every process sees a private, flat address space; **page tables** translate each 4 KB page to wherever it really lives (RAM, or disk if swapped), with the TLB caching translations. This is isolation, swap, and memory-mapped files, all from one mechanism — intuition level is enough here.",
         "**Reading `free`**: `buff/cache` is the page cache — recently-read files kept in otherwise-idle RAM. It's reclaimable, so **available** ≈ free + droppable cache is the real headroom. Alarm at low `available`, never at low `free`.",
         "**The OOM killer**: when RAM and swap are truly exhausted, the kernel scores every process and kills the worst offender rather than deadlock the machine. The verdict lands in `dmesg` — if a process 'just vanished', that's the first place to look.",
@@ -322,26 +323,27 @@ sudo dmesg | grep -i 'out of memory'
         "shows you that tree exactly. Learn lanes and generations and you can do link bandwidth " +
         "math in your head, spot a GPU negotiated down to x4, and explain why three NVMe drives " +
         "behind the chipset fight over one uplink. This is the stage that makes spec sheets honest.",
-      concepts: ["PCIe lanes & generations", "root complex", "link negotiation", "DMI uplink", "M.2 lane sharing", "USB tree & speeds", "lspci addressing"],
+      concepts: ["PCIe lanes & generations", "root complex", "link negotiation", "chipset uplink (DMI)", "M.2 lane sharing", "USB tree & speeds", "lspci addressing"],
       code:
 `# Every device, as the tree it really is:
 lspci -tv
 # -[0000:00]-+-00.0  Root Complex
 #            +-01.1-[01]----00.0  Samsung NVMe SSD     <- x4 straight to the CPU
-#            +-03.1-[03]----00.0  NVIDIA RTX 4060      <- x16 straight to the CPU
+#            +-03.1-[03]----00.0  NVIDIA RTX 5060      <- x8 straight to the CPU
 #            \\-02.1-[02-07]--+-00.0 SATA controller    <- everything from here
 #                            +-00.1 USB controller        down lives BEHIND
 #                            \\-00.2 Ethernet              the chipset uplink
 
 # How wide and how fast is a link REALLY running?
 sudo lspci -vv -s 03:00.0 | grep -E 'LnkCap|LnkSta'
-#  LnkCap: Speed 16GT/s, Width x16     <- what it CAN do (PCIe 4.0)
-#  LnkSta: Speed 16GT/s, Width x16     <- what it negotiated right now
+#  LnkCap: Speed 32GT/s, Width x8      <- what it CAN do (PCIe 5.0)
+#  LnkSta: Speed 32GT/s, Width x8      <- what it negotiated right now
 # (LnkSta at 2.5GT/s while idle is power saving, not a fault -- load it, re-check.)
 
 # Per-lane bandwidth you can do in your head, each direction:
 #   PCIe 3.0 ~ 1 GB/s    PCIe 4.0 ~ 2 GB/s    PCIe 5.0 ~ 4 GB/s
-#   gen4 x4 NVMe ~ 8 GB/s · gen4 x16 GPU ~ 32 GB/s · chipset DMI ~ gen4 x4-ish
+#   gen4 x4 NVMe ~ 8 GB/s · gen5 x8 GPU ~ 32 GB/s
+#   chipset uplink: Intel DMI 4.0 x8 ~ 16 GB/s · AMD plain gen4 x4 ~ 8 GB/s
 
 # The USB side of the chipset:
 lsusb -t
@@ -354,7 +356,7 @@ sudo dmidecode -t 2 | grep -E 'Manufacturer|Product'`,
       lang: "bash",
       walkthrough: [
         "**PCIe is point-to-point**, not a shared party line: each device gets its own link of 1–16 **lanes**, and each lane is an independent serial pipe. Width (x1/x4/x16) and generation multiply: a gen4 x4 link moves ~8 GB/s each way.",
-        "**CPU lanes are the scarce resource** — a desktop CPU has maybe 20–28. The x16 GPU slot and one x4 M.2 eat most of them; everything else (SATA, USB, LAN, extra M.2 slots) lives behind the **chipset**, which multiplies lanes but funnels them through one DMI uplink of ~gen4 x4. Three chipset NVMe drives hammered at once share ~8 GB/s — the tree explains the ceiling.",
+        "**CPU lanes are the scarce resource** — a desktop CPU has maybe 20–28. The GPU slot (x16, though many mid-range cards wire only x8) and one x4 M.2 eat most of them; everything else (SATA, USB, LAN, extra M.2 slots) lives behind the **chipset**, which multiplies lanes but funnels them through one uplink to the CPU: Intel's **DMI 4.0** is gen4 x8 (~16 GB/s), AMD's is a plain gen4 x4 PCIe link (~8 GB/s). Three chipset NVMe drives hammered at once share that one pipe — the tree explains the ceiling.",
         "**Link negotiation**: `LnkCap` is the hardware's maximum, `LnkSta` the live agreement. A dusty slot, a x16 card in a x4-wired slot, or a bent pin shows up right here as Width x4 — the single most useful line in `lspci -vv` output.",
         "**M.2 lane sharing** is the classic gotcha the manual whispers about: populating M.2_2 often disables two SATA ports or drops the second slot to x2, because the lanes are literally the same wires. Check before you buy a third drive, not after.",
         "**lspci addressing** reads `bus:device.function` — `03:00.0`. Multi-function devices share bus:device and differ in function: a GPU is usually `.0` video plus `.1` HDMI audio.",
@@ -422,7 +424,7 @@ cat /sys/block/nvme0n1/queue/nr_requests`,
       walkthrough: [
         "**HDD mechanics**: a real arm physically swings across spinning platters, so every random read pays seek + rotation ≈ 5–10 **milliseconds** — months, on the human scale of the headline lab. Sequential streaming is respectable (~150–250 MB/s); it's the ~100–200 IOPS of random access that kills. Thousands of small files on an HDD is the definition of pain.",
         "**SATA SSD**: flash, no moving parts, ~0.1–0.3 ms access — but strangled twice: the 0.6 GB/s SATA bus, and the AHCI protocol's single 32-deep queue designed around that arm. Still a 50–100× random-IO upgrade over rust, which is why 'add an SSD' resurrects old machines.",
-        "**NVMe**: flash speaking a protocol born for it, over PCIe directly. Massive parallel queues, tens of microseconds latency, and gen4 x4 drives streaming ~7 GB/s. The wins you feel are latency and random IOPS, not the sequential headline number.",
+        "**NVMe**: flash speaking a protocol born for it, over PCIe directly. Massive parallel queues, tens of microseconds latency, gen4 x4 drives streaming ~7 GB/s, and gen5 drives (now mainstream on new boards) ~14 GB/s. The wins you feel are latency and random IOPS, not the sequential headline number.",
         "**Endurance**: flash cells wear per write. Drives are rated in **TBW** (terabytes written) — a 1 TB consumer drive maybe 600 TBW. `percentage_used` from `nvme smart-log` tells you how much life is spent; most desktop drives die of obsolescence long before wear, but a heavy-write server can genuinely eat one.",
         "**SMART attributes worth alarms**: 5 `Reallocated_Sector_Ct` (sectors already swapped for spares), 197 `Current_Pending_Sector` (sectors the drive can't read and hasn't resolved), 187 `Reported_Uncorrect`. The trend matters more than the value — a drive that grows reallocations weekly is dying loudly. `smartctl -t long` (stage 10) makes the drive surface-scan itself.",
         "**RAID quick map**: 0 stripes for speed and doubles your failure odds; 1 mirrors; 5 stripes with one disk's worth of parity (survives one death); 6 survives two; 10 mirrors then stripes. Software RAID (mdadm, btrfs/ZFS) is the honest default at home.",
@@ -468,11 +470,12 @@ cat /sys/block/nvme0n1/queue/nr_requests`,
 `# What GPUs does this box have?
 lspci | grep -Ei 'vga|3d|display'
 # 00:02.0 VGA compatible controller: Intel UHD Graphics 770      <- iGPU
-# 03:00.0 VGA compatible controller: NVIDIA GeForce RTX 4060     <- dGPU
+# 03:00.0 VGA compatible controller: NVIDIA GeForce RTX 5060     <- dGPU
 
 # VRAM: the prefetchable BAR is the window onto it
 sudo lspci -v -s 03:00.0 | grep -i prefetchable
-#   Memory at ... (64-bit, prefetchable) [size=8G]    <- 8 GB VRAM
+#   Memory at ... (64-bit, prefetchable) [size=8G]    <- all 8 GB of VRAM
+# (only with Resizable BAR on in the firmware; without it you see a 256M window)
 
 # The kernel's view -- one cardN per GPU:
 ls /sys/class/drm/
@@ -489,8 +492,8 @@ vainfo | head     # VAAPI decode/encode profiles the iGPU offers`,
       walkthrough: [
         "**The architecture bet**: a CPU spends its silicon making a few cores clever — branch prediction, big caches, out-of-order execution. A GPU spends it on **thousands of simple ALUs** that all execute the same instruction on different data (**SIMT**). Pixels, matrix math, ML training: perfect. Branchy, serial, pointer-chasing logic: the thousands of cores idle while one limps.",
         "**When GPU wins**: the work is the same operation over a huge regular array, and there's enough of it to amortize setup. When it loses: small workloads, divergent branches, or anything dominated by moving data — a 100× compute win evaporates if you spend longer copying than computing.",
-        "**VRAM** is about bandwidth as much as capacity: GDDR6 feeds the core army at 300–500+ GB/s, versus ~90 GB/s for dual-channel DDR5. Capacity decides what **fits** — spill your model or your textures past VRAM and performance falls off a cliff, because now every access pays…",
-        "**…the PCIe copy tax**: data must cross the x16 link (~32 GB/s on gen4) to be computed on, an order of magnitude slower than VRAM. Good GPU code moves data once and keeps it there; the arithmetic from stage 3 tells you why.",
+        "**VRAM** is about bandwidth as much as capacity: GDDR6 and GDDR7 feed the core army at 300 GB/s up to ~1.8 TB/s on the top cards, versus ~90 GB/s for dual-channel DDR5. Capacity decides what **fits** — spill your model or your textures past VRAM and performance falls off a cliff, because now every access pays…",
+        "**…the PCIe copy tax**: data must cross the PCIe link (~32 GB/s for gen4 x16 or gen5 x8) to be computed on, an order of magnitude slower than VRAM. Good GPU code moves data once and keeps it there; the arithmetic from stage 3 tells you why.",
         "**iGPU vs dGPU**: the iGPU lives on the CPU die, shares your system RAM, sips single-digit watts, and is entirely sufficient for desktops, video playback and — via its **media engine** — even serious transcoding. The dGPU costs slot, power and money and earns them only when you actually have parallel work: games, ML, heavy render.",
         "**Compute APIs, namecheck level**: **CUDA** (NVIDIA-only, the ML incumbent), **ROCm/HIP** (AMD's answer), **OpenCL** (portable, aging), **Vulkan compute** (portable, modern), oneAPI (Intel). Practical consequence: if a workload says CUDA, your GPU shopping list says NVIDIA.",
         "**Video engines are separate silicon**: NVENC (NVIDIA), Quick Sync (Intel), exposed on Linux via VAAPI — fixed-function encoders that transcode video at a fraction of the power of shader cores. The ffmpeg command builder on files.carino.systems (#transcode) picks the GPU encoder for you (NVIDIA, Intel or AMD); this is the hardware it switches on.",
@@ -612,7 +615,7 @@ efibootmgr -v
 
 # The ESP: a plain FAT32 partition full of .efi executables
 lsblk -o NAME,PARTTYPENAME | grep -i efi
-ls /boot/efi/EFI/
+sudo ls /boot/efi/EFI/                        # root-only on Fedora
 # BOOT  fedora
 
 # Secure Boot state:
@@ -629,14 +632,14 @@ cat /sys/class/tpm/tpm0/tpm_version_major     # 2`,
         "**UEFI replaced legacy BIOS** and the differences are structural: GPT partitioning (no 2 TB limit), boot programs as ordinary **.efi files on a FAT32 partition** instead of a 512-byte boot sector, a boot menu stored in the board's NVRAM, and drivers/network stacks inside the firmware itself. Legacy 'CSM' boot still exists as a compatibility ghost — mixing the two modes is a classic dual-boot disaster.",
         "**The ESP** (EFI System Partition) is refreshingly mundane: a FAT32 partition, mounted at `/boot/efi` on Fedora, holding `\\EFI\\fedora\\shimx64.efi` and friends. You can list it, copy files onto it, and fix half of all boot problems with nothing more exotic than `cp`.",
         "**NVRAM boot entries** are the part nobody tells beginners: the firmware keeps a small database — label, disk GUID, path to a .efi file — and `efibootmgr` reads and edits it. 'My OS disappeared after a board swap' usually means the **entries** are gone while the disk is fine; one `efibootmgr -c` (or reinstalling shim) rebuilds them.",
-        "**Secure Boot** has the firmware verify signatures on what it loads. Fedora boots with it enabled via **shim**, a small Microsoft-signed loader that then verifies GRUB and the kernel. Cost: unsigned kernel modules (out-of-tree drivers) need MOK enrollment — that's what `mokutil` manages.",
+        "**Secure Boot** has the firmware verify signatures on what it loads. Fedora boots with it enabled via **shim**, a small Microsoft-signed loader that then verifies GRUB and the kernel. (Microsoft's original 2011 signing certificate expired in June 2026; current shims are signed with its 2023 replacement, so an older board may need a firmware or `fwupd` update to trust them.) Cost: unsigned kernel modules (out-of-tree drivers) need MOK enrollment — that's what `mokutil` manages.",
         "**TPM and measured boot, one paragraph**: the TPM is a small vault chip; during boot each stage **hashes the next into TPM registers (PCRs)** before running it. Secrets — like a disk-encryption key — can be **sealed** to expected hash values: boot the untampered chain and the TPM releases the key, boot anything modified and it refuses. Verification (Secure Boot) and measurement (TPM) are complementary, not the same thing.",
       ],
       exercise:
         "1. Confirm UEFI: ls /sys/firmware/efi. Then dump your firmware vendor, version\n" +
         "   and date with dmidecode -t bios. Is a newer firmware available for your board?\n" +
         "2. Run efibootmgr -v. Map every entry to a real disk and .efi file -- mount\n" +
-        "   point /boot/efi, ls its EFI/ directory and match the paths.\n" +
+        "   point /boot/efi, sudo ls its EFI/ directory and match the paths.\n" +
         "3. Check mokutil --sb-state and whether /sys/class/tpm/tpm0 exists. Note both\n" +
         "   on your machine's spec card.\n" +
         "4. Reboot once into the firmware setup (systemctl reboot --firmware-setup).\n" +
@@ -644,15 +647,17 @@ cat /sys/class/tpm/tpm0/tpm_version_major     # 2`,
         "5. On paper: your board dies and you move the disk to a new board. List the\n" +
         "   steps to boot again, in order.",
       drills: [
-        "Where physically does firmware live, and where do UEFI boot entries live? (Two different answers.)",
+        "Where physically does firmware live, and where do UEFI boot entries live? (Same chip, different region.)",
         "Name three structural differences between UEFI and legacy BIOS boot.",
         "What is the ESP — filesystem, typical mount point, and contents?",
         "What does shim exist to solve, and who signed it?",
         "Distinguish Secure Boot from measured boot in one sentence each.",
       ],
       note:
-        "The CMOS coin cell (CR2032) keeps NVRAM settings and the clock alive; when it dies after " +
-        "5–10 years the machine forgets boot order and time, and old boards refuse to POST — a €1 " +
+        "The CMOS coin cell (CR2032) keeps the clock running (and, on older boards, the setup " +
+        "settings); UEFI boot entries and most modern settings live in the SPI flash and survive " +
+        "without it. When it dies after 5–10 years the machine forgets the time, may reset to " +
+        "defaults, and old boards refuse to POST — a €1 " +
         "battery masquerading as a dead motherboard. It's the first suspect on any used machine from " +
         "the stage 9 shopping trips.",
     },
@@ -664,7 +669,7 @@ cat /sys/class/tpm/tpm0/tpm_version_major     # 2`,
       tag: "power button to login",
       time: "50–70 min",
       payoff:
-        "Boot is a relay race with nine runners, and every failure symptom names the runner who " +
+        "Boot is a relay race with ten runners (counting your finger on the power button), and every failure symptom names the runner who " +
         "dropped the baton. Learn the chain once — firmware, ESP, bootloader, kernel, initramfs, " +
         "PID 1 — and 'it won't boot' stops being panic and becomes a lookup: how far did it get, " +
         "therefore what broke, therefore which tool fixes it.",
@@ -818,6 +823,7 @@ journalctl -k -b -1 | tail -50    # the PREVIOUS boot: last words before it died
 
 # RAM: the only test that counts runs OUTSIDE the OS.
 # Fedora: sudo dnf install memtest86+  -> reboot, pick it in GRUB.
+# (Turn Secure Boot off first: GRUB won't start memtest86+ with it on.)
 # One full pass minimum; overnight for intermittent gremlins.
 # ONE bit error = bad stick or bad slot. Zero tolerance.
 
@@ -883,7 +889,7 @@ done   # run your workload in another terminal, then read the log
         "commands. vmstat answers 'CPU or RAM?', iostat answers 'disk?', sensors answers " +
         "'thermal?', and the latency numbers you memorized rank every fix by expected payoff. " +
         "This is the skill everything else in the course was quietly building.",
-      concepts: ["latency table recall", "vmstat columns", "iostat %util & await", "iowait & D-state", "htop reading", "load average", "the four-question method"],
+      concepts: ["latency table recall", "vmstat columns", "iostat %util & r_await/w_await", "iowait & D-state", "htop reading", "load average", "the four-question method"],
       code:
 `# THE FOUR-QUESTION INTERROGATION OF A SLOW MACHINE
 
@@ -900,10 +906,10 @@ free -h    # 'available' near zero confirms the verdict (stage 2)
 
 # 3. Is it disk?
 iostat -x 1 3
-# Device   r/s   w/s   rkB/s   wkB/s  await  %util
-# sda      182    41    9214    3102   45.0   98.4   <- 98% busy, 45 ms waits
-# nvme0n1    7     2     310      88    0.4   11.9
-# %util pinned + await >> the device's natural latency = disk-bound.
+# Device   r/s   w/s   rkB/s   wkB/s  r_await  w_await  %util   (columns trimmed)
+# sda      182    41    9214    3102     45.0     38.2   98.4   <- 98% busy, ~45 ms waits
+# nvme0n1    7     2     310      88      0.4      0.3   11.9
+# %util pinned + r_await/w_await >> the device's natural latency = disk-bound.
 # Cross-check: vmstat's b column and wa%, and 'D' state processes in htop.
 
 # 4. Is it thermal?  (the invisible one -- machine 'got slower since morning')
@@ -916,7 +922,7 @@ htop   # load average vs core count · red bars (kernel/iowait) vs green (user)
       walkthrough: [
         "**Ask in this order — CPU, RAM, disk, thermal — because each can masquerade as the next**: swapping shows up as disk traffic, a throttled CPU shows up as 'CPU maxed'. The order unmasks them: check swap before blaming the disk, check temperature before buying a CPU.",
         "**vmstat, four columns tell the story**: `r` is the run queue (more runnable processes than cores = CPU contention), `b` is processes blocked on IO, `si`/`so` are swap-in/out (**any** sustained nonzero = RAM starvation), and the cpu block splits time into us/sy/id/wa. High `wa` (iowait) means cores are idle **waiting for disk** — idle-but-not-really.",
-        "**iostat -x, two numbers per device**: `%util` (how busy) and `await` (average milliseconds per request, queue included). Calibrate `await` with the latency card: an HDD at 8 ms is just physics; an NVMe at 8 ms is a queue forty deep — a hundred times its natural latency. Same number, opposite verdicts, and only the memorized table tells you which.",
+        "**iostat -x, two numbers per device**: `%util` (how busy) and the waits, `r_await` / `w_await` (average milliseconds per read / write request, queue included; older versions printed one combined `await`). Calibrate them with the latency card: an HDD at 8 ms is just physics; an NVMe at 8 ms is a queue forty deep — a hundred times its natural latency. Same number, opposite verdicts, and only the memorized table tells you which.",
         "**htop fluency**: load average vs core count (8.0 on 8 cores = saturated, on 32 = coasting — and since load counts D-state too, a dead NFS mount can 'overload' an idle box). Red bar segments are kernel + iowait time; process state **D** is uninterruptible IO wait — three Ds pointing at one disk is a verdict.",
         "**Thermal, the invisible fourth**: no tool in the CPU/RAM/disk trio sees it, yet it produces 'slow when busy, fine after a break' — which users report as haunting. `sensors` at the limit plus a throttle line in `journalctl -k` closes the case; stage 6 has the cure.",
         "**Why the latency table is the capstone**: every verdict prices its fix. Disk-bound on rust? NVMe is ~100× on random IO — transformative. RAM-starved? Stopping swap removes a 1000× penalty on every faulted page. CPU-bound already at 4 GHz in cache? Maybe 1.3× available — buy nothing, fix the code. The table turns 'something is slow' into an ordered shopping list.",
@@ -926,7 +932,7 @@ htop   # load average vs core count · red bars (kernel/iowait) vs green (user)
         "1. Create each bottleneck on purpose, and catch it with the right tool:\n" +
         "   CPU: stress-ng --cpu 0        -> vmstat: r climbs, us pegs\n" +
         "   RAM: stress-ng --vm 4 --vm-bytes 90%  -> vmstat: si/so wake up\n" +
-        "   disk: fio randread on the slowest disk -> iostat: %util pins, await grows\n" +
+        "   disk: fio randread on the slowest disk -> iostat: %util pins, r_await grows\n" +
         "   Record the signature of each. This calibrates your eyes.\n" +
         "2. Recite the latency table from memory. Check. Repeat tomorrow.\n" +
         "3. Write your one-page runbook: the four questions, the command and the\n" +
@@ -935,7 +941,7 @@ htop   # load average vs core count · red bars (kernel/iowait) vs green (user)
         "   line: bottleneck, evidence, cheapest fix that actually helps.",
       drills: [
         "vmstat shows r=14 on 8 cores, si/so=0, wa=2. Verdict?",
-        "iostat shows nvme0n1 at await 9 ms, %util 99. Why is this ALARMING for NVMe but normal for an HDD?",
+        "iostat shows nvme0n1 at r_await 9 ms, %util 99. Why is this ALARMING for NVMe but normal for an HDD?",
         "Load average 12 on a 16-core box, but everything feels frozen and htop shows five D-state processes. What class of problem is this?",
         "A machine is fast at 9:00 and slow at 9:30 every day. Which of the four questions do the first three miss?",
         "From the latency table: roughly what speedup does HDD -> NVMe buy on random reads? RAM-cache hit vs HDD?",
@@ -943,7 +949,7 @@ htop   # load average vs core count · red bars (kernel/iowait) vs green (user)
       note:
         "You now hold the full loop: read the machine (stages 0–8), spec it (9), fix it (10), and " +
         "measure it (11). A worthy capstone project: add a measured-numbers row to the build cards " +
-        "on hardware.carino.systems — idle watts, load temps, iostat await for each box. Specs say " +
+        "on hardware.carino.systems — idle watts, load temps, iostat r_await/w_await for each box. Specs say " +
         "what a machine has; measurements say what it does.",
     },
   ],
@@ -992,10 +998,10 @@ htop   # load average vs core count · red bars (kernel/iowait) vs green (user)
           say: "A thousand RAM trips per access — and this is the **fast** storage. The cliff between RAM and any disk is the biggest in the hierarchy: nanoseconds end here, microseconds begin. Software papers over it with the page cache." },
         { k: "SATA SSD", lat: "~250 µs", ns: 250000, human: "~10 days", cap: "0.5–4 TB",
           say: "Same flash as NVMe, strangled by the SATA bus and its one 32-deep command queue. Still ~50× faster than rust at random IO — the reason an SSD resurrects any old machine." },
-        { k: "HDD", lat: "~5 ms", ns: 5000000, human: "~6 months", cap: "4–20 TB",
+        { k: "HDD", lat: "~5 ms", ns: 5000000, human: "~6 months", cap: "4–30+ TB",
           say: "**Six months per random read**, because a physical arm has to swing and a platter has to spin underneath it. Sequential streaming is fine; a million small files is a life sentence. Disk IO is death — schedule it, batch it, cache it." },
         { k: "network", lat: "~30 ms RTT", ns: 30000000, human: "~3 years", cap: "everything else on earth",
-          say: "A cross-continent round trip: **years**, at human scale. Every network call your code makes is an epoch — which is why one big request beats thirty small ones, and why CDNs move data closer instead of faster." },
+          say: "A round trip to a server in your own region: **years**, at human scale (cross-continent, 80–150 ms, is 8–15 years). Every network call your code makes is an epoch — which is why one big request beats thirty small ones, and why CDNs move data closer instead of faster." },
       ];
       let cur = 0;
       host.innerHTML = `
@@ -1205,7 +1211,7 @@ htop   # load average vs core count · red bars (kernel/iowait) vs green (user)
         const WORK = ["gaming 1440p", "code compile", "PACS / file server", "4K video edit"];
         const BUILDS = [
           { k: "budget office", d: "i3 · iGPU · 8 GB · SATA SSD · 1 GbE" },
-          { k: "mid gaming",    d: "Ryzen 5 · RTX 4060 · 32 GB · NVMe · 1 GbE" },
+          { k: "mid gaming",    d: "Ryzen 5 · RTX 5060 · 32 GB · NVMe · 1 GbE" },
           { k: "old server",    d: "2× old Xeon (28c, slow clocks) · no GPU · 64 GB ECC · HDD RAID5 · 10 GbE" },
         ];
         const DATA = [
@@ -1215,13 +1221,13 @@ htop   # load average vs core count · red bars (kernel/iowait) vs green (user)
             { l: [70, 100, 20, 30, 3], v: "**GPU — there isn't one.** Twenty-eight slow server cores cannot draw a single frame.", u: "a dGPU gets it running, but low clocks will still cap fps — wrong machine for the job." },
           ],
           [ // code compile
-            { l: [100, 3, 92, 55, 2], v: "**CPU cores** — 4 threads pegged flat, and 8 GB means the linker is one tab away from swapping.", u: "RAM to 32 GB first (swap poisons everything), more cores second." },
+            { l: [100, 3, 92, 55, 2], v: "**CPU cores** — all 8 threads pegged flat, and 8 GB means the linker is one tab away from swapping.", u: "RAM to 32 GB first (swap poisons everything), more cores second." },
             { l: [96, 2, 45, 20, 2], v: "**CPU** — exactly what a compile should look like: every core busy, everything else loafing.", u: "more cores; builds scale almost linearly with a 12/16-core drop-in." },
             { l: [78, 0, 25, 65, 2], v: "**disk** — 28 cores starve while the HDD RAID grinds through thousands of small source-file reads.", u: "one cheap NVMe as the build scratch disk transforms this box." },
           ],
           [ // PACS / file server
             { l: [25, 2, 60, 70, 96], v: "**network** — 1 GbE (~118 MB/s) is the pipe every study squeezes through; the CPU never breaks a sweat.", u: "a 2.5/10 GbE NIC — the cheapest dramatic upgrade in this whole lab." },
-            { l: [15, 2, 30, 35, 98], v: "**network** — a gaming rig serving files leaves a 4060 idle while 1 GbE saturates. The money sits in the wrong component.", u: "a 10 GbE NIC; the GPU could have funded three of them." },
+            { l: [15, 2, 30, 35, 98], v: "**network** — a gaming rig serving files leaves a 5060 idle while 1 GbE saturates. The money sits in the wrong component.", u: "a 10 GbE NIC; the GPU could have funded three of them." },
             { l: [20, 0, 35, 85, 45], v: "**disk** — 10 GbE finally opens the pipe and the HDD array becomes the wall: thousands of small DICOM files are random-IO poison for spinning rust.", u: "an SSD/NVMe tier for hot studies; keep the HDDs for cold archive." },
           ],
           [ // 4K video edit

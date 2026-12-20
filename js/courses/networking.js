@@ -518,7 +518,7 @@ resolvectl status                 # systemd-resolved's per-link DNS view
 dig +trace example.com | tail -20`,
       lang: "bash",
       walkthrough: [
-        "**What DNS does.** It maps human names (`example.com`) to machine addresses (`93.184.216.34`). Nothing on the internet is reached by name directly — the name is *always* resolved to an IP first, then the IP is used. That's why a broken name lookup looks exactly like a broken internet, even when the network is perfectly fine.",
+        "**What DNS does.** It maps human names (`example.com`) to machine addresses (something like `203.0.113.10`; that one is from a range reserved for examples, so run `dig +short example.com` to see the real, current answer). Nothing on the internet is reached by name directly — the name is *always* resolved to an IP first, then the IP is used. That's why a broken name lookup looks exactly like a broken internet, even when the network is perfectly fine.",
         "**The resolution walk (who answers).** Your machine asks a **resolver** (usually your router or an ISP/public resolver like `1.1.1.1`). If the resolver doesn't already know, it walks the hierarchy: ask a **root** server → which points to the **`.com`** servers → which point to the **authoritative** nameserver for `example.com` → which gives the final answer. **`dig +trace`** performs this walk yourself, one delegation at a time, so you can *see* it.",
         "**Record types are the different questions you can ask.** **A** = IPv4 address, **AAAA** = IPv6 address, **CNAME** = an alias ('this name is really that name'), **MX** = mail servers, **TXT** = free-form text (SPF, domain verification), **NS** = the authoritative nameservers, **PTR** = reverse lookup (IP → name). `dig NAME TYPE` asks for a specific one.",
         "**`dig` is the tool.** Plain `dig example.com` prints a full, labelled response (question, answer, authority, timing). **`dig +short`** strips it to just the answer — perfect for scripts and quick checks. **`host`** and **`nslookup`** are friendlier front-ends for the same job; `dig` gives you the most control and detail.",
@@ -681,8 +681,8 @@ printf 'GET / HTTP/1.1\\r\\nHost: example.com\\r\\nConnection: close\\r\\n\\r\\n
       note:
         "`curl -I` sends a **HEAD** request; a few servers handle HEAD differently from GET, so if `-I` looks odd, " +
         "retry with `curl -sD - -o /dev/null URL` to see the headers of a real GET. And speaking raw HTTP only works " +
-        "in the clear on port 80 — on port 443 the bytes are encrypted by TLS, which is exactly what the next stage-9 " +
-        "detour into `openssl s_client` lets you get underneath.",
+        "in the clear on port 80 — on port 443 the bytes are encrypted by TLS, which is exactly what stage 9's " +
+        "`openssl s_client` lets you get underneath.",
     },
 
     /* -------------------------------------------------------------- 8 */
@@ -793,7 +793,7 @@ curl -Ik https://expired.badssl.com         # -k skips verification (dangerous!)
         "**TLS adds two things to a plain connection.** **Encryption** scrambles the data so anyone watching the wire (recall stage 6 — they *can* watch) sees only gibberish. **Authentication** proves the server's identity via a **certificate**, so you can't be fooled by an impostor sitting in the middle. HTTPS is simply HTTP running inside a TLS tunnel on port 443.",
         "**Certificates and Certificate Authorities (CAs).** A certificate is a signed document saying 'the holder of this key really is `example.com`'. It's signed by a **CA** — a trusted third party (Let's Encrypt, DigiCert…) that your operating system already trusts (it ships a bundle of CA certs). Your machine trusts the *site* because it trusts the *CA that vouched for it* — a chain of trust from the site up to a root CA.",
         "**The TLS handshake, briefly.** After the TCP handshake, client and server negotiate: they agree a TLS version and cipher, the server presents its certificate, the client verifies that certificate against its trusted CAs and checks the name and dates, and they derive a shared secret key. Only then does encrypted data flow. If *any* check fails, the browser throws the scary warning instead of proceeding.",
-        "**SNI — Server Name Indication — is why one IP can host many HTTPS sites.** Because the server needs to present the *right* certificate before it knows which site you want, the client announces the hostname **in the clear** at the very start of the handshake. That's what **`-servername example.com`** supplies to `openssl s_client`; omit it against a shared host and you may get the wrong certificate.",
+        "**SNI — Server Name Indication — is why one IP can host many HTTPS sites.** Because the server needs to present the *right* certificate before it knows which site you want, the client announces the hostname **in the clear** at the very start of the handshake. That's what **`-servername example.com`** supplies to `openssl s_client`; omit it against a shared host and you may get the wrong certificate. (Newer clients can hide even that: with **ECH, Encrypted Client Hello**, on by default in Firefox and Chrome, the real hostname travels encrypted when the site supports it, and an onlooker sees only a shared, generic name. `openssl s_client` doesn't use ECH, so here the name still goes out in the clear.)",
         "**`openssl s_client -connect host:443` opens a raw TLS connection** and dumps everything about it — the certificate chain, the negotiated protocol and cipher, and the verification result. Piping into **`openssl x509 -noout -subject -issuer -dates`** decodes the presented certificate into the three things you usually care about: who it's **for** (subject/CN), who **signed** it (issuer/CA), and when it **expires** (notAfter). The `echo |` just feeds an empty input so the connection closes cleanly.",
         "**Reading the verify result.** In the handshake output, **`Verify return code: 0 (ok)`** means the certificate checked out; any other code is the reason it failed. **`Protocol`** and **`Cipher`** show what was negotiated — you want TLS 1.2 or 1.3, not ancient SSLv3.",
         "**curl's certificate errors, decoded.** `curl` fails *safely* on a bad cert and tells you why: **'certificate has expired'** (the `notAfter` date passed — renew it), **'self-signed certificate'** or **'unable to get local issuer certificate'** (no trusted CA vouches for it — common on internal/dev servers), **'certificate ... does not match'** (the name in the cert doesn't match the URL — often a missing SNI or wrong vhost). Each maps to a specific fix.",
@@ -817,7 +817,10 @@ curl -Ik https://expired.badssl.com         # -k skips verification (dangerous!)
         "Certificate expiry is one of the most common production outages there is — a cert quietly lapses and every " +
         "client refuses to connect at once; `openssl x509 -noout -dates` (or monitoring it) is cheap insurance. And " +
         "an 'unable to get local issuer certificate' error usually means an incomplete chain: the server forgot to " +
-        "send its intermediate CA cert, not that the site is malicious.",
+        "send its intermediate CA cert, not that the site is malicious. Certificates are also getting shorter-lived on " +
+        "purpose: since 15 March 2026 a public certificate can be valid for at most 200 days, 100 days from March " +
+        "2027 and 47 days from March 2029, so renewal has to be automated (Let's Encrypt's `certbot` or similar), " +
+        "not a calendar reminder.",
     },
 
     /* -------------------------------------------------------------- 10 */
@@ -859,7 +862,7 @@ sudo firewall-cmd --list-ports
 sudo nft list ruleset | head -40
 
 # 'Is the firewall the thing blocking me?' — test the port from another host
-nc -vz <server-ip> 8080                # 'succeeded' = open, 'refused/timeout' = check firewall`,
+nc -vz <server-ip> 8080                # 'Connected to' = open; anything else, read on`,
       lang: "bash",
       walkthrough: [
         "**Stateful filtering is the key idea.** A modern firewall tracks the *state* of connections: it remembers that *you* opened a connection outbound, so it automatically lets the *replies* back in — you only need rules for *new, incoming* connections. That's why you can browse the web freely while blocking every unsolicited inbound packet; the firewall knows which is which.",
@@ -868,7 +871,7 @@ nc -vz <server-ip> 8080                # 'succeeded' = open, 'refused/timeout' =
         "**`--permanent` then `--reload` is the rhythm that trips everyone.** A bare `--add-service=http` changes the *running* firewall but is **lost on reload/reboot**. Adding **`--permanent`** writes it to config but does **not** apply it yet. So the reliable pattern is **`--permanent --add-...`** followed by **`--reload`** to make the saved rules live. Forgetting the reload is the classic 'my firewall change did nothing'.",
         "**`--add-port=8080/tcp`** opens a port firewalld has no name for — always specify **`/tcp`** or **`/udp`**. **`--list-services`** and **`--list-ports`** verify your work after reloading; get in the habit of confirming, because a typo in a permanent rule fails silently until you check.",
         "**nftables is the engine; firewalld is the driver.** Underneath, firewalld programs **nftables** (the modern Linux packet filter that replaced `iptables`). You rarely touch it directly, but **`sudo nft list ruleset`** shows the low-level rules firewalld generated — useful for understanding what's *really* enforced, or on a system that uses nftables directly without firewalld.",
-        "**Seeing what's blocking you.** When a connection fails, the *symptom* tells you where: **'Connection refused'** means the packet arrived but nothing was listening (a service problem — recall stage 3's `ss`), while a **timeout / no response** often means a firewall silently *dropped* the packet. **`nc -vz <ip> <port>`** from another host is the cleanest test: `succeeded` = the port is open end to end; `refused`/`timed out` = start checking the firewall and the listen address.",
+        "**Seeing what's blocking you.** When a connection fails, the *symptom* tells you where: **'Connection refused'** means the packet arrived but nothing was listening (a service problem — recall stage 3's `ss`), while **'No route to host'** from a machine you *can* ping usually means a firewall *rejected* it: firewalld's default zone answers unwanted packets with an ICMP 'host prohibited' reply, so the failure is instant (nmap calls such a port `filtered`). A **timeout / no response** means something silently *dropped* the packet instead (a router, a cloud security group, or a zone set to `DROP`). **`nc -vz <ip> <port>`** from another host is the cleanest test; Fedora's `nc` is Ncat, which prints `Ncat: Connected to …` when the port is open end to end, and `Ncat: Connection refused.`, `Ncat: No route to host.` or `Ncat: TIMEOUT.` when it isn't.",
         "**Debian/Ubuntu differ.** There the common front-ends are **`ufw`** (`sudo ufw allow 8080/tcp`) or raw `iptables`/`nftables` — same underlying nftables engine, different commands. If you follow an Ubuntu tutorial on Fedora, translate its `ufw` lines into `firewall-cmd`.",
       ],
       exercise:
@@ -876,13 +879,14 @@ nc -vz <server-ip> 8080                # 'succeeded' = open, 'refused/timeout' =
         "(note `ssh` is there). Open HTTP durably: `sudo firewall-cmd --permanent --add-service=http`, then " +
         "`--reload`, then confirm with `--list-services`. Now open a custom port: add `8080/tcp` permanently, " +
         "reload, and verify with `--list-ports`. If you have a second machine, start a listener (`ncat -l 8080`) and " +
-        "test from the other host with `nc -vz <server-ip> 8080` — watch it succeed. Then *close* 8080 " +
-        "(`--permanent --remove-port=8080/tcp && --reload`) and re-test — watch it now refuse or time out. Finally, " +
+        "test from the other host with `nc -vz <server-ip> 8080` — watch it connect. Then *close* 8080 " +
+        "(`--permanent --remove-port=8080/tcp && --reload`) and re-test — watch it now fail at once with 'No route " +
+        "to host' (firewalld rejecting it). Finally, " +
         "peek at the raw rules with `sudo nft list ruleset | head`.",
       drills: [
         "Run `sudo firewall-cmd --get-active-zones` to see which zone each interface is in.",
         "Add a service in *runtime only* (no `--permanent`), `--reload`, and confirm it vanished — proving why `--permanent` matters.",
-        "Run `nc -vz 1.1.1.1 443` and `nc -vz 1.1.1.1 444` and compare the 'succeeded' vs 'refused/timeout' results.",
+        "Run `nc -vz 1.1.1.1 443` and `nc -vz 1.1.1.1 444` and compare the `Connected to` line with the failure you get on 444: refused, rejected or silently dropped?",
         "Run `sudo firewall-cmd --list-all` and `sudo nft list ruleset | head -30` back to back to connect the friendly view to the raw one.",
       ],
       note:
@@ -940,7 +944,7 @@ nmcli device status ; nmcli connection show`,
         "**Rung 2 — IP.** Do you actually *have* an address? **`ip -br a`** shows it. The red flag from stage 2: a **`169.254.x.x`** link-local address means **DHCP failed** — you got no real lease, so nothing beyond the local wire will work. Fix: renew the lease (`nmcli con up <name>`) or check the DHCP server.",
         "**Rung 3 — gateway.** Can you reach the door out? Ping your **default gateway** (stage 4). If the gateway answers but the internet doesn't, the fault is *upstream* of you (router/ISP), not your machine — a huge narrowing. If the gateway *doesn't* answer, it's local: your subnet, cable, or a missing default route.",
         "**Rung 4 — DNS.** The stage-5 split: **`ping 1.1.1.1`** (by IP) works but **`ping example.com`** (by name) fails ⇒ connectivity is fine, DNS is the culprit — jump to `dig @1.1.1.1 name`. This one test cleanly separates 'the network' from 'name resolution', the two things beginners constantly conflate.",
-        "**Rung 5 — service.** The network's fine but the app won't connect? Check the *service*: **`ss -tulpn`** proves it's listening (and on `0.0.0.0`, not just `127.0.0.1` — stage 3), and **`nc -vz host port`** tests reachability through any firewall (stage 10). 'Refused' = nothing listening; 'timeout' = likely filtered.",
+        "**Rung 5 — service.** The network's fine but the app won't connect? Check the *service*: **`ss -tulpn`** proves it's listening (and on `0.0.0.0`, not just `127.0.0.1` — stage 3), and **`nc -vz host port`** tests reachability through any firewall (stage 10). 'Refused' = nothing listening; 'No route to host' (while ping works) or a timeout = likely a firewall.",
         "**`mtr` is `traceroute` + `ping`, continuously.** **`mtr -rw <host>`** shows every hop on the path *and* the **loss %** and latency at each — so you see not just *the route* but *where it degrades*. The key skill: **loss that starts at one hop and continues** to the end points to a real problem *at* that hop; loss at a *single middle* hop that doesn't carry through is usually a router de-prioritising pings, not a real fault. Rising latency pinpoints where the slowness is introduced.",
         "**MTU — the sneaky one.** The **MTU** is the largest packet a link carries (usually 1500 bytes). If something on the path has a smaller MTU and drops oversized packets silently, you get bizarre 'small requests work, big ones hang' symptoms (SSH connects, then freezes; pages half-load). **`ping -M do -s 1472`** sends a **d**on't-fragment packet of 1472 bytes (+28 of headers = 1500); if *small* pings succeed but this one fails with 'message too long / fragmentation needed', you've found an MTU problem.",
         "**`nmcli` for the config layer.** **`nmcli device status`** shows each interface's type and connection state; **`nmcli connection show`** lists the saved profiles. A device that's `disconnected` or a profile that's not active explains 'no network' at the configuration level — above the cable but below the IP.",
@@ -995,8 +999,8 @@ curl -s http://127.0.0.1:8000/ | head          # loopback
 MYIP=$(ip -4 -o addr show scope global | awk '{print $4}' | cut -d/ -f1 | head -1)
 curl -s "http://$MYIP:8000/" | head            # by your real IP
 # add a name your host resolves, then use it:
-echo "$MYIP  mylab.local" | sudo tee -a /etc/hosts
-curl -s http://mylab.local:8000/ | head        # by NAME (stage 5)
+echo "$MYIP  mylab.test" | sudo tee -a /etc/hosts
+curl -s http://mylab.test:8000/ | head        # by NAME (stage 5)
 
 # 3. Open the firewall so ANOTHER host can reach it (stage 10)
 sudo firewall-cmd --permanent --add-port=8000/tcp && sudo firewall-cmd --reload
@@ -1009,17 +1013,17 @@ sudo firewall-cmd --remove-port=8000/tcp   # runtime-close it; now debug why it 
       lang: "bash",
       walkthrough: [
         "**Step 1 — stand up a service.** **`python3 -m http.server 8000`** starts a real HTTP server on port 8000 serving the current directory — no setup, on almost every Linux box. (**`ncat -lk 8000`** is the barebones alternative: a raw TCP listener, `-l` listen, `-k` keep accepting.) Then **`ss -tlpn | grep 8000`** confirms it's actually `LISTEN`ing and on which address — your stage-3 reflex. Note whether it bound `0.0.0.0` (reachable from outside) or only `127.0.0.1`.",
-        "**Step 2 — reach it three ways, each testing a different layer.** **`curl http://127.0.0.1:8000`** over *loopback* proves the service itself works (stage 0). **`curl http://$MYIP:8000`** over your *real IP* proves it's reachable across the network stack (the `$MYIP` line just extracts your primary global IPv4 with `ip`/`awk`/`cut`). Then adding a line to **`/etc/hosts`** and using **`http://mylab.local:8000`** proves *name resolution* works (a local stand-in for DNS, stage 5) — the same request, now reached by name instead of number.",
-        "**Why `/etc/hosts`?** It's the file the system checks *before* DNS — a manual name→IP mapping. Adding `mylab.local` there is the simplest possible 'DNS', letting you experience the by-IP vs by-name distinction without running a nameserver. (Remove the line when done to keep things tidy.)",
+        "**Step 2 — reach it three ways, each testing a different layer.** **`curl http://127.0.0.1:8000`** over *loopback* proves the service itself works (stage 0). **`curl http://$MYIP:8000`** over your *real IP* proves it's reachable across the network stack (the `$MYIP` line just extracts your primary global IPv4 with `ip`/`awk`/`cut`). Then adding a line to **`/etc/hosts`** and using **`http://mylab.test:8000`** proves *name resolution* works (a local stand-in for DNS, stage 5) — the same request, now reached by name instead of number.",
+        "**Why `/etc/hosts`?** It's the file the system checks *before* DNS — a manual name→IP mapping. Adding `mylab.test` there is the simplest possible 'DNS', letting you experience the by-IP vs by-name distinction without running a nameserver. (`.test` is reserved for exactly this kind of testing; avoid `.local`, which belongs to mDNS from stage 8, and use `.home.arpa` for real names on a home network.) (Remove the line when done to keep things tidy.)",
         "**Step 3 — open the firewall.** By default your host firewall blocks inbound 8000, so *another* machine can't reach it even though loopback works. **`firewall-cmd --permanent --add-port=8000/tcp && --reload`** opens it the durable way (stage 10). This is the moment the service goes from 'works on this box' to 'works on the network'.",
         "**Step 4 — watch the connection on the wire.** Run **`sudo tcpdump -ni any port 8000`**, then `curl` the service from another terminal or host. You'll see the entire stack in a few lines: the **`[S]` / `[S.]` / `[.]`** three-way handshake (stage 3), then the **`GET /`** request and the server's response — the encapsulated packets (stage 6) carrying the HTTP conversation (stage 7). Everything you've learned, scrolling past in real time.",
-        "**Step 5 — break one thing and diagnose it.** Close the port again with **`firewall-cmd --remove-port=8000/tcp`** (runtime, so it comes back on reload) and try to reach it from another host: it now *times out*. Walk the stage-11 checklist: the service is still `LISTEN`ing (`ss`), loopback still works (so the service is fine), but `nc -vz $MYIP 8000` from outside times out (not 'refused') — the signature of a *firewall drop*, not a dead service. That reasoning — isolating the fault to one rung by testing each layer — *is* the skill this whole course was building toward.",
-        "**The full-stack mental model.** Trace one `curl http://mylab.local:8000` all the way down: the **name** resolves to an IP (`/etc/hosts`/DNS), routing decides it's *local* so no gateway is needed (stage 4), ARP finds the MAC on the wire (stage 6), a TCP **socket** opens with the 3-way handshake (stage 3), the **firewall** allows the inbound packet (stage 10), the **service** accepts it and speaks **HTTP** back (stage 7) — all as **frames→packets→segments** you can watch with tcpdump. Hold that single picture in your head and you're no longer memorising commands; you're reading a system you understand.",
+        "**Step 5 — break one thing and diagnose it.** Close the port again with **`firewall-cmd --remove-port=8000/tcp`** (runtime, so it comes back on reload) and try to reach it from another host: it now fails straight away. Walk the stage-11 checklist: the service is still `LISTEN`ing (`ss`), loopback still works (so the service is fine), but `nc -vz $MYIP 8000` from outside says `No route to host` (not 'refused') even though `ping $MYIP` works — the signature of firewalld *rejecting* the packet, not a dead service. (A firewall that silently drops instead would give a timeout; the conclusion is the same.) That reasoning — isolating the fault to one rung by testing each layer — *is* the skill this whole course was building toward.",
+        "**The full-stack mental model.** Trace one `curl http://mylab.test:8000` all the way down: the **name** resolves to an IP (`/etc/hosts`/DNS), routing decides it's *local* so no gateway is needed (stage 4), ARP finds the MAC on the wire (stage 6), a TCP **socket** opens with the 3-way handshake (stage 3), the **firewall** allows the inbound packet (stage 10), the **service** accepts it and speaks **HTTP** back (stage 7) — all as **frames→packets→segments** you can watch with tcpdump. Hold that single picture in your head and you're no longer memorising commands; you're reading a system you understand.",
         "**Clean up.** Stop the server (`kill %1` or `Ctrl-C`), remove the `/etc/hosts` line you added, and re-`--reload` the firewall to drop the runtime port. Leaving a lab tidy is itself a good ops habit.",
       ],
       exercise:
         "Do the full loop, then prove you can debug it. (1) Start `python3 -m http.server 8000` and confirm it with " +
-        "`ss -tlpn | grep 8000`. (2) Reach it three ways — loopback, your real IP, and a `mylab.local` name you add " +
+        "`ss -tlpn | grep 8000`. (2) Reach it three ways — loopback, your real IP, and a `mylab.test` name you add " +
         "to `/etc/hosts` — and confirm all three return the directory listing. (3) Open port 8000 in firewalld and, " +
         "from a second machine (or a phone on the same Wi-Fi, at `http://<your-ip>:8000`), load it. (4) Run `tcpdump " +
         "-ni any port 8000` and capture the handshake + GET while you reload the page. (5) Now have a friend (or " +
@@ -1029,12 +1033,13 @@ sudo firewall-cmd --remove-port=8000/tcp   # runtime-close it; now debug why it 
       drills: [
         "Start the server, then from another device open `http://<your-ip>:8000` and confirm the page loads over the real network.",
         "With the server running, run `ss -tn state established | grep 8000` while a client is connected to see the live socket pair.",
-        "Break it by binding local-only (`python3 -m http.server 8000 --bind 127.0.0.1`) and prove another host gets 'refused/timeout' while loopback still works — a listen-address fault, not a firewall one.",
+        "Break it by binding local-only (`python3 -m http.server 8000 --bind 127.0.0.1`) and prove another host gets 'Connection refused' while loopback still works — a listen-address fault, not a firewall one.",
         "Capture the full exchange to a file (`sudo tcpdump -ni any -w /tmp/cap.pcap port 8000`), reproduce a request, then read it back with `tcpdump -nr /tmp/cap.pcap` (or open it in Wireshark).",
       ],
       note:
         "The debugging *reasoning* is the real prize: 'refused' means the packet reached a host but nothing was " +
-        "listening (service/bind-address), while 'timeout' means it was silently dropped (firewall/routing) — that " +
+        "listening (service/bind-address), while 'No route to host' from a host you can ping, or a 'timeout', means a " +
+        "firewall or router stopped it (firewalld rejects by default; others silently drop) — that " +
         "one distinction, plus the loopback-vs-real-IP-vs-name ladder, resolves the overwhelming majority of " +
         "real-world network problems. For live, browser-based versions of these tools to keep practising, visit " +
         "`https://topo.carino.systems`.",

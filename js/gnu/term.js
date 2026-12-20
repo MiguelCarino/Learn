@@ -70,7 +70,13 @@
     for (let i = 0; i < s.length; i++) if (s.charCodeAt(i) === 10) n++;
     return s[s.length - 1] === "\n" ? n : n + 1;
   };
-  const plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
+  // UI chrome goes through the site dictionary (i18n.js, keyed by the English
+  // string); terminal output, commands and quest content stay English
+  const tt = (s) => (typeof window.t === "function" ? window.t(s) : s);
+  // a translated template with {name} placeholders
+  const tf = (s, vars) => tt(s).replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+  // "{n} line" / "{n} lines", translated
+  const tn = (n, one, many) => tf(n === 1 ? one : many, { n });
   const baseName = (p) => String(p).replace(/\/+$/, "").split("/").pop() || "/";
   const commonPrefix = (list) => {
     if (!list.length) return "";
@@ -402,7 +408,7 @@
 
     if (!host) throw new Error("mountTerminal: no host element");
     if (typeof G.createShell !== "function") {
-      host.innerHTML = '<div class="gt gt-broken"><p>The terminal engine (js/gnu/sh.js) did not load, so this terminal cannot start. Reload the page; if it keeps happening, a script was blocked.</p></div>';
+      host.innerHTML = '<div class="gt gt-broken"><p>' + esc(tt("The terminal engine (js/gnu/sh.js) did not load, so this terminal cannot start. Reload the page; if it keeps happening, a script was blocked.")) + "</p></div>";
       const noop = () => {};
       return { run: () => null, type: noop, focus: noop, clear: noop, reset: noop, destroy() { host.innerHTML = ""; }, shell: null, el: host.firstChild };
     }
@@ -442,48 +448,48 @@
               <span class="gt-dots" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="gt-title" data-r="title"></span>
               <span class="gt-tools">
-                <button type="button" class="gt-tbtn" data-act="files" aria-pressed="false" aria-controls="${me}-files">Files</button>
-                <button type="button" class="gt-tbtn" data-act="clear" title="Clear the screen (Ctrl-L)">Clear</button>
-                <button type="button" class="gt-tbtn" data-act="reset" title="Start over with a fresh sandbox">Reset</button>
+                <button type="button" class="gt-tbtn" data-act="files" aria-pressed="false" aria-controls="${me}-files">${esc(tt("Files"))}</button>
+                <button type="button" class="gt-tbtn" data-act="clear" title="${esc(tt("Clear the screen (Ctrl-L)"))}">${esc(tt("Clear"))}</button>
+                <button type="button" class="gt-tbtn" data-act="reset" title="${esc(tt("Start over with a fresh sandbox"))}">${esc(tt("Reset"))}</button>
               </span>
             </div>
             <div class="gt-screen" data-r="screen">
-              <div class="gt-log" data-r="log" role="log" aria-live="polite" aria-label="Terminal output"></div>
+              <div class="gt-log" data-r="log" role="log" aria-live="polite" aria-label="${esc(tt("Terminal output"))}"></div>
               <div class="gt-cands" data-r="cands" hidden></div>
               <div class="gt-line" data-r="line">
                 <label class="gt-ps" for="${me}-in" data-r="ps"></label>
                 <input class="gt-input" id="${me}-in" data-r="in" type="text" autocomplete="off" autocorrect="off"
                   autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-describedby="${me}-keys-help"
-                  aria-label="Command line">
+                  aria-label="${esc(tt("Command line"))}">
               </div>
               <div class="gt-search-hit" data-r="hit" hidden></div>
             </div>
-            <div class="gt-keys" role="group" aria-label="Terminal keys">
+            <div class="gt-keys" role="group" aria-label="${esc(tt("Terminal keys"))}">
               <button type="button" data-key="Tab">Tab</button>
-              <button type="button" data-key="C-c" aria-label="Control C">^C</button>
-              <button type="button" data-key="Up" aria-label="Previous command">↑</button>
-              <button type="button" data-key="Down" aria-label="Next command">↓</button>
-              <button type="button" data-ins="|" aria-label="Pipe">|</button>
-              <button type="button" data-ins=">" aria-label="Greater than">&gt;</button>
-              <button type="button" data-ins="~" aria-label="Tilde">~</button>
-              <button type="button" data-ins="-" aria-label="Dash">-</button>
-              <button type="button" data-ins="/" aria-label="Slash">/</button>
-              <button type="button" data-key="Enter" class="gt-key-enter" aria-label="Run">⏎</button>
+              <button type="button" data-key="C-c" aria-label="${esc(tt("Control C"))}">^C</button>
+              <button type="button" data-key="Up" aria-label="${esc(tt("Previous command"))}">↑</button>
+              <button type="button" data-key="Down" aria-label="${esc(tt("Next command"))}">↓</button>
+              <button type="button" data-ins="|" aria-label="${esc(tt("Pipe"))}">|</button>
+              <button type="button" data-ins=">" aria-label="${esc(tt("Greater than"))}">&gt;</button>
+              <button type="button" data-ins="~" aria-label="${esc(tt("Tilde"))}">~</button>
+              <button type="button" data-ins="-" aria-label="${esc(tt("Dash"))}">-</button>
+              <button type="button" data-ins="/" aria-label="${esc(tt("Slash"))}">/</button>
+              <button type="button" data-key="Enter" class="gt-key-enter" aria-label="${esc(tt("Run"))}">⏎</button>
             </div>
-            <p class="gt-help" id="${me}-keys-help">Tab completes · ↑ ↓ history · Ctrl-R search · Ctrl-C cancels · Esc then Tab leaves the terminal</p>
+            <p class="gt-help" id="${me}-keys-help">${esc(tt("Tab completes · ↑ ↓ history · Ctrl-R search · Ctrl-C cancels · Esc then Tab leaves the terminal"))}</p>
           </div>
           <details class="gt-panel gt-explain" data-r="explain"${ui.expl ? " open" : ""}>
-            <summary><span class="gt-panel-t">Explain</span><span class="gt-panel-m">what each part of the line does</span></summary>
+            <summary><span class="gt-panel-t">${esc(tt("Explain"))}</span><span class="gt-panel-m">${esc(tt("what each part of the line does"))}</span></summary>
             <div class="gt-x" data-r="x"></div>
           </details>
           <details class="gt-panel gt-insp" data-r="insp"${ui.insp ? " open" : ""}>
-            <summary><span class="gt-panel-t">Pipeline inspector</span><span class="gt-panel-m" data-r="inspMeta">what every | passes along</span></summary>
+            <summary><span class="gt-panel-t">${esc(tt("Pipeline inspector"))}</span><span class="gt-panel-m" data-r="inspMeta">${esc(tt("what every | passes along"))}</span></summary>
             <div class="gt-pipes" data-r="pipes"></div>
           </details>
         </div>
         <div class="gt-side" data-r="side">
           ${quests.length ? `<section class="gt-quests" data-r="quests" aria-labelledby="${me}-qh"></section>` : ""}
-          <section class="gt-files" id="${me}-files" data-r="files" aria-label="Files" hidden></section>
+          <section class="gt-files" id="${me}-files" data-r="files" aria-label="${esc(tt("Files"))}" hidden></section>
         </div>
         <div class="gt-sr" aria-live="polite" data-r="say"></div>
       </div>`;
@@ -614,7 +620,7 @@
       for (const c of chunks) total += lineCount(c.text);
       let skip = total > MAX_LINES ? total - MAX_LINES : 0;
       const box = elt("div", "gt-out");
-      if (skip) box.appendChild(elt("div", "gt-note", "[" + plural(skip, "earlier line") + " not shown here; the pipeline inspector has the full output]"));
+      if (skip) box.appendChild(elt("div", "gt-note", "[" + tn(skip, "{n} earlier line not shown here; the pipeline inspector has the full output", "{n} earlier lines not shown here; the pipeline inspector has the full output") + "]"));
       for (const c of chunks) {
         let text = c.text;
         if (skip) {
@@ -957,13 +963,13 @@
       else if (act === "files") { ui.files = !ui.files; saveUi(); syncFiles(); }
       else if (act === "reset") {
         if (!resetArm) {
-          b.textContent = "Reset? Click again";
+          b.textContent = tt("Reset? Click again");
           b.classList.add("is-armed");
-          resetArm = setTimeout(() => { resetArm = 0; b.textContent = "Reset"; b.classList.remove("is-armed"); }, 3000);
+          resetArm = setTimeout(() => { resetArm = 0; b.textContent = tt("Reset"); b.classList.remove("is-armed"); }, 3000);
           return;
         }
         clearTimeout(resetArm); resetArm = 0;
-        b.textContent = "Reset"; b.classList.remove("is-armed");
+        b.textContent = tt("Reset"); b.classList.remove("is-armed");
         reset();
       }
     });
@@ -986,12 +992,12 @@
       const line = search ? "" : (pending.length ? pending.join("\n") + "\n" : "") + input.value;
       xEl.textContent = "";
       if (!line.trim()) {
-        xEl.appendChild(elt("p", "gt-x-empty", "Start typing a command: each word is explained here before you run it."));
+        xEl.appendChild(elt("p", "gt-x-empty", tt("Start typing a command: each word is explained here before you run it.")));
         return;
       }
       let toks = [];
       try { toks = typeof G.explain === "function" ? G.explain(line, sh) || [] : []; } catch (e) { toks = []; }
-      if (!toks.length) { xEl.appendChild(elt("p", "gt-x-empty", "Nothing to explain yet.")); return; }
+      if (!toks.length) { xEl.appendChild(elt("p", "gt-x-empty", tt("Nothing to explain yet."))); return; }
       const row = elt("div", "gt-x-line");
       const list = elt("ul", "gt-x-notes");
       toks.forEach((t, i) => {
@@ -1008,7 +1014,7 @@
         li.dataset.i = i;
         const c = elt("code", "gt-k-" + kind, t.text);
         li.appendChild(c);
-        li.appendChild(elt("span", "gt-x-kind", KIND_LABEL[kind]));
+        li.appendChild(elt("span", "gt-x-kind", tt(KIND_LABEL[kind])));
         li.appendChild(elt("span", "gt-x-txt", t.note || ""));
         list.appendChild(li);
       });
@@ -1035,16 +1041,16 @@
       return { text: cut.join("\n"), more: Math.max(0, lines.length - n) };
     };
     const describe = (s) => {
-      if (!s) return "empty";
+      if (!s) return tt("empty");
       const n = lineCount(s);
       const bytes = typeof G.utf8ToBytes === "function" ? (() => { try { return G.utf8ToBytes(s).length; } catch (e) { return s.length; } })() : s.length;
-      return plural(n, "line") + " · " + (bytes >= 10240 ? Math.round(bytes / 1024) + " KiB" : bytes + " B");
+      return tn(n, "{n} line", "{n} lines") + " · " + (bytes >= 10240 ? Math.round(bytes / 1024) + " KiB" : bytes + " B");
     };
     function statusBadge(st) {
       const b = elt("span", "gt-exit " + (st === 0 ? "is-ok" : "is-bad"), "exit " + st);
       const why = st === 0 ? "success" : st === 127 ? "command not found" : st === 126 ? "found but cannot run" :
         st === 141 ? "stopped by SIGPIPE: the next command stopped reading" : "failure (a non-zero exit status)";
-      b.title = "exit status " + st + ": " + why;
+      b.title = tf("exit status {n}: {why}", { n: st, why: tt(why) });
       return b;
     }
     function ioBlock(label, data, cls, n) {
@@ -1057,7 +1063,7 @@
         const p = preview(data, n);
         const pre = elt("pre", "gt-io-b", p.text);
         d.appendChild(pre);
-        if (p.more) d.appendChild(elt("div", "gt-io-more", "+ " + plural(p.more, "more line")));
+        if (p.more) d.appendChild(elt("div", "gt-io-more", "+ " + tn(p.more, "{n} more line", "{n} more lines")));
       }
       return d;
     }
@@ -1075,19 +1081,19 @@
       card.appendChild(btn);
       if (isFirst) {
         if (t.stdin) card.appendChild(ioBlock("stdin", t.stdin, "gt-io-in", 2));
-        else card.appendChild(elt("div", "gt-io gt-io-in gt-io-none", "stdin: nothing piped in"));
+        else card.appendChild(elt("div", "gt-io gt-io-in gt-io-none", "stdin: " + tt("nothing piped in")));
       } else card.appendChild(ioBlock("stdin", t.stdin, "gt-io-in", 2));
       card.appendChild(ioBlock("stdout", t.stdout, "gt-io-out", 6));
       if (t.stderr) card.appendChild(ioBlock("stderr", t.stderr, "gt-io-err", 3));
       const full = elt("div", "gt-stage-full");
       full.id = id;
       full.hidden = true;
-      full.appendChild(elt("div", "gt-io-l", "full stdout"));
+      full.appendChild(elt("div", "gt-io-l", tt("full stdout")));
       const pre = elt("pre", "gt-stage-pre");
-      renderAnsi(pre, t.stdout || "(empty)");
+      renderAnsi(pre, t.stdout || tt("(empty)"));
       full.appendChild(pre);
       if (t.stderr) {
-        full.appendChild(elt("div", "gt-io-l", "full stderr"));
+        full.appendChild(elt("div", "gt-io-l", tt("full stderr")));
         const pe = elt("pre", "gt-stage-pre gt-e");
         renderAnsi(pe, t.stderr);
         full.appendChild(pe);
@@ -1105,10 +1111,10 @@
       pipesEl.textContent = "";
       const trace = Array.isArray(result && result.trace) ? result.trace : [];
       if (!trace.length) {
-        inspMeta.textContent = "what every | passes along";
-        pipesEl.appendChild(elt("p", "gt-x-empty", result && result.line && result.line.trim()
+        inspMeta.textContent = tt("what every | passes along");
+        pipesEl.appendChild(elt("p", "gt-x-empty", tt(result && result.line && result.line.trim()
           ? "That line ran no commands (only assignments, keywords or a syntax error)."
-          : "Run a command: each pipeline appears here as a chain of cards, one per command, showing what flows through every |."));
+          : "Run a command: each pipeline appears here as a chain of cards, one per command, showing what flows through every |.")));
         return;
       }
       const groups = [];
@@ -1119,20 +1125,20 @@
         if (!g) { g = []; byIdx.set(k, g); groups.push(g); }
         g.push(t);
       });
-      inspMeta.textContent = plural(groups.length, "pipeline") + " · " + plural(trace.length, "command");
+      inspMeta.textContent = tn(groups.length, "{n} pipeline", "{n} pipelines") + " · " + tn(trace.length, "{n} command", "{n} commands");
       groups.slice(0, MAX_PIPES).forEach((g, pi) => {
         g.sort((a, b) => (a.stageIndex || 0) - (b.stageIndex || 0));
         const row = elt("div", "gt-pipe");
         row.setAttribute("role", "group");
-        row.setAttribute("aria-label", "Pipeline " + (pi + 1) + ": " + g.map((t) => t.cmd).join(" | "));
-        if (groups.length > 1) row.appendChild(elt("div", "gt-pipe-n", "pipeline " + (pi + 1)));
+        row.setAttribute("aria-label", tf("Pipeline {n}", { n: pi + 1 }) + ": " + g.map((t) => t.cmd).join(" | "));
+        if (groups.length > 1) row.appendChild(elt("div", "gt-pipe-n", tf("pipeline {n}", { n: pi + 1 })));
         const chain = elt("div", "gt-chain");
         g.forEach((t, si) => {
           if (si) {
             const arrow = elt("div", "gt-arrow");
             arrow.setAttribute("aria-hidden", "true");
             arrow.appendChild(elt("span", "gt-arrow-bar", "|"));
-            arrow.appendChild(elt("span", "gt-arrow-n", plural(lineCount(g[si - 1].stdout || ""), "line")));
+            arrow.appendChild(elt("span", "gt-arrow-n", tn(lineCount(g[si - 1].stdout || ""), "{n} line", "{n} lines")));
             chain.appendChild(arrow);
           }
           chain.appendChild(stageCard(t, si === 0, pi, si));
@@ -1140,7 +1146,7 @@
         row.appendChild(chain);
         pipesEl.appendChild(row);
       });
-      if (groups.length > MAX_PIPES) pipesEl.appendChild(elt("p", "gt-x-empty", "… and " + plural(groups.length - MAX_PIPES, "more pipeline") + " (from a loop, probably) not shown."));
+      if (groups.length > MAX_PIPES) pipesEl.appendChild(elt("p", "gt-x-empty", tn(groups.length - MAX_PIPES, "… and {n} more pipeline (from a loop, probably) not shown.", "… and {n} more pipelines (from a loop, probably) not shown.")));
     }
 
     /* ---------- quests ---------- */
@@ -1157,8 +1163,8 @@
       viewQuest = null;
       const next = firstOpen();
       renderQuests(q.id);
-      note("✓ Quest solved: " + q.title + (next < 0 ? "  · every quest is done!" : ""), "gt-win-note");
-      say("Quest solved: " + q.title + ". " + (next < 0 ? "Every quest is done." : "Next: " + quests[next].title + "."));
+      note("✓ " + tf("Quest solved: {title}", { title: q.title }) + (next < 0 ? "  · " + tt("every quest is done!") : ""), "gt-win-note");
+      say(tf("Quest solved: {title}", { title: q.title }) + ". " + (next < 0 ? tt("Every quest is done.") : tf("Next: {title}.", { title: quests[next].title })));
       scrollDown();
     }
     function renderQuests(justId) {
@@ -1170,28 +1176,28 @@
       const pct = Math.round((n / quests.length) * 100);
       let html = `
         <div class="gt-q-head">
-          <h4 id="${me}-qh">Quests</h4>
+          <h4 id="${me}-qh">${esc(tt("Quests"))}</h4>
           <span class="gt-q-count"><b>${n}</b> / ${quests.length}</span>
         </div>
-        <div class="gt-q-bar" role="progressbar" aria-label="Quests solved" aria-valuemin="0" aria-valuemax="${quests.length}" aria-valuenow="${n}"><span style="width:${pct}%"></span></div>`;
+        <div class="gt-q-bar" role="progressbar" aria-label="${esc(tt("Quests solved"))}" aria-valuemin="0" aria-valuemax="${quests.length}" aria-valuenow="${n}"><span style="width:${pct}%"></span></div>`;
       if (q) {
         const isDone = solved.has(q.id);
         const shown = hintShown[q.id] || (!q.hint && !!q.solution);
         html += `
         <div class="gt-q-cur${isDone ? " is-done" : ""}">
-          <div class="gt-q-kicker">${isDone ? "Solved · quest " : "Quest "}${showIdx + 1}</div>
+          <div class="gt-q-kicker">${esc(tf(isDone ? "Solved · quest {n}" : "Quest {n}", { n: showIdx + 1 }))}</div>
           <div class="gt-q-title">${esc(q.title)}</div>
           <div class="gt-q-goal">${md(q.goal || "")}</div>
-          ${hintShown[q.id] && q.hint ? `<p class="gt-q-hint"><span>Hint</span> ${md(q.hint)}</p>` : ""}
+          ${hintShown[q.id] && q.hint ? `<p class="gt-q-hint"><span>${esc(tt("Hint"))}</span> ${md(q.hint)}</p>` : ""}
           <div class="gt-q-btns">
-            ${q.hint && !hintShown[q.id] ? '<button type="button" class="gt-qbtn" data-q="hint">Hint</button>' : ""}
-            ${q.solution && shown ? '<button type="button" class="gt-qbtn" data-q="solve">Show solution</button>' : ""}
-            ${viewQuest != null ? '<button type="button" class="gt-qbtn gt-qbtn-ghost" data-q="back">Back to the current quest</button>' : ""}
+            ${q.hint && !hintShown[q.id] ? '<button type="button" class="gt-qbtn" data-q="hint">' + esc(tt("Hint")) + "</button>" : ""}
+            ${q.solution && shown ? '<button type="button" class="gt-qbtn" data-q="solve">' + esc(tt("Show solution")) + "</button>" : ""}
+            ${viewQuest != null ? '<button type="button" class="gt-qbtn gt-qbtn-ghost" data-q="back">' + esc(tt("Back to the current quest")) + "</button>" : ""}
           </div>
         </div>`;
       } else {
-        html += `<div class="gt-q-cur is-all"><div class="gt-q-title">Every quest solved</div>
-          <div class="gt-q-goal">The sandbox is yours: keep exploring, or start the quests over.</div></div>`;
+        html += `<div class="gt-q-cur is-all"><div class="gt-q-title">${esc(tt("Every quest solved"))}</div>
+          <div class="gt-q-goal">${esc(tt("The sandbox is yours: keep exploring, or start the quests over."))}</div></div>`;
       }
       const items = quests.map((qq, i) => {
         const done = solved.has(qq.id);
@@ -1199,14 +1205,14 @@
         const label = esc(qq.title);
         const tick = `<span class="gt-q-tick" aria-hidden="true">${done ? "✓" : i + 1}</span>`;
         const inner = done
-          ? `<button type="button" class="gt-q-item" data-view="${i}" aria-label="${label}: solved. Show this quest again">${tick}<span>${label}</span></button>`
-          : `<span class="gt-q-item">${tick}<span>${label}</span><span class="gt-sr">${i === cur ? ": current quest" : ": locked"}</span></span>`;
+          ? `<button type="button" class="gt-q-item" data-view="${i}" aria-label="${esc(tf("{title}: solved. Show this quest again", { title: qq.title }))}">${tick}<span>${label}</span></button>`
+          : `<span class="gt-q-item">${tick}<span>${label}</span><span class="gt-sr">${esc(": " + tt(i === cur ? "current quest" : "locked"))}</span></span>`;
         return `<li class="${state}${qq.id === justId ? " is-new" : ""}">${inner}</li>`;
       }).join("");
       html += compact
-        ? `<details class="gt-q-all"><summary>All quests</summary><ol class="gt-q-list">${items}</ol></details>`
+        ? `<details class="gt-q-all"><summary>${esc(tt("All quests"))}</summary><ol class="gt-q-list">${items}</ol></details>`
         : `<ol class="gt-q-list">${items}</ol>`;
-      if (n) html += `<button type="button" class="gt-link" data-q="reset">Start the quests over</button>`;
+      if (n) html += `<button type="button" class="gt-link" data-q="reset">${esc(tt("Start the quests over"))}</button>`;
       const openAll = questsEl.querySelector(".gt-q-all");
       const wasOpen = openAll && openAll.open;
       questsEl.innerHTML = html;
@@ -1231,7 +1237,7 @@
           solved = new Set(); hintShown = {}; viewQuest = null;
           if (questKey) store.set(questKey, []);
           renderQuests();
-          say("Quests start over.");
+          say(tt("Quests start over."));
         }
       });
       renderQuests();
@@ -1251,7 +1257,7 @@
       const cwd = fs.cwd;
       filesEl.textContent = "";
       const head = elt("div", "gt-f-head");
-      head.appendChild(elt("h4", "", "Files"));
+      head.appendChild(elt("h4", "", tt("Files")));
       head.appendChild(elt("code", "gt-f-cwd", shortCwd()));
       filesEl.appendChild(head);
       const tools = elt("div", "gt-f-tools");
@@ -1267,7 +1273,7 @@
       cb.checked = !!ui.hidden;
       cb.dataset.r = "hidden";
       lab.appendChild(cb);
-      lab.appendChild(document.createTextNode(" hidden files"));
+      lab.appendChild(document.createTextNode(" " + tt("hidden files")));
       tools.appendChild(lab);
       filesEl.appendChild(tools);
       let count = 0;
@@ -1275,7 +1281,7 @@
       const build = (dir, depth) => {
         const ul = elt("ul", "gt-f-list");
         let names = [];
-        try { names = fs.readdir(dir); } catch (e) { ul.appendChild(elt("li", "gt-f-err", e && e.message ? e.message : "cannot read")); return ul; }
+        try { names = fs.readdir(dir); } catch (e) { ul.appendChild(elt("li", "gt-f-err", e && e.message ? e.message : tt("cannot read"))); return ul; }
         names = names.filter((n) => ui.hidden || n[0] !== ".");
         for (const name of names) {
           if (++count > 300) { ul.appendChild(elt("li", "gt-dim", "…")); break; }
@@ -1307,7 +1313,7 @@
           }
           ul.appendChild(li);
         }
-        if (!names.length) ul.appendChild(elt("li", "gt-dim", "(empty)"));
+        if (!names.length) ul.appendChild(elt("li", "gt-dim", tt("(empty)")));
         return ul;
       };
       filesEl.appendChild(build(cwd, 0));
@@ -1341,7 +1347,7 @@
       pending = [];
       clearScreen();
       if (opts.intro) note(opts.intro, "gt-intro");
-      note("[a fresh sandbox: every file is back the way it started]", "gt-dim");
+      note("[" + tt("a fresh sandbox: every file is back the way it started") + "]", "gt-dim");
       paintPrompt();
       renderInspector(null);
       if (ui.files) renderFiles();

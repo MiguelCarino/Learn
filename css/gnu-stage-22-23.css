@@ -1,7 +1,7 @@
 /* Carino Learn — GNU course, stages 22 and 23 labs (classes prefixed g22-).
    Uses only the tokens declared in carino-ui.css; raw colours appear only as fallbacks. */
 
-.g22-lab { display: grid; gap: 14px; min-width: 0; }
+.g22-lab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
 .g22-lab code { font-family: var(--mono); }
 .g22-muted { color: var(--text-muted); font-size: var(--fs-sm); }
 .g22-gold { color: var(--accent); }
@@ -30,13 +30,13 @@
 .g22-dl dd { margin: 0; color: var(--text); overflow-wrap: anywhere; }
 
 /* the four steps */
-.g22-step { border-top: 1px solid var(--border); padding-top: 12px; display: grid; gap: 8px; min-width: 0; }
+.g22-step { border-top: 1px solid var(--border); padding-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .g22-h { margin: 0; display: flex; align-items: center; gap: 8px; font-size: var(--fs-body); color: var(--text); }
 .g22-n {
   display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 999px;
   border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: var(--fs-micro);
 }
-.g22-field { display: grid; gap: 4px; min-width: 0; }
+.g22-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
 .g22-field > span {
   font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);
 }
@@ -65,7 +65,7 @@
 .g22-radios input, .g22-check input { accent-color: var(--accent); }
 
 .g22-math {
-  display: grid; gap: 4px; font-size: var(--fs-sm); color: var(--text-sec); min-width: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: var(--fs-sm); color: var(--text-sec); min-width: 0;
 }
 .g22-math:empty { display: none; }
 .g22-math > div { overflow-wrap: anywhere; }
@@ -114,7 +114,7 @@
 .g22-head { stroke: var(--text); stroke-width: 1.5; }
 .g22-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .g22-stat {
-  display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elev);
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-elev);
 }
 .g22-stat span {
   font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);

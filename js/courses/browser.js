@@ -15,7 +15,7 @@ window.COURSES["browser"] = {
   icon: "browser",
   blurb: "Understand what a browser is, the web it runs, and how to fix it.",
   intro:
-    "This is a hands-on tour of the tool you already use all day. Twelve practical stages take you " +
+    "This is a hands-on tour of the tool you already use all day. Thirteen practical stages take you " +
     "from 'what actually is a browser?' to reading network traffic, understanding cookies, origins " +
     "and permissions, and confidently troubleshooting a broken page or a connection error — all " +
     "using the browser's own built-in DevTools (press F12). Everything works in Chrome, Edge, Brave " +
@@ -39,7 +39,7 @@ window.COURSES["browser"] = {
         ["Edge", "Blink (+ V8)", "Microsoft, rebuilt on Chromium in 2020 — behaves like Chrome"],
         ["Brave", "Blink (+ V8)", "Chromium-based with built-in tracker/ad blocking"],
         ["Firefox", "Gecko (+ SpiderMonkey)", "Mozilla's independent engine; strong privacy defaults"],
-        ["Safari", "WebKit (+ JavaScriptCore)", "Apple's engine; on iPhones every browser must use it"],
+        ["Safari", "WebKit (+ JavaScriptCore)", "Apple's engine; on iPhones every browser must use it (outside the EU and Japan)"],
       ],
       foot: "'Chromium' is the open-source base Chrome/Edge/Brave share. Testing in a Blink browser AND Firefox catches most cross-engine bugs.",
     },
@@ -174,7 +174,7 @@ navigator.userAgent`,
       ],
       note:
         "On iPhones and iPads, every browser — even 'Chrome' — is required by Apple to use the WebKit engine " +
-        "underneath, so a bug you see only on iOS is often a WebKit quirk, not a Chrome one. On desktop and Android " +
+        "underneath (only the EU and Japan now let browsers bring their own engine), so a bug you see only on iOS is often a WebKit quirk, not a Chrome one. On desktop and Android " +
         "the engines are genuinely different, which is why cross-browser testing matters.",
     },
 
@@ -352,7 +352,7 @@ curl -I http://github.com`,
       note:
         "If the Network panel is empty, you probably opened it AFTER the page loaded — it only records while open, so " +
         "reload to capture. Tick 'Preserve log' to keep entries across navigations (useful for watching redirects and " +
-        "logins), and remember the throttling dropdown can simulate a slow 3G connection to feel what mobile users feel.",
+        "logins), and remember the throttling dropdown (Chrome's presets include 'Slow 4G' and '3G') can simulate a slow mobile connection to feel what mobile users feel.",
     },
 
     /* -------------------------------------------------------------- 4 */
@@ -499,19 +499,25 @@ sessionStorage.setItem("scratch", "123")`,
 // the scheme + host + port that define its identity:
 window.location.origin       // e.g. "https://example.com"
 
-// Try to fetch from a DIFFERENT site without permission and watch
-// the browser BLOCK it with a CORS error in the Console:
+// Read from a DIFFERENT site. GitHub's API opts in by sending
+// Access-Control-Allow-Origin: * so this one is ALLOWED:
 fetch("https://api.github.com/repos/nodejs/node")
   .then(r => r.json())
-  .then(data => console.log(data.full_name))
-  .catch(err => console.log("blocked or failed:", err))`,
+  .then(data => console.log("allowed:", data.full_name))
+
+// example.com sends no CORS header, so from any other site the
+// browser BLOCKS the read and prints a CORS error in the Console:
+fetch("https://example.com/")
+  .then(r => r.text())
+  .then(t => console.log("read", t.length, "characters"))
+  .catch(err => console.log("blocked:", err.message))`,
       lang: "text",
       walkthrough: [
         "**An 'origin' is a website's identity: scheme + host + port.** `https://example.com` is one origin; `http://example.com` (different scheme), `https://api.example.com` (different host) and `https://example.com:8080` (different port) are all **different** origins. Two URLs are 'same-origin' only if all three match. This precise definition is the hinge everything else turns on.",
         "**The same-origin policy** is the browser's foundational security rule: JavaScript running on one origin **cannot read the responses** it gets from a *different* origin unless that other origin explicitly allows it. Without this, a random ad or malicious page could quietly read your logged-in email or bank in another tab. It's the wall that makes the multi-site web safe.",
         "**CORS is the doorway in that wall.** Legitimate cross-site requests are everywhere (a site calling a public API — Application Programming Interface, a service one program offers another — or a front-end talking to its own API on another subdomain), so CORS lets a server *opt in* by sending the **`Access-Control-Allow-Origin`** response header naming who may read its data. If the header is present and matches, the browser allows the read; if it's missing, the browser blocks it — even though the request itself succeeded on the network.",
         "**Reading a CORS error.** When blocked, the Console shows something like *'Access to fetch at X from origin Y has been blocked by CORS policy: No Access-Control-Allow-Origin header is present.'* The critical insight: **this is the browser protecting you, and the fix is on the SERVER, not in your page.** The other site's owner must send the right `Access-Control-Allow-Origin` header. You can't fix a real CORS error purely from the front end — and that's by design, so no page can grant itself access it wasn't given.",
-        "**Watch it happen.** The `fetch(...)` snippet asks a cross-origin API for data. If GitHub's API sends the permissive CORS header, you'll see the repo name logged; if a server doesn't, the `.catch` fires and you'll see the CORS complaint in the Console. Either way, the Network panel will show the request as sent — CORS blocks your *reading of the response*, not the request itself, which trips up a lot of people.",
+        "**Watch it happen.** The snippet makes two cross-origin requests. GitHub's API sends the permissive `Access-Control-Allow-Origin: *` header, so you'll see the repo name logged; example.com sends no such header, so its `.catch` fires (`blocked: Failed to fetch` or similar) and the Console shows the CORS complaint in red. Either way, the Network panel will show the request as sent — CORS blocks your *reading of the response*, not the request itself, which trips up a lot of people.",
         "**Mixed content** is a related block: a page loaded over secure **HTTPS** (HyperText Transfer Protocol Secure) that tries to pull a script or image over plain, insecure **HTTP** (HyperText Transfer Protocol). The browser blocks (or upgrades) it, because one insecure resource can compromise the whole secure page. If images vanish or features break only on the HTTPS version of a site, check the Console for 'Mixed Content' warnings.",
         "**HTTPS/TLS and the Security panel.** The lock icon means the connection is encrypted with **TLS** (Transport Layer Security) and the server proved its identity with a digital **certificate** — nobody in between can read or tamper with the traffic. Open the **Security panel** to see the certificate details, who issued it, and whether any part of the page was served insecurely. A missing lock, or a warning here, is your cue that the connection isn't fully trustworthy.",
       ],
@@ -668,7 +674,7 @@ navigator.permissions.query({ name: "notifications" })
         "extensions and what incognito really does lets you make informed choices instead of relying on " +
         "myths — and troubleshoot the surprising number of problems that extensions cause.",
       concepts: [
-        "third-party cookies & their phase-out",
+        "third-party cookies: blocked, partitioned or allowed",
         "fingerprinting (briefly)",
         "trackers & cross-site tracking",
         "extensions: power & risk",
@@ -685,13 +691,13 @@ console.log("Cores:", navigator.hardwareConcurrency)
 console.log("Timezone:", Intl.DateTimeFormat().resolvedOptions().timeZone)`,
       lang: "text",
       walkthrough: [
-        "**First-party vs third-party cookies.** A **first-party** cookie belongs to the site in your address bar (fine — it keeps you logged in). A **third-party** cookie is set by a *different* domain embedded in the page (an ad network, a 'like' button), and because that same domain appears on thousands of sites, it can recognise you across all of them — the classic cross-site tracking mechanism. Browsers are **phasing third-party cookies out**: Firefox and Safari block them by default already, and Chrome has been restricting them.",
+        "**First-party vs third-party cookies.** A **first-party** cookie belongs to the site in your address bar (fine — it keeps you logged in). A **third-party** cookie is set by a *different* domain embedded in the page (an ad network, a 'like' button), and because that same domain appears on thousands of sites, it can recognise you across all of them — the classic cross-site tracking mechanism. Browsers handle them differently: **Safari blocks** them by default; **Firefox partitions** them with Total Cookie Protection (each site gets its own separate cookie jar, so a tracker's cookie can't follow you from one site to the next); and **Chrome still allows** them by default — Google dropped its plan to phase them out and retired its 'Privacy Sandbox' replacement in October 2025.",
         "**Fingerprinting is tracking without cookies.** Even with cookies blocked, a site can combine many small, individually-harmless signals — your user-agent, screen size, language, timezone, installed fonts, graphics quirks — into a **fingerprint** that's often unique enough to re-identify you. The Console snippet shows just a handful of those signals; the unsettling part is how much a page can read without asking. It's harder to defend against than cookies, which is why privacy browsers work to make everyone *look the same*.",
         "**Trackers** are the third-party scripts and pixels that do this watching — analytics, ad networks, social widgets. In the **Network panel** you can literally see requests going out to tracker domains as you browse. Privacy-focused browsers and blockers maintain lists of these domains and stop the requests before they leave.",
-        "**Extensions are powerful — and that's the risk.** A browser extension can be brilliant (a password manager, a blocker), but many request permission to **'read and change all your data on all websites'**, which is exactly the access a malicious or hijacked extension needs to steal passwords or inject ads. Install few, from reputable sources, and periodically review each one's permissions in the browser's extensions page. A sold or compromised extension is a real and common attack.",
+        "**Extensions are powerful — and that's the risk.** A browser extension can be brilliant (a password manager, a blocker), but many request permission to **'read and change all your data on all websites'**, which is exactly the access a malicious or hijacked extension needs to steal passwords or inject ads. Install few, from reputable sources, and periodically review each one's permissions in the browser's extensions page. A sold or compromised extension is a real and common attack. And what an extension *can* do depends on the browser: Chrome's newer extension rules (Manifest V3) deliberately limit what content blockers may do, which matters for the last point below.",
         "**What incognito / private mode actually does:** it gives you a **fresh session with no existing cookies or history**, and it **forgets everything when you close the window** — new cookies, history and form data are discarded locally. That's genuinely useful for signing into a second account or leaving no local trace on a shared computer.",
         "**What incognito does NOT do:** it does **not** hide you from the websites you visit, your employer or school network, or your internet provider. You are not anonymous — the sites still see your IP and can fingerprint you; incognito only controls what's stored *on your own device*. This is the web's most widespread misconception, and worth stating plainly.",
-        "**Blocking and clearing.** A **content blocker** (uBlock Origin, or Brave's and Firefox's built-in protections) stops tracker and ad requests, which also speeds pages up and cuts data use. And when you want a clean slate, **clearing browsing data** (history, cookies, cache — Ctrl+Shift+Del) removes what's stored locally. Prefer clearing *one site's* data (stage 5) when you only need to fix one site, and a full clear when you want to genuinely reset.",
+        "**Blocking and clearing.** A **content blocker** (uBlock Origin in Firefox, or Brave's and Firefox's built-in protections) stops tracker and ad requests, which also speeds pages up and cuts data use. And when you want a clean slate, **clearing browsing data** (history, cookies, cache — Ctrl+Shift+Del) removes what's stored locally. Prefer clearing *one site's* data (stage 5) when you only need to fix one site, and a full clear when you want to genuinely reset. (In Chrome, Manifest V3 disabled the full uBlock Origin in 2025; only the lighter **uBlock Origin Lite** remains there, while the full version still works in Firefox.)",
       ],
       exercise:
         "See what the web sees. In the Console, run the fingerprint snippet and read how many identifying signals your " +
@@ -859,7 +865,7 @@ date`,
 `// A whole-course workout, run in the DevTools Console + panels.
 
 // 1) Measure how long the page took to load (in milliseconds):
-performance.now()
+performance.getEntriesByType("navigation")[0].loadEventEnd
 
 // 2) Audit the page's requests programmatically:
 performance.getEntriesByType("resource").length   // how many resources?

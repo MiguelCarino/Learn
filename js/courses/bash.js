@@ -197,7 +197,8 @@ echo "Today is $today"`,
       note:
         "There are no real 'types' in bash — every variable is text. `count=5` stores the " +
         "two characters `5`, not a number. Bash only treats text as a number in special " +
-        "arithmetic contexts you'll meet in stage 5. Until then, think strings.",
+        "contexts: numeric tests like `-gt` (stage 5) and arithmetic like `$(( ))` (stage 6). " +
+        "Until then, think strings.",
     },
 
     /* -------------------------------------------------------------- 2 */

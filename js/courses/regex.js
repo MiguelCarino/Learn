@@ -80,7 +80,7 @@ window.COURSES["regex"] = {
         ["g", "flag: global — all matches, not just the first"],
         ["m", "flag: ^ and $ match every line"],
         ["s", "flag: . also matches a newline (dotall)"],
-        ["x", "flag: ignore whitespace / allow # comments in the pattern"],
+        ["x", "flag: ignore whitespace / allow # comments (PCRE, Python — not JavaScript)"],
       ],
     },
     {
@@ -282,7 +282,8 @@ grep -E '[[:alpha:]]' file      # POSIX class: any alphabetic character
         "\\w includes the underscore",
       ],
       code:
-`# \\d \\w \\s need PCRE — use grep -P (not -E)
+`# \\d needs PCRE — use grep -P (not -E). GNU grep also knows \\w \\s
+# as an extension, so those work with -E too; \\d never does.
 grep -P '\\d' file        # \\d = a digit (same as [0-9])
 grep -P '\\w' file        # \\w = word char: a letter, digit or underscore
 grep -P '\\s' file        # \\s = whitespace (space, tab, newline)
@@ -298,7 +299,7 @@ grep -E '[[:digit:]]' file
       walkthrough: [
         "**Shorthand classes are quick abbreviations** for common sets. **`\\d`** = a digit (same as `[0-9]`), **`\\w`** = a 'word character' (a letter, digit or underscore), **`\\s`** = whitespace (space, tab, newline). They make patterns much shorter — a time is just `\\d\\d:\\d\\d`.",
         "**Their capital versions negate them.** **`\\D`** = anything that is NOT a digit, **`\\W`** = not a word character, **`\\S`** = not whitespace. Handy rule: lowercase = 'in the set', uppercase = 'everything else'.",
-        "**Availability is the catch.** These come from **PCRE** (Perl-Compatible Regular Expressions), so they work in **`grep -P`**, JavaScript, Python, GNU `sed`, and most editors — but **NOT** in POSIX **`grep -E`**. In `-E`, write `[0-9]` or `[[:digit:]]` instead of `\\d`.",
+        "**Availability is the catch.** These come from **PCRE** (Perl-Compatible Regular Expressions), so they work in **`grep -P`**, JavaScript, Python, and most editors. GNU `grep` and GNU `sed` also accept **`\\w`** and **`\\s`** as extensions (even in `-E` mode), but **NOT** **`\\d`** — in `grep -E` and `sed`, write `[0-9]` or `[[:digit:]]` instead of `\\d`.",
         "**So which do I use?** In JS/Python and `grep -P`, reach for `\\d \\w \\s` — they're concise and universally understood there. On a strict POSIX `grep -E` (or in `awk`), fall back to the class or POSIX form. Stage 10 lists exactly what each tool supports.",
         "**A subtlety:** `\\w` includes the underscore `_`, and (with Unicode on in some engines) accented letters too — it is *not* just `[a-z]`. Likewise `\\d` can match non-ASCII digits in some engines. For plain ASCII work this rarely bites, but it's why `\\w` and `[a-zA-Z]` aren't perfectly identical.",
       ],
@@ -349,7 +350,7 @@ grep -P '\\bcat\\b' file        # the WORD cat, not "category" or "scatter"
       walkthrough: [
         "**Anchors match a *position*, not a character** — they have zero width. **`^`** matches the start of a line, **`$`** the end. So `^Error` finds lines that *begin* with `Error`, and `done$` finds lines that *end* with `done`.",
         "**Combine them to match a whole line.** **`^$`** matches a completely empty line (start immediately followed by end). **`^cat$`** matches a line that is *exactly* `cat` and nothing else — the way to demand an exact match rather than 'contains'.",
-        "**`\\b` is a word boundary** — the invisible edge between a word character (`\\w`) and a non-word character. **`\\bcat\\b`** matches the standalone word `cat` but not `category` or `scatter`. This fixes the stage-0 problem of matching inside longer words. (`\\b` needs `grep -P`; it's a PCRE feature.)",
+        "**`\\b` is a word boundary** — the invisible edge between a word character (`\\w`) and a non-word character. **`\\bcat\\b`** matches the standalone word `cat` but not `category` or `scatter`. This fixes the stage-0 problem of matching inside longer words. (`\\b` comes from Perl-style regex: it works in `grep -P`, and GNU `grep` and `sed` accept it as an extension too, but strictly POSIX tools may not.)",
         "**`\\B`** is the opposite — a *non*-boundary, a position *inside* a word. `\\Bcat\\B` matches `cat` only when it's buried in a longer word (like the middle of `muscatel`). Less common, but occasionally exactly what you want.",
         "**Multiline behavior.** In line-based tools like `grep`, `^` and `$` already match the start/end of each line. In JavaScript and Python, `^`/`$` anchor to the whole string by default — you turn on per-line behavior with the **`m`** (multiline) flag, after which they match at every line break. Stage 10 covers flags.",
       ],
@@ -672,30 +673,32 @@ grep -P '\\d{2,3}' file      # PCRE (-P): full Perl syntax, \\d works
 
 # Flags change how a pattern behaves:
 #   i = ignore case      g = all matches (not just first)
-#   m = ^/$ match each line   s = . also matches newline   x = allow spacing/comments
+#   m = ^/$ match each line   s = . also matches newline
+#   x = allow spacing/comments (PCRE, Python; JavaScript has no x flag)
 # JavaScript:  /cat/gi          Python:  re.findall("cat", text, re.I)`,
       lang: "bash",
       walkthrough: [
         "**There is no single 'regex' — there are dialects (flavors),** and the differences are small but bite. The three you meet on Linux are POSIX **BRE**, POSIX **ERE**, and **PCRE**.",
         "**BRE (Basic Regular Expression)** is what plain **`grep`** and `sed` use by default. Quirk: `+ ? { } ( ) |` are *literal* unless escaped, so a quantifier count is `a\\{2,3\\}` and a group is `\\(...\\)`. Verbose and easy to get wrong.",
-        "**ERE (Extended Regular Expression)** is **`grep -E`** (and `sed -E`, `awk`). Now `+ ? { } ( ) |` work *unescaped* — much nicer. But ERE still has **no** `\\d`, `\\w`, `\\b`; use `[0-9]`, `[[:digit:]]`, and so on.",
+        "**ERE (Extended Regular Expression)** is **`grep -E`** (and `sed -E`, `awk`). Now `+ ? { } ( ) |` work *unescaped* — much nicer. Standard POSIX ERE has **no** `\\d`, `\\w`, `\\b`; GNU `grep` and `sed` add `\\w \\s \\b` as extensions, but never `\\d` — use `[0-9]`, `[[:digit:]]`, and so on.",
         "**PCRE (Perl-Compatible Regular Expressions)** is **`grep -P`**, and the family that JavaScript and Python's `re` closely follow. This is the full toolkit: `\\d \\w \\s`, lazy `*?`, lookaround, named groups, backreferences. When you want everything, use `-P` (or write in JS/Python).",
-        "**Flags tune matching, and you'll use these constantly.** **`i`** = ignore case, **`g`** = find all matches not just the first, **`m`** = make `^`/`$` match at every line, **`s`** = let `.` match newlines too ('dotall'), **`x`** = 'extended': ignore whitespace and allow `#` comments in the pattern for readability. In JS they're suffixes — `/cat/gi`; in Python they're arguments — `re.findall(\"cat\", text, re.I)`; in grep, `-i` gives case-insensitivity.",
-        "**The differences that actually bite:** `\\d` doesn't exist in `grep -E` (use `[0-9]`); braces need escaping in plain `grep` (BRE); lookbehind is missing in `sed`/`awk`/POSIX grep; and `\\b` needs `grep -P`. When a pattern 'works on regex101 but not in grep', a flavor mismatch is almost always why — set regex101's flavor selector to match your tool.",
+        "**Flags tune matching, and you'll use these constantly.** **`i`** = ignore case, **`g`** = find all matches not just the first, **`m`** = make `^`/`$` match at every line, **`s`** = let `.` match newlines too ('dotall'), **`x`** = 'extended': ignore whitespace and allow `#` comments in the pattern for readability (PCRE and Python's `re.X`; JavaScript has no `x` flag). In JS they're suffixes — `/cat/gi`; in Python they're arguments — `re.findall(\"cat\", text, re.I)`; in grep, `-i` gives case-insensitivity.",
+        "**The differences that actually bite:** `\\d` doesn't exist in `grep -E` or `sed` (use `[0-9]`); braces need escaping in plain `grep` (BRE); lookbehind is missing in `sed`/`awk`/POSIX grep; and `\\b \\w \\s` in `grep`/`sed` are GNU extensions, so a script that relies on them may fail on a non-GNU system. When a pattern 'works on regex101 but not in grep', a flavor mismatch is almost always why — set regex101's flavor selector to match your tool.",
       ],
       exercise:
         "Take the pattern 'two or three digits' and write it three ways: BRE for plain `grep` (`[0-9]\\{2,3\\}`), " +
         "ERE for `grep -E` (`[0-9]{2,3}`), and PCRE for `grep -P` (`\\d{2,3}`). Run all three against a file " +
-        "containing `4 42 428 4285` and confirm they match the same thing. Then set regex101's flavor selector to " +
-        "PCRE, then to POSIX, and watch `\\d` stop working when you switch — the flavor lesson in action.",
+        "containing `4 42 428 4285` and confirm they match the same thing. Then run `echo 4285 | grep -E '\\d'` " +
+        "and watch `\\d` stop working in a POSIX tool — the flavor lesson in action (regex101 has no POSIX flavor, " +
+        "so the terminal is the place to test BRE/ERE).",
       drills: [
         "Run the same pattern `a{2,3}` in `grep` (BRE — it won't quantify) then `grep -E` and observe the difference.",
         "Turn on the `i` flag on regex101 and match `HELLO` with the pattern `hello`.",
-        "Turn on the `x` (extended) flag and write `\\d{3}  # area code` — see the spaces and comment ignored.",
+        "With regex101 set to PCRE (JavaScript has no `x`), turn on the `x` (extended) flag and write `\\d{3}  # area code` — see the spaces and comment ignored.",
       ],
       note:
         "When a pattern works on regex101 but fails in your terminal, check two things first: the flavor " +
-        "(regex101 has a selector — set it to PCRE for `grep -P`, POSIX for `grep -E`) and the flags. Most 'regex " +
+        "(regex101's selector covers `grep -P` with PCRE2, but it has no POSIX flavor, so test `grep -E` patterns in the terminal) and the flags. Most 'regex " +
         "is broken' moments are really 'I used PCRE syntax in a POSIX tool' — for example `\\d` in `grep -E`.",
     },
 
@@ -739,7 +742,7 @@ awk '/GET/ {print $7}' access.log
 #   re.findall(r"\\d+", "a12 b34")   -> ["12", "34"]`,
       lang: "bash",
       walkthrough: [
-        "**`grep -E`/`-P` and `ripgrep (rg)`** are your search tools. `grep -E '[0-9]{1,3}(\\.[0-9]{1,3}){3}'` finds anything shaped like an IPv4 address (four dot-separated numbers). **`rg`** (ripgrep) is a faster, recursive `grep` that respects `.gitignore` and defaults to PCRE-ish syntax — ideal for sweeping a whole codebase for `\\d{4}-\\d{2}-\\d{2}` dates.",
+        "**`grep -E`/`-P` and `ripgrep (rg)`** are your search tools. `grep -E '[0-9]{1,3}(\\.[0-9]{1,3}){3}'` finds anything shaped like an IPv4 address (four dot-separated numbers). **`rg`** (ripgrep) is a faster, recursive `grep` that respects `.gitignore` — ideal for sweeping a whole codebase for `\\d{4}-\\d{2}-\\d{2}` dates. Its default engine is its own (not PCRE), but it speaks the same Perl-style shorthand like `\\d` and `\\w`; lookaround and backreferences need `rg -P` (PCRE2).",
         "**`sed` rewrites text.** **`sed -E 's/.*@(.*)/\\1/'`** on `a@b.com` captures everything after the `@` and replaces the whole line with just that, printing `b.com`. `sed` shines at 'extract this field' and 'change X to Y across a file'.",
         "**`awk` matches per line and works in columns.** **`awk '/GET/ {print $7}'`** prints the 7th whitespace-separated field of every line containing `GET` — a natural fit for logs, where you want 'the URL column of every GET request'. The `/pattern/` selects lines; `$7` is the field.",
         "**In JavaScript:** `/\\d+/.test(s)` returns true/false; `s.match(/\\d/g)` returns an array of all matches; `s.matchAll(/(\\d)/g)` yields each match *with its capture groups*; `s.replace(/\\d/g, \"#\")` substitutes. The `g` flag is what makes `match`/`replace` act on *every* occurrence.",
@@ -795,7 +798,8 @@ grep -P '^[\\w.+-]+@[\\w-]+\\.[\\w.-]+$' addresses.txt
 #   good ENOUGH to catch typos, NOT a perfect validator (see the note)
 
 # --- Pitfall: catastrophic backtracking (do NOT run on long input) ---
-#   (a+)+$   against "aaaaaaaaaaX"  can hang for seconds  (ReDoS)`,
+#   (a+)+$   against 25 a's then an X ("aaaa...aaaX") takes seconds,
+#            and every extra 'a' doubles the time  (ReDoS)`,
       lang: "bash",
       walkthrough: [
         "**The capstone is extraction: pull structured fields out of a messy log line.** The `sed -E` pattern captures three pieces — `([0-9.]+)` for the leading IP, `\"[A-Z]+ ([^\"]+)\"` for the request path inside the quotes, and `([0-9]{3})` for the status code — then rebuilds the line as `\\1 | \\2 | \\3`. Building one capture at a time, testing on regex101 as you go, is exactly how real patterns get written.",

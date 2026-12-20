@@ -16,6 +16,10 @@
   const G = window.GNUSH = window.GNUSH || {};
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // UI chrome goes through the site dictionary (i18n.js); quests stay English
+  const tt = (s) => (typeof window.t === "function" ? window.t(s) : s);
+  const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? String(vars[k]) : m));
+  const tf = (s, vars) => fill(tt(s), vars);
 
   /* ---------------------------------------------------------------- */
   /* every command the course covers, by package                        */
@@ -170,9 +174,9 @@
     const me = "gthl" + (++hlUid);
     host.innerHTML = `
       <div class="gt-hl" id="${me}">
-        <div class="gt-hl-tabs" role="tablist" aria-label="GNU lab">
+        <div class="gt-hl-tabs" role="tablist" aria-label="${esc(tt("GNU lab"))}">
           ${TABS.map(([k, label], i) => `<button type="button" role="tab" class="gt-hl-tab" id="${me}-t-${k}" data-tab="${k}"
-            aria-controls="${me}-p-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${label}${k === "cov" ? ' <span class="gt-hl-badge" data-r="covBadge"></span>' : ""}</button>`).join("")}
+            aria-controls="${me}-p-${k}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(tt(label))}${k === "cov" ? ' <span class="gt-hl-badge" data-r="covBadge"></span>' : ""}</button>`).join("")}
         </div>
         ${TABS.map(([k], i) => `<div class="gt-hl-panel" role="tabpanel" id="${me}-p-${k}" aria-labelledby="${me}-t-${k}" data-panel="${k}" tabindex="0"${i ? " hidden" : ""}></div>`).join("")}
       </div>`;
@@ -192,10 +196,10 @@
             "Follow the quests, or explore on your own: try ls, man ls or help.",
         });
       } catch (e) {
-        panel("term").innerHTML = '<p class="gt-hl-note">The terminal could not start: ' + esc(e && e.message) + "</p>";
+        panel("term").innerHTML = '<p class="gt-hl-note">' + esc(tt("The terminal could not start:")) + " " + esc(e && e.message) + "</p>";
       }
     } else {
-      panel("term").innerHTML = '<p class="gt-hl-note">The terminal did not load. Reload the page; if it keeps happening, a script was blocked.</p>';
+      panel("term").innerHTML = '<p class="gt-hl-note">' + esc(tt("The terminal did not load. Reload the page; if it keeps happening, a script was blocked.")) + "</p>";
     }
 
     function select(k, focusTab) {
@@ -212,8 +216,8 @@
         if (window.GNUATLAS && typeof window.GNUATLAS.mount === "function") {
           try {
             window.GNUATLAS.mount(p, { onTry(cmdline) { tryLine(cmdline); } });
-          } catch (e) { p.innerHTML = '<p class="gt-hl-note">The Atlas could not start: ' + esc(e && e.message) + "</p>"; }
-        } else p.innerHTML = '<p class="gt-hl-note">The GNU Atlas did not load on this page.</p>';
+          } catch (e) { p.innerHTML = '<p class="gt-hl-note">' + esc(tt("The Atlas could not start:")) + " " + esc(e && e.message) + "</p>"; }
+        } else p.innerHTML = '<p class="gt-hl-note">' + esc(tt("The GNU Atlas did not load on this page.")) + "</p>";
       }
       if (k === "cov") paintCoverage();
     }
@@ -254,23 +258,25 @@
       p.innerHTML = `
         <div class="gt-cov">
           <div class="gt-cov-head">
-            <p class="gt-cov-sum"><b class="num">${n}</b> of <span class="num">${allCmds}</span> GNU commands run successfully in any terminal on this site</p>
-            <div class="gt-q-bar gt-cov-bar" role="progressbar" aria-label="Commands run" aria-valuemin="0" aria-valuemax="${allCmds}" aria-valuenow="${n}"><span style="width:${pct}%"></span></div>
-            <p class="gt-cov-hint">A command lights up the first time it exits with status 0. Click any command to read its manual in the terminal.</p>
+            <p class="gt-cov-sum">${fill(esc(tt("{n} of {total} GNU commands run successfully in any terminal on this site")), { n: `<b class="num">${n}</b>`, total: `<span class="num">${allCmds}</span>` })}</p>
+            <div class="gt-q-bar gt-cov-bar" role="progressbar" aria-label="${esc(tt("Commands run"))}" aria-valuemin="0" aria-valuemax="${allCmds}" aria-valuenow="${n}"><span style="width:${pct}%"></span></div>
+            <p class="gt-cov-hint">${esc(tt("A command lights up the first time it exits with status 0. Click any command to read its manual in the terminal."))}</p>
           </div>
           ${COMMANDS.map((g) => {
             const lit = g.cmds.filter((c) => has(cov, c)).length;
-            return `<section class="gt-cov-group" aria-label="${esc(g.label)}: ${lit} of ${g.cmds.length} run">
-              <h4><span>${esc(g.label)}</span> <span class="gt-cov-n num">${lit}/${g.cmds.length}</span></h4>
+            const gl = tt(g.label);
+            return `<section class="gt-cov-group" aria-label="${esc(tf("{group}: {n} of {total} run", { group: gl, n: lit, total: g.cmds.length }))}">
+              <h4><span>${esc(gl)}</span> <span class="gt-cov-n num">${lit}/${g.cmds.length}</span></h4>
               <ul class="gt-cov-grid">${g.cmds.map((c) => {
                 const on = has(cov, c), here = inSandbox(c);
+                const st = tt(on ? "run" : "not run yet"), missing = tt("not in this sandbox yet");
                 return `<li><button type="button" class="gt-cov-cmd${on ? " is-lit" : ""}${here ? "" : " is-missing"}" data-cmd="${esc(c)}"
-                  title="${esc(c)}: ${on ? "run" : "not run yet"}${here ? "" : " (not in this sandbox yet)"}"
-                  aria-label="${esc(c)}, ${on ? "run" : "not run yet"}${here ? "" : ", not in this sandbox yet"}. Open its manual">${esc(c)}</button></li>`;
+                  title="${esc(c)}: ${esc(st)}${here ? "" : " (" + esc(missing) + ")"}"
+                  aria-label="${esc(c)}, ${esc(st)}${here ? "" : ", " + esc(missing)}. ${esc(tt("Open its manual"))}">${esc(c)}</button></li>`;
               }).join("")}</ul>
             </section>`;
           }).join("")}
-          <button type="button" class="gt-link" data-act="covreset">Clear my coverage</button>
+          <button type="button" class="gt-link" data-act="covreset">${esc(tt("Clear my coverage"))}</button>
         </div>`;
     }
     let covArm = 0;
@@ -282,7 +288,7 @@
         const manOk = G.commands && G.commands.man && G.commands[c];
         tryLine(manOk ? "man " + c : c + " --help");
       } else if (b.dataset.act === "covreset") {
-        if (!covArm) { b.textContent = "Clear it? Click again"; covArm = setTimeout(() => { covArm = 0; b.textContent = "Clear my coverage"; }, 3000); return; }
+        if (!covArm) { b.textContent = tt("Clear it? Click again"); covArm = setTimeout(() => { covArm = 0; b.textContent = tt("Clear my coverage"); }, 3000); return; }
         clearTimeout(covArm); covArm = 0;
         if (typeof G.resetCoverage === "function") G.resetCoverage();
         paintCoverage();
