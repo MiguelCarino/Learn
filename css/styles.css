@@ -819,3 +819,61 @@ ul.drills li::before { content: "›"; position: absolute; left: 4px; color: var
 
 /* an inline lab waiting to mount keeps some room, so the page jumps less */
 .lab-inline.lab-pending .lab-mount { min-height: 320px; }
+
+/* ---------- learning paths (js/paths.js) ---------- */
+.slice .s-path {
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent); opacity: .8; margin-top: 10px;
+}
+body.state-module .slice-menu .s-path, .slice-menu.collapsed .s-path { display: none; }
+
+.paths { max-width: 1440px; margin: 0 auto; padding: 44px 16px 8px; }
+.paths:empty { display: none; }
+.paths-head { max-width: 760px; margin: 0 0 20px; }
+.paths-head h2 { margin: 4px 0 8px; }
+.paths-head p { color: var(--text-sec); margin: 0; }
+.paths-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.path-card {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0;
+  padding: 18px 18px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card);
+}
+.path-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.path-top h3 { margin: 0; font-size: var(--fs-h3, 1.15rem); }
+.path-pct { font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.path-blurb { margin: 0; color: var(--text-sec); font-size: var(--fs-sm); }
+.path-steps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.path-step {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: var(--fs-sm);
+}
+.path-step:hover, .path-step:focus-visible { border-color: var(--accent-dim); }
+.path-step .ps-n {
+  width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 5px;
+  font-family: var(--mono); font-size: var(--fs-micro); color: var(--text-muted);
+}
+.path-step.is-complete .ps-n { background: var(--accent); border-color: var(--accent); color: #1a1205; }
+.path-step .ps-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.path-step .ps-c { font-family: var(--mono); font-size: var(--fs-micro); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.path-step .ps-bar { grid-column: 2 / 4; height: 3px; }
+.path-cta { margin-top: auto; padding-top: 6px; }
+.path-cta .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.path-done { font-family: var(--mono); font-size: var(--fs-label); color: var(--accent); }
+
+/* the path bar on a course page, and the way to the next course after the cheat-sheet */
+.path-bar {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 18px 0 18px;
+  font-size: var(--fs-sm); color: var(--text-sec);
+}
+.path-bar .pb-k { font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.path-bar b { color: var(--text); font-weight: 600; }
+.path-bar .pb-step { font-family: var(--mono); font-size: var(--fs-label); color: var(--text-muted); }
+.path-bar .pb-link { color: var(--text-sec); border-bottom: 1px solid var(--border); }
+.path-bar .pb-link:hover, .path-bar .pb-link:focus-visible { color: var(--accent); border-color: var(--accent-dim); }
+.path-next {
+  display: grid; gap: 6px; margin: 28px 0 0; padding: 18px 20px; border: 1px solid var(--accent-dim); border-radius: 12px;
+  background: var(--accent-faint); color: var(--text);
+}
+.path-next:hover, .path-next:focus-visible { border-color: var(--accent); }
+.path-next .next-k { font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.path-next .pn-t { font-size: var(--fs-h3, 1.15rem); font-weight: 700; }
+.path-next .pn-b { color: var(--text-sec); font-size: var(--fs-sm); }

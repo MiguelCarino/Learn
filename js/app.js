@@ -256,7 +256,16 @@
   /* =================================================================== */
   /* Course rendering                                                    */
   /* =================================================================== */
-  const courseList = () => Object.values(window.COURSES || {});
+  /* learning paths (js/paths.js): the menu follows their order; a course in no path goes last */
+  const PATHS = (window.LEARN_PATHS || []).filter((p) => p && Array.isArray(p.courses));
+  const PATH_ORDER = PATHS.flatMap((p) => p.courses);
+  const pathRank = (id) => { const i = PATH_ORDER.indexOf(id); return i < 0 ? PATH_ORDER.length : i; };
+  const courseList = () => Object.values(window.COURSES || {}).sort((a, b) => pathRank(a.id) - pathRank(b.id));
+  const pathOf = (id) => {
+    for (const p of PATHS) { const i = p.courses.indexOf(id); if (i >= 0) return { p, i }; }
+    return null;
+  };
+  const pathCourses = (p) => p.courses.map((id) => (window.COURSES || {})[id]).filter(Boolean);
 
   /* A course may load most of its files only when it is opened:
      course.lazy = { css: [...], js: [...] } (in order), course.stageCount = its
@@ -521,6 +530,7 @@
           <span class="kicker">${esc(course.tag)}</span>
           <h1>${esc(course.title)}</h1>
           <p class="lede">${md(course.intro)}</p>
+          ${pathBar(course)}
           <div class="hero-cta">
             <a class="btn btn-primary" href="#${course.id}/stage-0">${tt("Start at stage 0")}</a>
             <a class="btn" href="#${course.id}/reference">${tt("Cheat-sheet")}</a>
@@ -547,6 +557,7 @@
             <div class="track-head"><span class="track-kicker">${tt("Keep open while you work")}</span><h2>${tt("Cheat-sheet")}</h2></div>
             <div class="ref-grid" id="refGrid"></div>
           </section>
+          ${pathNext(course)}
         </div>
       </div>`;
 
@@ -692,6 +703,67 @@
 
     $$(".jump-item[data-n]").forEach((a) => a.classList.toggle("done", done.has(+a.dataset.n)));
     refreshSliceTiles();
+    renderPaths();
+  }
+
+  /* the overview's learning paths: each path's courses in order, its progress,
+     and a link to the first course not yet finished */
+  function renderPaths() {
+    const host = $("#pathsHost");
+    if (!host || !PATHS.length) return;
+    const ticks = (c) => (c.id === active ? done : doneFor(c.id)).size;
+    host.innerHTML = `
+      <div class="paths-head">
+        <span class="track-kicker">${tt("Learning paths")}</span>
+        <h2>${tt("Where to start")}</h2>
+        <p>${tt("The courses grouped into paths, each in the order to take them. Start a path anywhere you already know the earlier courses.")}</p>
+      </div>
+      <div class="paths-grid">${PATHS.map((p) => {
+        const cs = pathCourses(p);
+        let n = 0, total = 0;
+        cs.forEach((c) => { n += Math.min(ticks(c), stageTotal(c)); total += stageTotal(c); });
+        const next = cs.find((c) => ticks(c) < stageTotal(c));
+        const pct = total ? Math.round((n / total) * 100) : 0;
+        const steps = cs.map((c, i) => {
+          const t = stageTotal(c), d = Math.min(ticks(c), t), cp = t ? Math.round((d / t) * 100) : 0;
+          return `<li><a class="path-step${d === t && t ? " is-complete" : ""}" href="#${c.id}">
+            <span class="ps-n">${d === t && t ? "✓" : i + 1}</span><span class="ps-t">${esc(c.title)}</span>
+            <span class="ps-c">${d}/${t}</span><span class="progress fluid ps-bar"><span style="width:${cp}%"></span></span></a></li>`;
+        }).join("");
+        const cta = next
+          ? `<a class="btn${n ? " btn-primary" : ""}" href="#${next.id}">${tt(n ? "Continue" : "Start")}: ${esc(next.title)} →</a>`
+          : `<span class="path-done">✓ ${tt("Path complete")}</span>`;
+        return `<section class="path-card" aria-label="${esc(tt(p.title))}">
+          <div class="path-top"><h3>${esc(tt(p.title))}</h3><span class="path-pct">${tt("{n} / {total} stages").replace("{n}", n).replace("{total}", total)} · ${pct}%</span></div>
+          <p class="path-blurb">${esc(tt(p.blurb))}</p>
+          <ol class="path-steps">${steps}</ol>
+          <div class="path-cta">${cta}</div>
+        </section>`;
+      }).join("")}</div>`;
+  }
+
+  /* on a course page: which path, which step, and the courses either side */
+  function pathBar(course) {
+    const w = pathOf(course.id);
+    if (!w) return "";
+    const cs = pathCourses(w.p), i = cs.indexOf(course);
+    const prev = cs[i - 1], next = cs[i + 1];
+    return `<nav class="path-bar" aria-label="${tt("Learning path")}">
+      <span class="pb-k">${tt("Path")}</span> <b>${esc(tt(w.p.title))}</b>
+      <span class="pb-step">${tt("course {n} of {total}").replace("{n}", i + 1).replace("{total}", cs.length)}</span>
+      ${prev ? `<a class="pb-link" href="#${prev.id}" title="${tt("Previous course")}">← ${esc(prev.title)}</a>` : ""}
+      ${next ? `<a class="pb-link" href="#${next.id}" title="${tt("Next course")}">${esc(next.title)} →</a>` : ""}
+    </nav>`;
+  }
+  function pathNext(course) {
+    const w = pathOf(course.id);
+    const cs = w ? pathCourses(w.p) : [];
+    const next = cs[cs.indexOf(course) + 1];
+    if (!next) return "";
+    return `<a class="path-next" href="#${next.id}">
+      <span class="next-k">${tt("Next in this path")} · ${esc(tt(w.p.title))}</span>
+      <span class="pn-t">${esc(next.title)} →</span>
+      <span class="pn-b">${esc(next.blurb)}</span></a>`;
   }
 
   function refreshSliceTiles() {
@@ -724,6 +796,7 @@
         <span class="s-icon" aria-hidden="true">${svg(c.icon)}</span>
         <span class="s-text">${esc(c.title)}</span>
         <span class="s-blurb">${esc(c.blurb)}</span>
+        ${pathOf(c.id) ? `<span class="s-path">${esc(tt(pathOf(c.id).p.title))} · ${pathOf(c.id).i + 1}/${pathOf(c.id).p.courses.length}</span>` : ""}
         <span class="s-count">0 / ${stageTotal(c)}</span>
         <span class="progress fluid s-prog"><span style="width:0%"></span></span>`;
       menu.appendChild(slice);
