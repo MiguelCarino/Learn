@@ -19,12 +19,15 @@
      deferred, so guard — English falls through untouched either way. */
   const tt = (s) => (typeof window.t === "function" ? window.t(s) : s);
 
-  /* tiny inline markdown: `code` and **bold** (input is escaped first) */
+  /* tiny inline markdown: `code`, **bold** and *italic* (input is escaped first).
+     Code spans are set aside first, so a * inside `…` never pairs with another.
+     *italic* needs a word on both sides of the stars, so "2 * 3" and globs stay. */
   const md = (s) => {
-    const codes = [];   // keep code spans out of the bold pass: a * inside `…` must not pair with **
+    const codes = [];
     return esc(s)
       .replace(/`([^`]+)`/g, (m, c) => "\u0000" + (codes.push(c) - 1) + "\u0000")
-      .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/\*\*((?:[^*]|\*(?!\*))+?)\*\*/g, "<b>$1</b>")   // bold may hold an *italic*
+      .replace(/(^|[\s(>"'\u2014\u2013/-])\*([^*\s](?:[^*]*[^*\s])?)\*(?=[\s.,;:!?)<"'\u2014\u2013/-]|$)/g, "$1<i>$2</i>")
       .replace(/\u0000(\d+)\u0000/g, (m, i) => "<code>" + codes[i] + "</code>");
   };
 
@@ -283,6 +286,16 @@
     return (course.tracks || []).find((t) => t.stages.includes(n)) || course.tracks[0];
   }
 
+  /* the way on at the end of a stage: the next stage, or the cheat-sheet after the last */
+  function nextLink(course, s) {
+    const i = course.stages.indexOf(s);
+    const nx = course.stages[i + 1];
+    const href = nx ? `#${course.id}/stage-${nx.n}` : `#${course.id}/reference`;
+    const label = nx ? `<span class="next-k">${tt("Next stage")}</span> ${nx.n} · ${esc(nx.title)}`
+                     : `<span class="next-k">${tt("Last stage")}</span> ${tt("Cheat-sheet")}`;
+    return `<a class="stage-next" href="${href}">${label} <span aria-hidden="true">→</span></a>`;
+  }
+
   function stageCard(course, s) {
     const isDone = done.has(s.n);
     const el = document.createElement("article");
@@ -379,6 +392,8 @@
           <div class="panel-h">🧠 ${tt("Go deeper")}</div>
           <p class="panel-body">${md(s.note)}</p>
         </div>` : ""}
+
+        ${nextLink(course, s)}
       </div>`;
 
     const codeBtn = $(".code-copy", el);
@@ -451,7 +466,27 @@
     });
   }
 
+  /* Inline labs mount when they come within a screen or two of the viewport,
+     not all at once: a course with 45 labs and 30 terminals would otherwise
+     build ~13,000 DOM nodes before the reader sees anything. */
+  let labObserver = null;
+  function whenNear(sec, mount) {
+    if (typeof IntersectionObserver !== "function") return mount();
+    sec.classList.add("lab-pending");
+    sec._mount = mount;
+    if (!labObserver) labObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        labObserver.unobserve(en.target);
+        const m = en.target._mount; en.target._mount = null;
+        if (m) m();
+      });
+    }, { rootMargin: "1200px 0px" });
+    labObserver.observe(sec);
+  }
+
   function renderCourse(course) {
+    if (labObserver) { labObserver.disconnect(); labObserver = null; }
     const host = $("#courseHost");
     const viz = (window.COURSE_VIZ || {})[course.id];
     const labHtml = viz ? `
@@ -486,6 +521,10 @@
       <div class="layout">
         <nav class="jump" aria-label="${tt("Stages")}"><div class="jump-title">${esc(course.title)} · ${tt("the path")}</div><div id="jumpNav"></div></nav>
         <div class="roadmap-col">
+          <details class="jump-sheet" id="jumpSheet">
+            <summary><span class="jump-sheet-k">${tt("Stages")}</span> <span class="jump-sheet-cur" id="jumpCur">${esc(course.title)}</span></summary>
+            <div class="jump-sheet-list" id="jumpSheetList"></div>
+          </details>
           <div id="roadmap" class="roadmap"></div>
           <section id="reference" class="reference">
             <div class="track-head"><span class="track-kicker">${tt("Keep open while you work")}</span><h2>${tt("Cheat-sheet")}</h2></div>
@@ -517,9 +556,12 @@
           <p class="lab-blurb">${md(L.blurb || "")}</p>
           <div class="lab-mount"></div>`;
         roadmap.appendChild(sec);
-        const mount = $(".lab-mount", sec);
-        try { L.mount(mount); livenLab(sec); }
-        catch (err) { labFailed(mount, err, "mini-lab mount failed for " + course.id); }
+        whenNear(sec, () => {
+          const mount = $(".lab-mount", sec);
+          sec.classList.remove("lab-pending");
+          try { L.mount(mount); livenLab(sec); }
+          catch (err) { labFailed(mount, err, "mini-lab mount failed for " + course.id); }
+        });
       });
     });
 
@@ -540,6 +582,15 @@
       a.innerHTML = `<span class="jn-num">${s.n}</span><span class="jn-t">${esc(s.title)}</span>`;
       jn.appendChild(a);
     });
+    const ref = document.createElement("a");
+    ref.href = `#${course.id}/reference`;
+    ref.className = "jump-item jump-ref";
+    ref.innerHTML = `<span class="jn-num">≡</span><span class="jn-t">${tt("Cheat-sheet")}</span>`;
+    jn.appendChild(ref);
+    // phones and tablets: the same list in a sheet that stays under the tab bar
+    const sheet = $("#jumpSheet", host), sheetList = $("#jumpSheetList", host);
+    $$(".jump-item", jn).forEach((a) => sheetList.appendChild(a.cloneNode(true)));
+    sheetList.addEventListener("click", (e) => { if (e.target.closest("a")) sheet.open = false; });
 
     // reference
     const rg = $("#refGrid", host);
@@ -577,6 +628,8 @@
         if (en.isIntersecting) {
           const n = en.target.dataset.n;
           items.forEach((i) => i.classList.toggle("active", i.dataset.n === n));
+          const cur = $("#jumpCur", host), t = $(".stage-title", en.target);
+          if (cur && t) cur.textContent = `${n} · ${t.textContent}`;
         }
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
@@ -814,5 +867,16 @@
       else refreshProgress();
     });
     CarinoUI.slices({ menu: $("#sliceMenu"), onRoute: route });
+    // the tab bar scrolls sideways on phones: mark which side has more, CSS fades it
+    const menu = $("#sliceMenu");
+    const edges = () => {
+      const max = menu.scrollWidth - menu.clientWidth;
+      menu.classList.toggle("more-left", menu.scrollLeft > 4);
+      menu.classList.toggle("more-right", max > 4 && menu.scrollLeft < max - 4);
+    };
+    menu.addEventListener("scroll", edges, { passive: true });
+    window.addEventListener("resize", edges);
+    window.addEventListener("hashchange", () => setTimeout(edges, 400));
+    setTimeout(edges, 400);
   });
 })();

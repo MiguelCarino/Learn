@@ -773,3 +773,49 @@ ul.drills li::before { content: "›"; position: absolute; left: 4px; color: var
   .page-alerts { padding-left: 16px; padding-right: 16px; }
   .layout { padding: 24px 16px 0; }
 }
+
+/* ---------- end of a stage: the way on ---------- */
+.stage-next {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+  margin-top: 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text-sec); font-size: var(--fs-sm); text-align: right;
+}
+.stage-next:hover, .stage-next:focus-visible { border-color: var(--accent-dim); color: var(--text); }
+.stage-next .next-k {
+  font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+}
+.jump-ref .jn-num { color: var(--accent); border-color: var(--accent-dim); }
+
+/* ---------- phones and tablets: the stage list as a sheet under the tab bar ---------- */
+.jump-sheet { display: none; }
+@media (max-width: 900px) {
+  .jump-sheet {
+    display: block; position: sticky; top: calc(var(--nav-h, 56px) + var(--bar-h)); z-index: 30;
+    margin: 0 0 18px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-card);
+  }
+  .jump-sheet > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; min-height: 44px; font-size: var(--fs-sm); color: var(--text);
+  }
+  .jump-sheet > summary::-webkit-details-marker { display: none; }
+  .jump-sheet > summary::after { content: "▾"; margin-left: auto; color: var(--accent); }
+  .jump-sheet[open] > summary::after { content: "▴"; }
+  .jump-sheet-k {
+    font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+  }
+  .jump-sheet-cur { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .jump-sheet-list {
+    max-height: min(60vh, 520px); overflow-y: auto; border-top: 1px solid var(--border); padding: 6px 4px 8px;
+  }
+  .jump-sheet-list .jump-item { padding: 9px 12px; min-height: 40px; }
+}
+
+/* ---------- phones: the tab bar scrolls, so fade the side that has more ---------- */
+@media (max-width: 640px) {
+  body.state-module .slice-menu.more-right { -webkit-mask-image: linear-gradient(to right, #000 82%, transparent); mask-image: linear-gradient(to right, #000 82%, transparent); }
+  body.state-module .slice-menu.more-left { -webkit-mask-image: linear-gradient(to left, #000 82%, transparent); mask-image: linear-gradient(to left, #000 82%, transparent); }
+  body.state-module .slice-menu.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent); }
+}
+
+/* an inline lab waiting to mount keeps some room, so the page jumps less */
+.lab-inline.lab-pending .lab-mount { min-height: 320px; }
