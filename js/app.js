@@ -275,36 +275,55 @@
   const stageNums = (c) => isLoaded(c)
     ? c.stages.map((s) => s.n)
     : Array.from({ length: stageTotal(c) }, (_, i) => i);
-  // files several courses share (the GNU terminal) load once: url -> promise
+  // files several courses share (the GNU terminal) load once: url -> promise.
+  // Scripts get async = false: added together, they download at once but run in order.
   const lazyFiles = {};
+  function loadFile(url) {
+    if (lazyFiles[url]) return lazyFiles[url];
+    const css = /\.css$/.test(url);
+    const el = document.createElement(css ? "link" : "script");
+    if (css) { el.rel = "stylesheet"; el.href = url; } else { el.src = url; el.async = false; }
+    return (lazyFiles[url] = new Promise((ok, fail) => {
+      el.onload = ok;
+      el.onerror = () => { delete lazyFiles[url]; fail(new Error("could not load " + url)); };
+      document.head.appendChild(el);
+    }));
+  }
   function loadLazy(c) {
     if (isLoaded(c)) return Promise.resolve();
     if (c.lazy.loading) return c.lazy.loading;
-    const add = (url, make) => {
-      if (lazyFiles[url]) return lazyFiles[url];
-      const el = make();
-      return (lazyFiles[url] = new Promise((ok, fail) => {
-        el.onload = ok;
-        el.onerror = () => { delete lazyFiles[url]; fail(new Error("could not load " + url)); };
-        document.head.appendChild(el);
-      }));
-    };
-    const css = (c.lazy.css || []).map((href) => add(href, () => {
-      const l = document.createElement("link");
-      l.rel = "stylesheet"; l.href = href;
-      return l;
-    }));
-    // async = false: every script downloads at once but they run in list order
-    const js = (c.lazy.js || []).map((src) => add(src, () => {
-      const sc = document.createElement("script");
-      sc.src = src; sc.async = false;
-      return sc;
-    }));
+    const css = (c.lazy.css || []).map(loadFile);
+    const js = (c.lazy.js || []).map(loadFile);
     c.lazy.loading = Promise.all([...css, ...js])
       .then(() => { c.stages.sort((a, b) => a.n - b.n); c.lazy.loaded = true; })
       .catch((err) => { c.lazy.loading = null; throw err; });
     return c.lazy.loading;
   }
+  /* The GNU terminal, for any course's practice labs (js/courses/*-practice.js):
+     LearnTerminal.mount(host, opts) shows a loading line, fetches the terminal
+     the first time one is needed (about 2 MB, shared with the GNU courses), then
+     calls GNUSH.mountTerminal(host, opts). Inline labs mount when they come near
+     the screen, so a course page renders before any of this downloads. */
+  const TERMINAL_FILES = ["css/gnu-term.css", "js/gnu/sh.js", "js/gnu/cmd-awk.js", "js/gnu/cmd-files.js",
+    "js/gnu/cmd-find-diff-arch.js", "js/gnu/cmd-grep-sed.js", "js/gnu/cmd-sys.js", "js/gnu/cmd-text-a.js",
+    "js/gnu/cmd-text-b.js", "js/gnu/cmd-toolchain.js", "js/gnu/cmd-work.js", "js/gnu/term.js"];
+  window.LearnTerminal = {
+    load() { return Promise.all(TERMINAL_FILES.map(loadFile)).then(() => window.GNUSH); },
+    mount(host, opts) {
+      const note = (text) => { host.innerHTML = `<p class="lab-wait">${esc(text)}</p>`; };
+      if (window.GNUSH && typeof window.GNUSH.mountTerminal === "function") return Promise.resolve(window.GNUSH.mountTerminal(host, opts));
+      note(tt("Loading the terminal…"));
+      return this.load().then((G) => {
+        host.innerHTML = "";
+        return G.mountTerminal(host, opts);
+      }).catch((err) => {
+        console.error("[learn] terminal failed to load", err);
+        note(tt("The terminal could not load. Check your connection and reload the page."));
+        return null;
+      });
+    },
+  };
+
   let active = null;          // current course id
   let done = new Set();       // current course progress
 

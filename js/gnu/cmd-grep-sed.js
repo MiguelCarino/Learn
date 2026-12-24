@@ -1071,6 +1071,32 @@
       return 2;
     }
 
+    /* -P runs on JavaScript's regex engine, which has no backtracking limit: a
+       nested quantifier such as (a+)+$ on a long non-matching line would freeze
+       the page. GNU grep stops with "exceeded PCRE's backtracking limit" (status
+       2). For such patterns, time the match on growing prefixes of each line
+       first, made to fail with a sentinel character: exponential work shows up
+       well before 64 characters, so the guard costs at most a few milliseconds. */
+    const PCRE_LIMIT = {};
+    if (kind === "P" && /[+*}]\)[+*{]/.test(source)) {
+      const probe = new RegExp(source, flags.replace(/[gy]/g, ""));
+      const seen = new Set();
+      const guard = (line) => {
+        if (line.length < 16 || seen.has(line)) return;
+        for (let k = 12; k <= Math.min(line.length, 64); k++) {
+          const t0 = Date.now();
+          probe.test(line.slice(0, k) + "\u0001");
+          if (Date.now() - t0 > 25) throw PCRE_LIMIT;
+        }
+        seen.add(line);
+      };
+      const inner = M;
+      M = Object.assign(Object.create(inner), {
+        test: (line) => { guard(line); return inner.test(line); },
+        exec: (line, at) => { guard(line); return inner.exec(line, at); },
+      });
+    }
+
     if (maxCount === 0) return 1;
 
     // inputs
@@ -1220,7 +1246,17 @@
       if ((st.type === "chr" || st.type === "blk" || st.type === "fifo" || st.type === "sock") && (devSkip || fromRecursion)) return;
       let data;
       try { data = ctx.fs.read(path); } catch (e) { if (!(e instanceof G.FsError)) throw e; return fail(display, e); }
-      if (searchData(data, display, showName === true, st.size != null ? st.size : OK_BYTES(data))) status = 0;
+      if (searchGuarded(data, display, showName === true, st.size != null ? st.size : OK_BYTES(data))) status = 0;
+    };
+
+    const searchGuarded = (data, display, showName, size) => {
+      try { return searchData(data, display, showName, size); }
+      catch (e) {
+        if (e !== PCRE_LIMIT) throw e;
+        err(display + ": exceeded PCRE's backtracking limit");
+        hadError = true;
+        return false;
+      }
     };
 
     try {
@@ -1229,7 +1265,7 @@
           // standard input can be read once: a second "-" finds it empty
           const data = stdinUsed ? "" : ctx.stdin;
           stdinUsed = true;
-          if (searchData(data, labelStdin, withName === true)) status = 0;
+          if (searchGuarded(data, labelStdin, withName === true)) status = 0;
           continue;
         }
         if (!fileFilter(f)) {

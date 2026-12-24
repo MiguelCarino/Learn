@@ -28,6 +28,9 @@
 
 (() => {
   "use strict";
+  // intros are written like the rest of the course text, with `code` in backticks;
+  // the terminal prints plain text, so the backticks go
+  const introText = (s) => String(s).replace(/`([^`\n]+)`/g, "$1");
 
   const G = (window.GNUSH = window.GNUSH || {});
   let uid = 0;
@@ -1346,7 +1349,7 @@
       seedHistory();
       pending = [];
       clearScreen();
-      if (opts.intro) note(opts.intro, "gt-intro");
+      if (opts.intro) note(introText(opts.intro), "gt-intro");
       note("[" + tt("a fresh sandbox: every file is back the way it started") + "]", "gt-dim");
       paintPrompt();
       renderInspector(null);
@@ -1355,7 +1358,7 @@
     }
 
     /* ---------- start ---------- */
-    if (opts.intro) note(opts.intro, "gt-intro");
+    if (opts.intro) note(introText(opts.intro), "gt-intro");
     paintPrompt();
     renderExplain();
     renderInspector(null);

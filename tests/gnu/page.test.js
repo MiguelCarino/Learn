@@ -234,6 +234,14 @@ async function load(hash, opts) {
     const want = x.w.COURSES[id].stages.length;
     const failedLabs = [...x.d.querySelectorAll(".lab-mount")].filter((m) => !m.children.length).length;
     (!x.errors.length && n === want && n > 0 && !failedLabs) ? good("#" + id + ": " + n + " stages, labs mounted, no errors") : bad("#" + id + " n=" + n + "/" + want + " emptyLabs=" + failedLabs + " errors=" + x.errors.join("\n"));
+    // practice terminals: the course renders without the terminal, which arrives when a lab mounts
+    const practice = (x.w.COURSE_MINILABS[id] || []).filter((L) => L.title === "Try it in the GNU terminal");
+    if (practice.length) {
+      for (let i = 0; i < 300 && !(x.w.GNUSH && x.d.querySelectorAll(".lab-inline .gt:not(.gt-broken)").length >= practice.length); i++) await new Promise((r) => setTimeout(r, 100));
+      const got = x.d.querySelectorAll(".lab-inline .gt:not(.gt-broken)").length;
+      const waiting = x.d.querySelectorAll(".lab-inline .lab-wait").length;
+      got >= practice.length && !waiting && !x.errors.length ? good("#" + id + ": " + practice.length + " practice terminals mounted") : bad("#" + id + " practice terminals " + got + "/" + practice.length + ", still waiting " + waiting + ", errors " + x.errors.join("\n"));
+    }
   }
   const o = await load("");
   const slices = o.d.querySelectorAll("#sliceMenu > *").length;
