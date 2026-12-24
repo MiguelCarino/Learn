@@ -238,6 +238,15 @@ async function load(hash, opts) {
   const o = await load("");
   const slices = o.d.querySelectorAll("#sliceMenu > *").length;
   (!o.errors.length && slices >= 15) ? good("overview: " + slices + " modules, no errors") : bad("overview slices " + slices + " errors " + o.errors);
+  // learning paths: every course in exactly one path, the menu in path order, a card per path
+  const P = o.w.LEARN_PATHS || [];
+  const inPaths = P.flatMap((p) => p.courses);
+  const ids = Object.keys(o.w.COURSES);
+  const notIn = ids.filter((id) => !inPaths.includes(id)), twice = inPaths.filter((id, i) => inPaths.indexOf(id) !== i), unknown = inPaths.filter((id) => !ids.includes(id));
+  !notIn.length && !twice.length && !unknown.length ? good("every course is in exactly one path (" + P.length + " paths)") : bad("paths: not in any " + notIn + "; twice " + twice + "; unknown " + unknown);
+  const menu = [...o.d.querySelectorAll("#sliceMenu .slice")].map((s) => s.dataset.id);
+  JSON.stringify(menu) === JSON.stringify(inPaths) ? good("menu follows the paths") : bad("menu order " + menu);
+  o.d.querySelectorAll("#pathsHost .path-card").length === P.length ? good("overview shows a card per path") : bad("path cards " + o.d.querySelectorAll("#pathsHost .path-card").length);
   // lazy loading: the overview must not have fetched the GNU files, yet show the full count
   o.w.GNUSH || o.w.GNU_ATLAS ? bad("overview loaded the GNU course's lazy files") : good("overview did not load the GNU files");
   const gnuTile = o.d.querySelector('.slice[data-id="gnu"] .s-count');
