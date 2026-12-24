@@ -4,8 +4,7 @@
 // stage-card furniture, buttons and hints, and the GNU course's terminal,
 // Atlas and coverage panels (js/gnu/*). Course CONTENT (module titles, stages,
 // labs, reference tables, GNU quests and Atlas entries) is data and stays
-// English, with one exception: the Survival Languages module translates its
-// own content (js/courses/survival-*.js), and nothing for it lives here.
+// English.
 // Locale comes from the fleet resolver (carino-lang.js): ?lang > cookie >
 // browser > en. This script is deferred and placed after carino-lang.js, so
 // window.CarinoLang exists when it runs. Japanese deliberately says "PC".

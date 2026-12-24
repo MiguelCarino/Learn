@@ -219,7 +219,7 @@ async function load(hash) {
   }
   const o = await load("");
   const slices = o.d.querySelectorAll("#sliceMenu > *").length;
-  (!o.errors.length && slices >= 15) ? good("overview: " + slices + " modules, no errors") : bad("overview slices " + slices + " errors " + o.errors);
+  (!o.errors.length && slices >= 14) ? good("overview: " + slices + " modules, no errors") : bad("overview slices " + slices + " errors " + o.errors);
   // lazy loading: the overview must not have fetched the GNU files, yet show the full count
   o.w.GNUSH || o.w.GNU_ATLAS ? bad("overview loaded the GNU course's lazy files") : good("overview did not load the GNU files");
   const gnuTile = o.d.querySelector('.slice[data-id="gnu"] .s-count');
