@@ -877,3 +877,9 @@ body.state-module .slice-menu .s-path, .slice-menu.collapsed .s-path { display: 
 .path-next .next-k { font-family: var(--mono); font-size: var(--fs-micro); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
 .path-next .pn-t { font-size: var(--fs-h3, 1.15rem); font-weight: 700; }
 .path-next .pn-b { color: var(--text-sec); font-size: var(--fs-sm); }
+
+/* an inline lab waiting for its code (the GNU terminal) */
+.lab-wait {
+  margin: 0; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 10px;
+  color: var(--text-muted); font-family: var(--mono); font-size: var(--fs-sm);
+}

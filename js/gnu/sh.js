@@ -4958,7 +4958,18 @@
       if (/^[-+][a-zA-Z]+$/.test(x)) {
         const on = x[0] === "-";
         for (const c of x.slice(1)) {
-          if (c === "o") continue;
+          // like bash, each o in a bundle takes the next word as an option name: set -euo pipefail
+          if (c === "o") {
+            const oname = a[i + 1];
+            if (oname == null) {
+              for (const o of SET_OPTS) ctx.out(on ? o.padEnd(15) + "\t" + (optOn(sh, o) ? "on" : "off") + "\n" : "set " + (optOn(sh, o) ? "-o " : "+o ") + o + "\n");
+              continue;
+            }
+            if (SET_OPTS.indexOf(oname) < 0) { berr(ctx, "set: " + oname + ": invalid option name"); return 2; }
+            sh.opts[oname] = on;
+            i++;
+            continue;
+          }
           const name = SET_LETTER[c];
           if (!name) { berr(ctx, "set: " + x[0] + c + ": invalid option"); ctx.err("set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]\n"); return 2; }
           sh.opts[name] = on;
