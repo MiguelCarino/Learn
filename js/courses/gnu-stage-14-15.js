@@ -1,23 +1,23 @@
 /* =====================================================================
-   Carino Learn — course: GNU, stages 14 and 15
+   Carino Learn — course: GNU system, stages 2 and 3
      14  Files, links & paths       (inodes, hard vs symbolic links, every
                                      coreutil that makes, moves, names or
                                      removes a file)
      15  Who, where, when           (the system and process coreutils)
-   Pushes the two stages onto window.COURSES.gnu.stages and their labs onto
-   window.COURSE_MINILABS.gnu. Loads after js/courses/gnu.js, js/labs.js and
+   Pushes the two stages onto window.COURSES["gnu-system"].stages and their labs onto
+   window.COURSE_MINILABS["gnu-system"]. Loads after js/courses/gnu.js, js/labs.js and
    the GNU terminal (js/gnu/term.js). Styles: css/gnu-stage-14-15.css (g14-).
    ===================================================================== */
 
 (function () {
   "use strict";
 
-  const C = window.COURSES && window.COURSES.gnu;
+  const C = window.COURSES && window.COURSES["gnu-system"];
   if (!C) return;
 
   /* -------------------------------------------------------------- 14 */
   const stage14 = {
-    n: 14,
+    n: 2,
     title: "Files, links & paths",
     tag: "names, inodes & links",
     time: "half a day",
@@ -114,7 +114,7 @@ vdir                                 # the same as ls -l (and dir is ls -C)`,
 
   /* -------------------------------------------------------------- 15 */
   const stage15 = {
-    n: 15,
+    n: 3,
     title: "Who, where, when",
     tag: "system & process coreutils",
     time: "2–3 hrs",
@@ -226,7 +226,7 @@ stdbuf -oL cut -d, -f1 people.csv | tee names.txt   # line-buffered output`,
      Labs
      ================================================================= */
   const LABS = (window.COURSE_MINILABS = window.COURSE_MINILABS || {});
-  const L = (LABS.gnu = LABS.gnu || []);
+  const L = (LABS["gnu-system"] = LABS["gnu-system"] || []);
 
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -255,7 +255,7 @@ stdbuf -oL cut -d, -f1 people.csv | tee names.txt   # line-buffered output`,
 
   /* ---- at 14: inodes & links visualiser --------------------------- */
   L.push({
-    at: 14,
+    at: 2,
     title: "Names, inodes and data blocks",
     blurb:
       "A directory maps **names** to **inodes**; an inode points at the **data**. Run `ln`, " +
@@ -588,7 +588,7 @@ stdbuf -oL cut -d, -f1 people.csv | tee names.txt   # line-buffered output`,
   /* ---- at 14: the GNU terminal ------------------------------------- */
   const LAB = "/home/learner/linklab/";
   L.push({
-    at: 14,
+    at: 2,
     title: "Try it in the GNU terminal",
     blurb:
       "A real GNU shell in your browser with a practice folder, `~/linklab`. Make hard and " +
@@ -700,7 +700,7 @@ stdbuf -oL cut -d, -f1 people.csv | tee names.txt   # line-buffered output`,
     "2026-12-16T08:41:07Z ERROR login failed for user admin\n" +
     "2026-12-16T08:55:31Z INFO  service reloaded\n";
   L.push({
-    at: 15,
+    at: 3,
     title: "Try it in the GNU terminal",
     blurb:
       "Ask the sandbox who you are, what machine you are on and what day it is, then use `tee`, " +

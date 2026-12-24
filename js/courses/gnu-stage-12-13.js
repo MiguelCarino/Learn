@@ -1,5 +1,5 @@
 /* =====================================================================
-   Carino Learn — course: GNU, stages 12 and 13
+   Carino Learn — course: GNU system, stages 0 and 1
    12  The rest of the text tools  (tac nl fmt pr fold split csplit expand
        unexpand shuf comm ptx tsort paste join numfmt seq)
    13  Bytes, encodings & checksums  (od base32 base64 basenc sum cksum
@@ -13,17 +13,17 @@
 (function () {
   "use strict";
 
-  const C = window.COURSES && window.COURSES.gnu;
+  const C = window.COURSES && window.COURSES["gnu-system"];
   if (!C) return;
 
   /* ================================================================ 12 */
   const stage12 = {
-    n: 12,
+    n: 0,
     title: "The rest of the text tools",
     tag: "every coreutil, part 1",
     time: "2–3 hrs",
     payoff:
-      "Stages 7 to 9 gave you the big reshaping tools. Coreutils has a dozen more small ones, " +
+      "GNU text tools, stages 7 to 9, gave you the big reshaping tools. Coreutils has a dozen more small ones, " +
       "each doing one job to lines of text: turn a file upside down, number it, rewrap it, cut it " +
       "into pieces, lay it out in columns, glue two files side by side, find the lines two lists " +
       "share, or count in steps. None of them is hard. The skill is knowing they exist, so you " +
@@ -117,7 +117,7 @@ printf 'free software\\n' | ptx                    # each word as a keyword`,
 
   /* ================================================================ 13 */
   const stage13 = {
-    n: 13,
+    n: 1,
     title: "Bytes, encodings & checksums",
     tag: "every coreutil, part 2",
     time: "2–3 hrs",
@@ -230,7 +230,7 @@ shred -v -n 1 -u zeros.bin               # 1 pass of random data, then remove it
      Labs
      ================================================================= */
   const LABS = (window.COURSE_MINILABS = window.COURSE_MINILABS || {});
-  const L = (LABS.gnu = LABS.gnu || []);
+  const L = (LABS["gnu-system"] = LABS["gnu-system"] || []);
 
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -438,10 +438,10 @@ shred -v -n 1 -u zeros.bin               # 1 pass of random data, then remove it
   const ran = (r, name) => !!(r && Array.isArray(r.trace) &&
     r.trace.some((t) => t && t.cmd === name && t.status === 0));
 
-  /* ---- lab: GNU terminal, stage 12 ------------------------------ */
+  /* ---- lab: GNU terminal, stage 0 ------------------------------ */
   const T12 = "/home/learner/text/";
   L.push({
-    at: 12,
+    at: 0,
     title: "Try it in the GNU terminal: the rest of the text tools",
     blurb:
       "A real shell running in your browser, with practice files in `~/text`. Each quest is " +
@@ -454,7 +454,7 @@ shred -v -n 1 -u zeros.bin               # 1 pass of random data, then remove it
         storageKey: "gnu-12",
         cwd: "/home/learner/text",
         intro:
-          "Practice files for stage 12 are here in ~/text: todo.txt, staff.txt, oncall.txt,\n" +
+          "Practice files for stage 0 are here in ~/text: todo.txt, staff.txt, oncall.txt,\n" +
           "phones.txt, roles.txt, hours.txt, sizes.txt and steps.txt. Try: ls, then cat todo.txt\n",
         files: {
           [T12 + "todo.txt"]: "buy milk\ncall mom\nfix bike\nwater plants\n",
@@ -529,9 +529,9 @@ shred -v -n 1 -u zeros.bin               # 1 pass of random data, then remove it
     },
   });
 
-  /* ---- lab: bytes under the microscope (stage 13) ---------------- */
+  /* ---- lab: bytes under the microscope (stage 1) ---------------- */
   L.push({
-    at: 13,
+    at: 1,
     title: "Bytes under the microscope",
     blurb:
       "Type anything. See it as the bytes `od` would show, watch `base64` regroup those bytes " +
@@ -820,13 +820,13 @@ shred -v -n 1 -u zeros.bin               # 1 pass of random data, then remove it
     },
   });
 
-  /* ---- lab: GNU terminal, stage 13 ------------------------------ */
+  /* ---- lab: GNU terminal, stage 1 ------------------------------ */
   const T13 = "/home/learner/bytes/";
   const SUMS =
     "53c0495104423a2e7010940dfcb928c7e8243efb655aa148782f251f416bd1b6  app-1.0.txt\n" +
     "c04b00934d51ea0290997bb1e7fc4cbf29cd520ec9a2643b57472f90193cea34  app-1.1.txt\n";
   L.push({
-    at: 13,
+    at: 1,
     title: "Try it in the GNU terminal: bytes and checksums",
     blurb:
       "Practice files are in `~/bytes`: a tiny message, a base64 secret, two downloads with a " +
@@ -839,7 +839,7 @@ shred -v -n 1 -u zeros.bin               # 1 pass of random data, then remove it
         storageKey: "gnu-13",
         cwd: "/home/learner/bytes",
         intro:
-          "Practice files for stage 13 are here in ~/bytes: msg.txt, secret.b64, app-1.0.txt,\n" +
+          "Practice files for stage 1 are here in ~/bytes: msg.txt, secret.b64, app-1.0.txt,\n" +
           "app-1.1.txt, SHA256SUMS and old-key.txt. Try: ls -l, then od -c msg.txt\n",
         files: {
           [T13 + "msg.txt"]: "Hi!\n",

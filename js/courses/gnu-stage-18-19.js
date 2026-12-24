@@ -1,5 +1,5 @@
 /* =====================================================================
-   Carino Learn — course: GNU, stages 18 and 19
+   Carino Learn — course: GNU system, stages 6 and 7
      18  Grammars, translations & manuals  (bison, flex, gperf, gettext,
          texinfo, help2man, indent, cflow, GNU Global, idutils)
      19  Compare & patch  (diff, diff3, sdiff, cmp, patch, wdiff, locate)
@@ -15,14 +15,14 @@
 (function () {
   "use strict";
 
-  const C = window.COURSES && window.COURSES.gnu;
+  const C = window.COURSES && window.COURSES["gnu-system"];
   if (!C) return;
 
   /* ===================================================================
-     STAGE 18 — Grammars, translations & manuals
+     STAGE 6 — Grammars, translations & manuals
      =================================================================== */
   const stage18 = {
-    n: 18,
+    n: 6,
     title: "Grammars, translations & manuals",
     tag: "the tools that write the code and the docs",
     time: "2 days",
@@ -206,10 +206,10 @@ global -rx yyparse                  # where is it called?`,
   };
 
   /* ===================================================================
-     STAGE 19 — Compare & patch
+     STAGE 7 — Compare & patch
      =================================================================== */
   const stage19 = {
-    n: 19,
+    n: 7,
     title: "Compare & patch",
     tag: "what changed, and how to send it",
     time: "1–2 days",
@@ -784,7 +784,7 @@ locate -i readme | head -n 5`,
   ];
 
   const diffLab = {
-    at: 19,
+    at: 7,
     title: "diff & patch, live",
     blurb:
       "Edit either file and the diff updates as you type. Switch between the **normal**, " +
@@ -1190,7 +1190,7 @@ locate -i readme | head -n 5`,
     catch (err) { fail(); if (window.console) console.error("gnu-18-19 terminal", err); }
   }
 
-  /* ---- files for stage 18 ---------------------------------------------- */
+  /* ---- files for stage 6 ---------------------------------------------- */
   const F18 = {};
   F18[HOME + "/calc.y"] = [
     "%{",
@@ -1288,7 +1288,7 @@ locate -i readme | head -n 5`,
   const homeFiles = (sh, re) => walk(sh, HOME).filter((p) => re.test(p));
 
   const term18 = {
-    at: 18,
+    at: 6,
     title: "Try it in the GNU terminal: grammars, translations & manuals",
     blurb:
       "Your home folder already has `calc.y`, `calc.l`, `hello.c`, a translated `es.po`, " +
@@ -1302,7 +1302,7 @@ locate -i readme | head -n 5`,
         storageKey: "gnu-18",
         files: F18,
         intro:
-          "Stage 18 practice. Run ls to see the files. Each quest below names a tool;\n" +
+          "Stage 6 practice. Run ls to see the files. Each quest below names a tool;\n" +
           "--help and man work for all of them.",
         quests: [
           {
@@ -1365,7 +1365,7 @@ locate -i readme | head -n 5`,
     },
   };
 
-  /* ---- files for stage 19 ---------------------------------------------- */
+  /* ---- files for stage 7 ---------------------------------------------- */
   const F19 = {};
   const OLD19 = "apple\nbanana\ncherry\ndate\n";
   const NEW19 = "apple\nblueberry\ncherry\ndate\nelderberry\n";
@@ -1382,7 +1382,7 @@ locate -i readme | head -n 5`,
   F19[HOME + "/v2/NEWS"] = "1.1: says hello\n";
 
   const term19 = {
-    at: 19,
+    at: 7,
     title: "Try it in the GNU terminal: compare & patch",
     blurb:
       "`old.txt`, `new.txt` and a copy called `work.txt`, three versions of a file for " +
@@ -1395,7 +1395,7 @@ locate -i readme | head -n 5`,
         storageKey: "gnu-19",
         files: F19,
         intro:
-          "Stage 19 practice. Start with: cat old.txt new.txt\n" +
+          "Stage 7 practice. Start with: cat old.txt new.txt\n" +
           "Remember: diff exits with 1 when the files differ; that is not an error.",
         quests: [
           {
@@ -1472,7 +1472,7 @@ locate -i readme | head -n 5`,
 
   /* ---- register the labs ----------------------------------------------- */
   const LABS = (window.COURSE_MINILABS = window.COURSE_MINILABS || {});
-  const L = (LABS.gnu = LABS.gnu || []);
+  const L = (LABS["gnu-system"] = LABS["gnu-system"] || []);
   L.push(term18, diffLab, term19);
 
   // exposed for tests

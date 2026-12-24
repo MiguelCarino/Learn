@@ -1,7 +1,7 @@
 /* =====================================================================
-   Carino Learn — course: GNU  (the whole GNU system, from coreutils up)
-   Stages 0–11 live here; stages 12–27 are in js/courses/gnu-stage-*.js,
-   which push onto this course's stages array in order.
+   Carino Learn — course: GNU text tools  (coreutils, grep, sed, awk, find, tar)
+   The first of the two GNU courses; the second, GNU system, is in
+   js/courses/gnu-system.js. Both share the GNU terminal (js/gnu/).
    Goal: turn a complete beginner into someone who can chew through any
    text file or pile of files from the command line with confidence.
    Written for someone who has NEVER opened a terminal in anger:
@@ -11,38 +11,25 @@
 window.COURSES = window.COURSES || {};
 window.COURSES["gnu"] = {
   id: "gnu",
-  title: "GNU",
-  tag: "coreutils · toolchain · the GNU system",
+  title: "GNU text tools",
+  tag: "coreutils · grep · sed · awk · pipelines",
   icon: "tool",
-  blurb: "Every GNU tool, from ls to the compiler: a GNU terminal that runs in your browser and an atlas of all 385 packages.",
+  blurb: "Bend any text file to your will with grep, sed, awk, sort and friends, practiced in a GNU terminal in your browser.",
   intro:
-    "GNU is the free operating system whose tools run on almost every Linux machine: the " +
-    "command-line utilities, the shell, the compiler, the debugger, the build system, the " +
-    "encryption and hundreds more. The first twelve stages make you fluent in the text " +
-    "toolkit — `grep`, `sed`, `awk`, `find`, `sort`, `tar` — composed into pipelines. Then " +
-    "every remaining coreutil, diff and patch, building software with `gcc` and `make`, " +
-    "GnuPG, disks, documents, and the GNU system itself. Practice in the GNU terminal below, a " +
-    "simulation that runs in your browser, and browse the atlas of all 385 GNU packages.",
-  meta: [["Packages", "385 in the atlas"], ["Host", "GNU/Linux"], ["Style", "pipelines"]],
+    "The GNU command-line utilities are dozens of small, sharp tools: each does one thing well, " +
+    "and you snap them together with the pipe `|` to do almost anything to text. Twelve stages " +
+    "take you from looking at a file to real pipelines with `grep`, `sed`, `awk`, `find`, " +
+    "`xargs` and `tar`, with no terminal experience assumed. Every stage has a practice " +
+    "terminal below it: a simulated GNU shell that runs in your browser and checks your work. " +
+    "The next course, GNU system, goes on to the rest of coreutils, the compiler, GnuPG and the " +
+    "GNU system itself.",
+  meta: [["Toolkit", "GNU coreutils"], ["Host", "GNU/Linux"], ["Style", "pipelines"]],
 
-  /* Stages 12-27, the terminal, the atlas and their styles are about 4 MB:
-     app.js loads them only when this course is opened (see loadLazy there),
-     so the other courses don't pay for them. stageCount is the full number
-     of stages, for the menu and progress before they are loaded. */
-  stageCount: 28,
+  /* The GNU terminal (about 2 MB) is loaded only when this course is opened
+     (app.js, loadLazy); GNU system shares the same files, loaded once. */
+  stageCount: 12,
   lazy: {
-    css: [
-      "css/gnu-atlas.css",
-      "css/gnu-stage-12-13.css",
-      "css/gnu-stage-14-15.css",
-      "css/gnu-stage-16-17.css",
-      "css/gnu-stage-18-19.css",
-      "css/gnu-stage-20-21.css",
-      "css/gnu-stage-22-23.css",
-      "css/gnu-stage-24-25.css",
-      "css/gnu-stage-26-27.css",
-      "css/gnu-term.css",
-    ],
+    css: ["css/gnu-term.css"],
     js: [
       "js/gnu/sh.js",
       "js/gnu/cmd-awk.js",
@@ -54,25 +41,8 @@ window.COURSES["gnu"] = {
       "js/gnu/cmd-text-b.js",
       "js/gnu/cmd-toolchain.js",
       "js/gnu/cmd-work.js",
-      "js/gnu/atlas-1.js",
-      "js/gnu/atlas-2.js",
-      "js/gnu/atlas-3.js",
-      "js/gnu/atlas-4.js",
-      "js/gnu/atlas-5.js",
-      "js/gnu/atlas-6.js",
-      "js/gnu/atlas-7.js",
-      "js/gnu/atlas-8.js",
-      "js/gnu/atlas.js",
       "js/gnu/term.js",
       "js/courses/gnu-practice.js",
-      "js/courses/gnu-stage-12-13.js",
-      "js/courses/gnu-stage-14-15.js",
-      "js/courses/gnu-stage-16-17.js",
-      "js/courses/gnu-stage-18-19.js",
-      "js/courses/gnu-stage-20-21.js",
-      "js/courses/gnu-stage-22-23.js",
-      "js/courses/gnu-stage-24-25.js",
-      "js/courses/gnu-stage-26-27.js",
       "js/gnu/headline.js",
     ],
   },
@@ -82,10 +52,6 @@ window.COURSES["gnu"] = {
     { id: "find",   label: "Finding & filtering", stages: [4, 5, 6] },
     { id: "shape",  label: "Reshaping text",      stages: [7, 8, 9] },
     { id: "manage", label: "Files & archives",    stages: [10, 11] },
-    { id: "core",   label: "Every coreutil",      stages: [12, 13, 14, 15] },
-    { id: "build",  label: "Building software the GNU way", stages: [16, 17, 18] },
-    { id: "work",   label: "GNU at work",         stages: [19, 20, 21, 22, 23, 24] },
-    { id: "system", label: "The GNU system",      stages: [25, 26, 27] },
   ],
 
   reference: [

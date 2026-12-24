@@ -1,5 +1,5 @@
 /* =====================================================================
-   Carino Learn — course: GNU, stages 24 and 25
+   Carino Learn — course: GNU system, stages 0 and 13
    24  Documents & printing  (groff and the -man macros, man vs Texinfo,
        help2man, enscript, a2ps, Ghostscript, gv, plotutils, LilyPond,
        GNU TeXmacs, Unifont, FreeFont, FriBidi)
@@ -17,12 +17,12 @@
 (function () {
   "use strict";
 
-  const C = window.COURSES && window.COURSES.gnu;
+  const C = window.COURSES && window.COURSES["gnu-system"];
   if (!C) return;
 
   /* ================================================================ 24 */
   const stage24 = {
-    n: 24,
+    n: 12,
     title: "Documents & printing",
     tag: "man pages, PostScript & PDF",
     time: "2–3 hrs",
@@ -149,7 +149,7 @@ printf 'GNU שלום\n' | fribidi --nopad   # Hebrew put in display order`,
 
   /* ================================================================ 25 */
   const stage25 = {
-    n: 25,
+    n: 13,
     title: "The GNU system",
     tag: "freedom, licenses & the whole stack",
     time: "2–3 hrs",
@@ -176,7 +176,7 @@ rpm -qf /usr/bin/ls /usr/bin/grep /usr/bin/awk   # the package each program came
 rpm -q --qf '%-12{NAME} %{LICENSE}\n' bash sed tar fribidi ghostscript
 head -n 2 /usr/share/licenses/bash/COPYING      # GNU GENERAL PUBLIC LICENSE, Version 3
 
-# 3. Where GNU releases come from, and how to check one (stage 27 builds it)
+# 3. Where GNU releases come from, and how to check one (stage 15 builds it)
 cd /tmp
 wget https://ftp.gnu.org/gnu/hello/hello-2.12.3.tar.gz
 wget https://ftp.gnu.org/gnu/hello/hello-2.12.3.tar.gz.sig
@@ -206,7 +206,7 @@ emacs --version | head -n 1              # GNU Emacs (sudo dnf install emacs)`,
       "**`wget https://ftp.gnu.org/gnu/hello/...`** — every GNU release is published on **ftp.gnu.org** (and its mirrors, through `https://ftpmirror.gnu.org/`), in a folder named after the package. Test releases for the brave go to **alpha.gnu.org**. **GNU Hello** is the GNU project's example package: it does almost nothing, but it is built, documented, translated and released exactly as the Coding Standards say.",
       "**`hello-2.12.3.tar.gz.sig`** and **`gnu-keyring.gpg`** — the `.sig` is a detached signature made with the maintainer's OpenPGP key; the keyring holds the public keys of GNU maintainers.",
       "**`gpgv --keyring ./gnu-keyring.gpg ...`** — checks that the tarball is exactly the one the maintainer signed, using only the keys in that keyring. Look for `Good signature from` and the maintainer's name. `gpgv` is GnuPG's small verify-only tool; `gpg --verify` in recent GnuPG versions ignores `--keyring` (it notes that \"Specified keyrings are ignored\"), so with `gpg` you would first import the keyring with `gpg --import gnu-keyring.gpg`, then see a warning that the key is not certified with a trusted signature. That warning is normal: it only means you have not marked the key as trusted yourself.",
-      "**`tar -xzf ... && cd hello-2.12.3`** and **`ls`** — unpack and look. Besides the source, you will find `README`, `NEWS` (what changed), `COPYING` (the license) and `ChangeLog`. The `lib/` folder is mostly **Gnulib**: GNU's library of portability code, copied into each package's source instead of being installed as a shared library. The `configure` script is what Autoconf generated (stage 17); stage 27, the capstone, builds, tests and installs this same release.",
+      "**`tar -xzf ... && cd hello-2.12.3`** and **`ls`** — unpack and look. Besides the source, you will find `README`, `NEWS` (what changed), `COPYING` (the license) and `ChangeLog`. The `lib/` folder is mostly **Gnulib**: GNU's library of portability code, copied into each package's source instead of being installed as a shared library. The `configure` script is what Autoconf generated (stage 5); stage 15, the capstone, builds, tests and installs this same release.",
       "**`git clone https://git.savannah.gnu.org/git/hello.git`** — GNU packages are developed on **Savannah** (savannah.gnu.org), the FSF's own hosting for source code, bug trackers and mailing lists. Each package has volunteer **maintainers**, appointed by GNU, who make the releases.",
       "**`ls /lib/firmware`** — firmware files the Linux kernel loads into Wi-Fi cards, graphics chips and other devices. Many come only as binaries without source code. **GNU Linux-libre**, maintained by FSF Latin America, is Linux with those parts removed: it is the kernel of the fully free distributions the FSF recommends.",
       "**`rpm -qa 'grub2*'`** and **`grub2-editenv list`** — **GRUB** (GRand Unified Bootloader) is GNU's boot loader: it shows the boot menu, then loads the kernel and the initial RAM disk. Fedora names its commands `grub2-*`. Before GRUB runs, the firmware runs: usually the computer maker's UEFI, or on some older laptops **GNU Boot**, a free firmware distribution built on coreboot.",
@@ -223,7 +223,7 @@ emacs --version | head -n 1              # GNU Emacs (sudo dnf install emacs)`,
       "  3. For three of them, print the license with `--qf '%{LICENSE}'` and say whether it is a\n" +
       "     GNU license, and which one.\n" +
       "  4. Download and verify GNU Hello as in the code above, unpack it, and read its `NEWS`\n" +
-      "     file: which version is it, and what changed in it? (Stage 27 builds and installs it.)",
+      "     file: which version is it, and what changed in it? (Stage 15 builds and installs it.)",
     drills: [
       "Count the installed packages whose home page is on gnu.org: `rpm -qa --qf '%{URL}\\n' | grep -c 'gnu.org'`.",
       "Find where the terms start in the GPL: `grep -n 'TERMS AND CONDITIONS' /usr/share/licenses/bash/COPYING`.",
@@ -245,7 +245,7 @@ emacs --version | head -n 1              # GNU Emacs (sudo dnf install emacs)`,
   C.stages.push(stage24, stage25);
 
   const LABS = (window.COURSE_MINILABS = window.COURSE_MINILABS || {});
-  const L = (LABS.gnu = LABS.gnu || []);
+  const L = (LABS["gnu-system"] = LABS["gnu-system"] || []);
 
   /* ---------------------------------------------------------------
      Shared helpers
@@ -679,9 +679,9 @@ mytool \-
 .SH DESCRIPTION
 `;
 
-  /* ---- lab: man page workshop (stage 24) --------------------------- */
+  /* ---- lab: man page workshop (stage 12) --------------------------- */
   L.push({
-    at: 24,
+    at: 12,
     title: "Man page workshop",
     blurb:
       "Write `-man` macros on the left and see the page the way `man` would draw it on the right, " +
@@ -781,7 +781,7 @@ mytool \-
     },
   });
 
-  /* ---- lab: GNU terminal, stage 24 ------------------------------- */
+  /* ---- lab: GNU terminal, stage 12 ------------------------------- */
   const D24 = "/home/learner/doclab/";
   const GREET_TYPO = String.raw`.TH GREET 1 "December 2026" "greet 1.0" "User Commands"
 .SH NAME
@@ -822,7 +822,7 @@ Run @code{greet -n Ada} to greet Ada.
 @bye
 `;
   L.push({
-    at: 24,
+    at: 12,
     title: "Try it in the GNU terminal: documents & printing",
     blurb:
       "A shell in your browser with practice files in `~/doclab`: a man page with a mistake in " +
@@ -836,7 +836,7 @@ Run @code{greet -n Ada} to greet Ada.
         storageKey: "gnu-24",
         cwd: "/home/learner/doclab",
         intro:
-          "Practice files for stage 24 are here in ~/doclab: greet.1 (a man page),\n" +
+          "Practice files for stage 12 are here in ~/doclab: greet.1 (a man page),\n" +
           "hello.c and guide.texi. Try: ls, then cat greet.1\n",
         files: {
           [D24 + "greet.1"]: GREET_TYPO,
@@ -910,7 +910,7 @@ Run @code{greet -n Ada} to greet Ada.
   });
 
   /* ---------------------------------------------------------------
-     The GNU system stack (stage 25)
+     The GNU system stack (stage 13)
      --------------------------------------------------------------- */
   // fallback names and summaries when the atlas (window.GNU_ATLAS) is absent
   const PKG = {
@@ -1068,7 +1068,7 @@ Run @code{greet -n Ada} to greet Ada.
   }
 
   L.push({
-    at: 25,
+    at: 13,
     title: "The GNU system stack",
     blurb:
       "An operating system is layers, each standing on the one below. Click (or Tab to and press " +
@@ -1226,7 +1226,7 @@ Run @code{greet -n Ada} to greet Ada.
     },
   });
 
-  /* ---- lab: GNU terminal, stage 25 ------------------------------- */
+  /* ---- lab: GNU terminal, stage 13 ------------------------------- */
   const D25 = "/home/learner/gnu/";
   // greet-1.0.tar.gz: a real gzip'd tar made with GNU tar (README, NEWS, COPYING), and its SHA-256
   const TGZ_B64 =
@@ -1274,7 +1274,7 @@ Run @code{greet -n Ada} to greet Ada.
     "Freedom 1: study how the program works and change it (this needs the source code).\n";
 
   L.push({
-    at: 25,
+    at: 13,
     title: "Try it in the GNU terminal: the GNU system",
     blurb:
       "A shell in your browser with practice files in `~/gnu`: the four freedoms out of order, a " +
@@ -1287,7 +1287,7 @@ Run @code{greet -n Ada} to greet Ada.
         storageKey: "gnu-25",
         cwd: "/home/learner/gnu",
         intro:
-          "Practice files for stage 25 are here in ~/gnu: freedoms.txt, packages.csv, and\n" +
+          "Practice files for stage 13 are here in ~/gnu: freedoms.txt, packages.csv, and\n" +
           "release/ with greet-1.0.tar.gz and SHA256SUMS. Try: ls -R\n",
         files: {
           [D25 + "freedoms.txt"]: FREEDOMS,

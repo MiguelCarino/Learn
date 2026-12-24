@@ -347,18 +347,25 @@ test("opts.files accepts strings and {data, mode}", () => {
   has(text(m.log), "from script");
 });
 
-test("headline: old lab moved to stage 2, tabs, coverage grid, sorted stages", () => {
+test("headline: old lab moved to stage 2, tabs, coverage grid, both courses", () => {
   const mini = w.COURSE_MINILABS.gnu;
   ok(mini && mini.some((L) => L.at === 2 && L.title === "Forge a pipeline"), "forge moved");
   eq(w.COURSE_VIZ.gnu.title, "The GNU terminal");
-  eq(w.COURSES.gnu.stages.map((s) => s.n), [0, 1, 3, 12]);
+  // stages are sorted by js/app.js after a course's files load, not here
+  eq(w.COURSE_VIZ["gnu-system"].title, "The GNU terminal and the GNU Atlas");
   const host = d.createElement("div");
   d.body.appendChild(host);
-  w.COURSE_VIZ.gnu.mount(host);
+  // GNU text tools: terminal and coverage; GNU system: terminal, atlas and coverage
+  const h1 = d.createElement("div"); d.body.appendChild(h1);
+  w.COURSE_VIZ.gnu.mount(h1);
+  eq(h1.querySelectorAll('[role="tab"]').length, 2);
+  ok(h1.querySelectorAll(".gt-quests .gt-q-list li").length >= 15, "15+ text-tool quests");
+  h1.remove();
+  w.COURSE_VIZ["gnu-system"].mount(host);
   const tabs = host.querySelectorAll('[role="tab"]');
   eq(tabs.length, 3);
   eq(tabs[0].getAttribute("aria-selected"), "true");
-  ok(host.querySelectorAll(".gt-quests .gt-q-list li").length >= 15, "15+ quests");
+  ok(host.querySelectorAll(".gt-quests .gt-q-list li").length >= 7, "7+ system quests");
   // arrow keys move between tabs
   tabs[0].focus();
   tabs[0].dispatchEvent(new w.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));

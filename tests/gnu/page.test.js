@@ -1,6 +1,6 @@
 /* Carino Learn — end-to-end test of the GNU course in the real page.
    Loads index.html in jsdom (every script and stylesheet it links, from disk),
-   opens #gnu and checks: no console errors; 28 stages in 8 tracks, in order;
+   opens #gnu and #gnu-system and checks: no console errors; their stages and tracks, in order;
    the headline lab's three tabs; every mini-lab mounts; the Atlas holds and
    renders exactly the 385 packages listed below, with unique ids; every
    command on the Coverage tab is registered; every terminal quest
@@ -53,7 +53,7 @@ let fails = 0;
 const bad = (m) => { fails++; console.log("FAIL", m); };
 const good = (m) => console.log("ok  ", m);
 
-async function load(hash) {
+async function load(hash, opts) {
   const errors = [];
   const vc = new VirtualConsole();
   vc.on("error", (...a) => errors.push(a.map((x) => (x && x.stack) || String(x)).join(" ")));
@@ -73,9 +73,11 @@ async function load(hash) {
   await new Promise((r) => (dom.window.document.readyState === "complete" ? r() : dom.window.addEventListener("load", r)));
   await new Promise((r) => setTimeout(r, 400));
   // the GNU course loads most of its files only when opened (course.lazy in gnu.js)
-  if (hash.startsWith("#gnu")) {
-    for (let i = 0; i < 300 && !(dom.window.COURSES.gnu.lazy && dom.window.COURSES.gnu.lazy.loaded); i++) await new Promise((r) => setTimeout(r, 100));
-    if (!dom.window.COURSES.gnu.lazy.loaded) errors.push("the GNU course's lazy files did not load within 30 s");
+  const cid = opts && opts.noWait ? null : (hash.match(/^#(gnu(?:-system)?)\b/) || [])[1];
+  if (cid) {
+    const C = () => dom.window.COURSES[cid];
+    for (let i = 0; i < 300 && !(C().lazy && C().lazy.loaded); i++) await new Promise((r) => setTimeout(r, 100));
+    if (!C().lazy.loaded) errors.push("the lazy files of " + cid + " did not load within 30 s");
     await new Promise((r) => setTimeout(r, 300));
   }
   // record every terminal: wrap mountTerminal, then re-render the course
@@ -91,26 +93,32 @@ async function load(hash) {
 }
 
 (async () => {
-  /* ---------- #gnu ---------- */
-  const { w, d, errors, terms } = await load("#gnu");
+  /* ---------- both GNU courses ---------- */
+  const SPEC = [
+    { id: "gnu", stages: 12, tracks: 4, tabs: '["term","cov"]', atlas: false },
+    { id: "gnu-system", stages: 16, tracks: 4, tabs: '["term","atlas","cov"]', atlas: true },
+  ];
+  for (const SP of SPEC) {
+  console.log("  --- #" + SP.id);
+  const { w, d, errors, terms } = await load("#" + SP.id);
   const G = w.GNUSH;
-  errors.length ? bad("console errors on #gnu:\n" + errors.join("\n")) : good("no console errors on #gnu");
+  errors.length ? bad("console errors on #" + SP.id + ":\n" + errors.join("\n")) : good("no console errors on #" + SP.id);
 
   // stages and tracks
-  const course = w.COURSES.gnu;
+  const course = w.COURSES[SP.id];
   const cards = [...d.querySelectorAll("#roadmap .stage")].map((c) => +c.dataset.n);
-  JSON.stringify(cards) === JSON.stringify([...Array(28).keys()]) ? good("28 stages in order 0..27") : bad("stage order " + cards);
+  JSON.stringify(cards) === JSON.stringify([...Array(SP.stages).keys()]) ? good(SP.stages + " stages in order") : bad("stage order " + cards);
   const tracks = [...d.querySelectorAll("#roadmap .track-head h2")].map((h) => h.textContent);
-  tracks.length === 8 ? good("8 tracks: " + tracks.join(" | ")) : bad("tracks " + tracks);
+  tracks.length === SP.tracks ? good(SP.tracks + " tracks: " + tracks.join(" | ")) : bad("tracks " + tracks);
   const trackStages = course.tracks.flatMap((t) => t.stages);
-  JSON.stringify(trackStages) === JSON.stringify([...Array(28).keys()]) ? good("tracks cover 0..27 in order") : bad("track stages " + trackStages);
+  JSON.stringify(trackStages) === JSON.stringify([...Array(SP.stages).keys()]) ? good("tracks cover every stage in order") : bad("track stages " + trackStages);
   // every stage has the fields stageCard uses
   course.stages.forEach((s) => { ["n", "title", "tag", "time"].forEach((k) => { if (s[k] == null || s[k] === "") bad("stage " + s.n + " missing " + k); }); });
-  d.querySelectorAll("#jumpNav .jump-item[data-n]").length === 28 ? good("jump nav lists 28 stages") : bad("jump nav count");
+  d.querySelectorAll("#jumpNav .jump-item[data-n]").length === SP.stages ? good("jump nav lists " + SP.stages + " stages") : bad("jump nav count");
 
   // headline lab
   const tabs = [...d.querySelectorAll("#labMount .gt-hl-tab")].map((t) => t.dataset.tab);
-  JSON.stringify(tabs) === '["term","atlas","cov"]' ? good("headline has tabs term/atlas/cov") : bad("headline tabs " + tabs);
+  JSON.stringify(tabs) === SP.tabs ? good("headline has tabs " + SP.tabs) : bad("headline tabs " + tabs);
 
   // mini-labs
   const inl = [...d.querySelectorAll("#roadmap .lab-inline")];
@@ -120,10 +128,11 @@ async function load(hash) {
   empty.length ? bad("mini-labs empty/failed: " + empty.map((s) => s.querySelector("h3").textContent).join("; ")) : good("every mini-lab mounted (" + inl.length + ")");
   failedTxt.length && bad("mini-labs with failure text: " + failedTxt.map((s) => s.querySelector("h3").textContent).join("; "));
   // where each mini-lab sits
-  const M = w.COURSE_MINILABS.gnu;
+  const M = w.COURSE_MINILABS[SP.id];
   console.log("     mini-labs by stage:", M.map((L) => L.at).sort((a, b) => a - b).join(","));
 
   // atlas
+  if (SP.atlas) {
   d.querySelector('#labMount .gt-hl-tab[data-tab="atlas"]').click();
   await new Promise((r) => setTimeout(r, 100));
   const ids = w.GNU_ATLAS.map((e) => e.id);
@@ -137,6 +146,11 @@ async function load(hash) {
   console.log("     atlas panel elements with data-id:", tiles.length, "distinct:", tileIds.size);
   const countTxt = (d.querySelector('#labMount [data-panel="atlas"]').textContent.match(/\b385\b/) || [])[0];
   tileIds.size === 385 ? good("atlas renders 385 entries") : bad("atlas renders " + tileIds.size + " distinct entries; '385' in text: " + !!countTxt);
+  // its "taught in" links point at the right course
+  const st = w.GNU_ATLAS.filter((e) => e.stage != null);
+  const badLinks = st.filter((e) => { const id = e.stage >= 12 ? "gnu-system" : "gnu", n = e.stage >= 12 ? e.stage - 12 : e.stage; return !w.COURSES[id].stages.some((x) => x.n === n); });
+  badLinks.length ? bad("atlas stage links to missing stages: " + badLinks.map((e) => e.id)) : good("atlas stage links all resolve (" + st.length + ")");
+  }
 
   // coverage list
   d.querySelector('#labMount .gt-hl-tab[data-tab="cov"]').click();
@@ -202,11 +216,15 @@ async function load(hash) {
     if (!ok) iso.push((t.opts.storageKey || "?") + ":" + q.id);
   }
   console.log("     quests that need earlier quests first (not alone in a fresh sandbox): " + (iso.length ? iso.join(", ") : "none"));
+  }
 
   /* ---------- deep link ---------- */
-  const b = await load("#gnu/stage-27");
-  b.d.getElementById("stage-27") && b.w.location.hash === "#gnu/stage-27" ? good("#gnu/stage-27 renders stage-27") : bad("deep link stage-27");
-  b.errors.length ? bad("errors on #gnu/stage-27: " + b.errors.join("\n")) : good("no errors on #gnu/stage-27");
+  const b = await load("#gnu/stage-27", { noWait: true });
+  for (let i = 0; i < 300 && !(b.w.COURSES["gnu-system"].lazy.loaded && b.d.getElementById("stage-15")); i++) await new Promise((r) => setTimeout(r, 100));
+  b.w.location.hash === "#gnu-system/stage-15" && b.d.getElementById("stage-15") ? good("old #gnu/stage-27 opens #gnu-system/stage-15") : bad("old deep link: " + b.w.location.hash);
+  b.errors.length ? bad("errors on the old #gnu/stage-27: " + b.errors.join("\n")) : good("no errors on the old #gnu/stage-27");
+  const b3 = await load("#gnu/stage-5");
+  b3.w.location.hash === "#gnu/stage-5" && b3.d.getElementById("stage-5") ? good("#gnu/stage-5 stays in GNU text tools") : bad("#gnu/stage-5: " + b3.w.location.hash);
   const b2 = await load("#gnu/lab");
   b2.d.getElementById("lab") ? good("#gnu/lab renders") : bad("#gnu/lab");
 
@@ -219,13 +237,15 @@ async function load(hash) {
   }
   const o = await load("");
   const slices = o.d.querySelectorAll("#sliceMenu > *").length;
-  (!o.errors.length && slices >= 14) ? good("overview: " + slices + " modules, no errors") : bad("overview slices " + slices + " errors " + o.errors);
+  (!o.errors.length && slices >= 15) ? good("overview: " + slices + " modules, no errors") : bad("overview slices " + slices + " errors " + o.errors);
   // lazy loading: the overview must not have fetched the GNU files, yet show the full count
   o.w.GNUSH || o.w.GNU_ATLAS ? bad("overview loaded the GNU course's lazy files") : good("overview did not load the GNU files");
   const gnuTile = o.d.querySelector('.slice[data-id="gnu"] .s-count');
-  gnuTile && /\/ 28$/.test(gnuTile.textContent) ? good("GNU tile counts 28 stages before loading") : bad("GNU tile count: " + (gnuTile && gnuTile.textContent));
+  gnuTile && /\/ 12$/.test(gnuTile.textContent) ? good("GNU text tools tile counts 12 stages before loading") : bad("GNU tile count: " + (gnuTile && gnuTile.textContent));
+  const sysTile = o.d.querySelector('.slice[data-id="gnu-system"] .s-count');
+  sysTile && /\/ 16$/.test(sysTile.textContent) ? good("GNU system tile counts 16 stages before loading") : bad("GNU system tile count: " + (sysTile && sysTile.textContent));
   const linked = [...o.d.querySelectorAll("script[src], link[rel=stylesheet]")].map((e) => e.getAttribute("src") || e.getAttribute("href"));
-  const lazyAll = [...o.w.COURSES.gnu.lazy.css, ...o.w.COURSES.gnu.lazy.js];
+  const lazyAll = [...new Set(["gnu", "gnu-system"].flatMap((id) => [...o.w.COURSES[id].lazy.css, ...o.w.COURSES[id].lazy.js]))];
   lazyAll.every((f) => fs.existsSync(path.join(ROOT, f))) ? good("every lazy file exists (" + lazyAll.length + ")") : bad("missing lazy files: " + lazyAll.filter((f) => !fs.existsSync(path.join(ROOT, f))));
   lazyAll.some((f) => linked.includes(f)) ? bad("index.html still links lazy files") : good("index.html links none of the lazy files");
   console.log(fails ? "\n" + fails + " FAILURES" : "\nALL OK");

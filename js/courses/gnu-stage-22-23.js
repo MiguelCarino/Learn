@@ -1,5 +1,5 @@
 /* =====================================================================
-   Carino Learn — course: GNU, stages 22 and 23
+   Carino Learn — course: GNU system, stages 10 and 11
      22  GnuPG: signatures & encryption   (keys, fingerprints, signing,
                                            verifying a GNU download,
                                            encryption, trust, the agent)
@@ -7,20 +7,20 @@
                                            which, less, bc/dc, units,
                                            datamash, recutils, gcal,
                                            mcron, aspell)
-   Pushes the two stages onto window.COURSES.gnu.stages and their labs onto
-   window.COURSE_MINILABS.gnu. Loads after js/courses/gnu.js, js/labs.js and
+   Pushes the two stages onto window.COURSES["gnu-system"].stages and their labs onto
+   window.COURSE_MINILABS["gnu-system"]. Loads after js/courses/gnu.js, js/labs.js and
    the GNU terminal (js/gnu/term.js). Styles: css/gnu-stage-22-23.css (g22-).
    ===================================================================== */
 
 (function () {
   "use strict";
 
-  const C = window.COURSES && window.COURSES.gnu;
+  const C = window.COURSES && window.COURSES["gnu-system"];
   if (!C) return;
 
   /* -------------------------------------------------------------- 22 */
   const stage22 = {
-    n: 22,
+    n: 10,
     title: "GnuPG: signatures & encryption",
     tag: "keys, signatures, trust",
     time: "half a day",
@@ -139,7 +139,7 @@ gpgsm --list-keys                     # S/MIME: X.509 certificates, not OpenPGP 
 
   /* -------------------------------------------------------------- 23 */
   const stage23 = {
-    n: 23,
+    n: 11,
     title: "Your working day",
     tag: "small tools, big savings",
     time: "half a day",
@@ -270,7 +270,7 @@ aspell list < report.txt       # just print the misspelled words`,
      Labs
      ================================================================= */
   const LABS = (window.COURSE_MINILABS = window.COURSE_MINILABS || {});
-  const L = (LABS.gnu = LABS.gnu || []);
+  const L = (LABS["gnu-system"] = LABS["gnu-system"] || []);
 
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -396,7 +396,7 @@ aspell list < report.txt       # just print the misspelled words`,
      at 22: sign, tamper, verify; encrypt for Bob
      ================================================================ */
   L.push({
-    at: 22,
+    at: 10,
     title: "Sign, tamper, verify",
     blurb:
       "Alice signs a message, you change it on the way, Bob checks it. The hash is real **SHA-256**; " +
@@ -652,7 +652,7 @@ aspell list < report.txt       # just print the misspelled words`,
   const HOME = "/home/learner/";
   const LETTER = "Hi team,\nThe server move is on Friday at 18:00.\nBring the spare disks.\n";
   L.push({
-    at: 22,
+    at: 10,
     title: "Try it in the GNU terminal",
     blurb:
       "A sandbox GnuPG in your browser (a teaching simulation: no real secrets). Hash a file, make a " +
@@ -756,7 +756,7 @@ aspell list < report.txt       # just print the misspelled words`,
      at 23: GNU parallel job slots, drawn as a Gantt chart
      ================================================================ */
   L.push({
-    at: 23,
+    at: 11,
     title: "GNU parallel: job slots on a timeline",
     blurb:
       "`parallel -j N` keeps N **job slots** busy: when a job ends, the next one in the input starts in " +
@@ -928,7 +928,7 @@ aspell list < report.txt       # just print the misspelled words`,
     JOB_FILES[HOME + "jobs/" + d + ".log"] = s;
   });
   L.push({
-    at: 23,
+    at: 11,
     title: "Try it in the GNU terminal",
     blurb:
       "Calculators, unit conversion, statistics on `people.csv`, a recfile of books, a batch job " +

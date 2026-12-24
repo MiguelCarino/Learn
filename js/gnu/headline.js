@@ -1,12 +1,12 @@
 /* =====================================================================
-   Carino Learn — the GNU course's headline lab: "The GNU terminal".
-   Loaded after the GNU stage files and before js/app.js. It
+   Carino Learn — the headline labs of the two GNU courses.
+   Loaded (lazily, by js/app.js) after the GNU stage files. It
      (a) moves the old "Forge a pipeline" headline lab (js/viz.js) into
-         the course's inline mini-labs, after stage 2;
-     (b) replaces the headline with three tabs: a full terminal with a
-         quest tour of the toolkit, the GNU Atlas, and command coverage;
-     (c) sorts the course's stages by number (stage files may arrive in
-         any order).
+         GNU text tools' inline mini-labs, after stage 2;
+     (b) gives GNU text tools a terminal with a quest tour of the text
+         tools, plus command coverage;
+     (c) gives GNU system a terminal with its own quests, the GNU Atlas
+         and command coverage.
    Pure DOM, no libraries. Classes are gt-hl-* (css/gnu-term.css).
    ===================================================================== */
 
@@ -131,16 +131,6 @@
       hint: "`-F,` splits fields at commas. `NR>1` skips line 1. Arrays keyed by `$4` (the department) collect sums and counts; an `END` block prints them.",
       solution: "gawk -F, 'NR>1 { sum[$4] += $2; n[$4]++ } END { for (d in sum) printf \"%-12s %5.1f\\n\", d, sum[d]/n[d] }' people.csv",
       check: (r) => ran(r, ["gawk", "awk"]).length > 0 && /Engineering/.test(r.stdout) && /34\.4/.test(r.stdout) },
-    { id: "make", title: "Build with make",
-      goal: "`~/src` holds a small C program and a `Makefile` that says how to build it. Go there and build it with `make`.",
-      hint: "`cd ~/src`, then `make`. It compiles each `.c` file to a `.o` file, then links them into `hello`.",
-      solution: "cd ~/src && make",
-      check: (r, sh) => ran(r, "make").length > 0 || exists(sh, "/home/learner/src/hello") },
-    { id: "run", title: "Run your program",
-      goal: "Run the program you just built. It is in the current directory, so give its path: `./hello`.",
-      hint: "The shell only looks in `$PATH` for bare names; `./` means \"this directory\".",
-      solution: "./hello",
-      check: (r) => /Hello, GNU!/.test(r.stdout) },
     { id: "tar-c", title: "Pack an archive",
       goal: "Pack the whole `src` directory into a compressed archive `~/src.tar.gz`.",
       hint: "`tar -czf ARCHIVE DIR`: `c` create, `z` gzip, `f` the archive file name. `-C ~` makes tar start from your home directory.",
@@ -156,21 +146,55 @@
       hint: "`diff -r` compares directories recursively. Add `&& echo identical` to see the success.",
       solution: "diff -r ~/src /tmp/restore/src && echo identical",
       check: (r) => ran(r, "diff", (a) => a.some((x) => /restore/.test(x))).length > 0 },
+  ];
+  const SYSTEM_QUESTS = [
+    { id: "sum", title: "Check a checksum",
+      goal: "A checksum is a fingerprint of a file's bytes: change one byte and it changes completely. Print the SHA-256 checksum of `fruit.txt`.",
+      hint: "`sha256sum FILE` prints 64 hexadecimal digits, then the file name.",
+      solution: "sha256sum fruit.txt",
+      check: (r) => ran(r, "sha256sum").some((t) => /^[0-9a-f]{64}\s/.test(t.stdout)) },
+    { id: "link", title: "Make a shortcut",
+      goal: "Make a symbolic link `~/today.txt` that points to `~/notes.txt`. Reading the link reads the file it points to.",
+      hint: "`ln -s TARGET LINKNAME`. `ls -l ~/today.txt` shows the arrow to the target.",
+      solution: "ln -s ~/notes.txt ~/today.txt",
+      check: (r, sh) => { try { return sh.fs.lstat("/home/learner/today.txt").type === "symlink"; } catch (e) { return false; } } },
+    { id: "uname", title: "What system is this?",
+      goal: "Print everything `uname` knows about this machine: the kernel, its version, the hardware and the operating system.",
+      hint: "`uname -a` prints all of it on one line.",
+      solution: "uname -a",
+      check: (r) => ran(r, "uname", (a) => opt(a, "a", "--all")).length > 0 },
+    { id: "udiff", title: "See a change as a patch",
+      goal: "Copy `fruit.txt` to `fruit2.txt`, change `kiwi` to `mango` in the copy, and show the difference in unified format, the format `patch` reads.",
+      hint: "`cp`, then `sed -i 's/kiwi/mango/' fruit2.txt` edits in place, then `diff -u OLD NEW`. Lines starting `+` were added, `-` removed.",
+      solution: "cp fruit.txt fruit2.txt && sed -i 's/kiwi/mango/' fruit2.txt && diff -u fruit.txt fruit2.txt",
+      // diff exits 1 when the files differ, so look at what it printed, not its status
+      check: (r) => (r.trace || []).some((t) => base(t.cmd) === "diff" && opt(t.argv || [], "u", "--unified") && /^\+mango/m.test(t.stdout || "")) },
+    { id: "make", title: "Build with make",
+      goal: "`~/src` holds a small C program and a `Makefile` that says how to build it. Go there and build it with `make`.",
+      hint: "`cd ~/src`, then `make`. It compiles each `.c` file to a `.o` file, then links them into `hello`.",
+      solution: "cd ~/src && make",
+      check: (r, sh) => ran(r, "make").length > 0 || exists(sh, "/home/learner/src/hello") },
+    { id: "run", title: "Run your program",
+      goal: "Run the program you just built. It is in the current directory, so give its path: `./hello`.",
+      hint: "The shell only looks in `$PATH` for bare names; `./` means \"this directory\".",
+      solution: "./hello",
+      check: (r) => /Hello, GNU!/.test(r.stdout) },
     { id: "gpg", title: "Sign and verify",
       goal: "With GnuPG (GNU Privacy Guard), sign `notes.txt`, then verify the signature. A good signature proves who signed the file and that nobody changed it since.",
       hint: "`gpg --clearsign FILE` writes `FILE.asc`; `gpg --verify FILE.asc` checks it. If gpg says you have no secret key, make one first with `gpg --quick-generate-key learner@gnu`.",
       solution: "gpg --clearsign ~/notes.txt && gpg --verify ~/notes.txt.asc",
       check: (r) => ran(r, ["gpg", "gpg2"], (a) => a.indexOf("--verify") >= 0).length > 0 },
   ];
-  G.mainQuests = QUESTS;
+  G.mainQuests = QUESTS.concat(SYSTEM_QUESTS);
 
   /* ---------------------------------------------------------------- */
   /* the headline lab                                                   */
   /* ---------------------------------------------------------------- */
   let hlUid = 0;
-  const TABS = [["term", "Terminal"], ["atlas", "Atlas"], ["cov", "Coverage"]];
+  const ALL_TABS = [["term", "Terminal"], ["atlas", "Atlas"], ["cov", "Coverage"]];
 
-  function mount(host) {
+  function mount(host, cfg) {
+    const TABS = ALL_TABS.filter(([k]) => cfg.tabs.indexOf(k) >= 0);
     const me = "gthl" + (++hlUid);
     host.innerHTML = `
       <div class="gt-hl" id="${me}">
@@ -189,9 +213,9 @@
     if (typeof G.mountTerminal === "function") {
       try {
         term = G.mountTerminal(panel("term"), {
-          storageKey: "gnu-main",
+          storageKey: cfg.storageKey,
           rows: 18,
-          quests: QUESTS,
+          quests: cfg.quests,
           intro: "Welcome to a GNU/Linux sandbox that runs in your browser. Nothing you type leaves this page.\n" +
             "Follow the quests, or explore on your own: try ls, man ls or help.",
         });
@@ -309,10 +333,19 @@
     title: "The GNU terminal",
     blurb:
       "A GNU/Linux shell that runs entirely in your browser, with real files to work on. Type commands, " +
-      "follow the quests from `ls` to a `gawk` report, a `make` build, a `tar` round trip and a `gpg` signature, " +
-      "and watch the **pipeline inspector** show what every `|` passes along. The **Explain** pane describes each " +
-      "word of a command before you run it. Nothing you type leaves this page.",
-    mount,
+      "follow the quests from `ls` to a `gawk` report and a `tar` round trip, and watch the **pipeline " +
+      "inspector** show what every `|` passes along. The **Explain** pane describes each word of a command " +
+      "before you run it. Nothing you type leaves this page.",
+    mount: (host) => mount(host, { tabs: ["term", "cov"], quests: QUESTS, storageKey: "gnu-main" }),
+  };
+  const SYSTEM_HEADLINE = {
+    gnuTerminal: true,
+    title: "The GNU terminal and the GNU Atlas",
+    blurb:
+      "The same GNU terminal, with quests from checksums and links to a `make` build and a `gpg` signature. " +
+      "The **Atlas** tab holds all 385 GNU packages: search them, see how they relate, and try the ones that " +
+      "run here. **Coverage** shows which GNU commands you have run so far, in either GNU course.",
+    mount: (host) => mount(host, { tabs: ["term", "atlas", "cov"], quests: SYSTEM_QUESTS, storageKey: "gnu-system-main" }),
   };
 
   /* ---------------------------------------------------------------- */
@@ -330,8 +363,7 @@
       if (!list.some((L) => L && L.mount === forge.mount)) list.push(forge);
     }
     V.gnu = HEADLINE;
-    const c = window.COURSES && window.COURSES.gnu;
-    if (c && Array.isArray(c.stages)) c.stages.sort((a, b) => (+a.n || 0) - (+b.n || 0));
+    V["gnu-system"] = SYSTEM_HEADLINE;
   }
   install();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install);

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Carino Learn — course: GNU, stages 20 and 21
+   Carino Learn — course: GNU system, stages 8 and 9
      20  Archives & disks      (tar, the gzip family, cpio, paxutils,
                                 sharutils, parted, fdisk, ddrescue,
                                 xorriso, mtools)
@@ -15,19 +15,19 @@
 (function () {
   "use strict";
 
-  const C = window.COURSES && window.COURSES.gnu;
+  const C = window.COURSES && window.COURSES["gnu-system"];
   if (!C) return;
 
   /* ================================================================ */
-  /* stage 20: archives & disks                                         */
+  /* stage 8: archives & disks                                         */
   /* ================================================================ */
   const stage20 = {
-    n: 20,
+    n: 8,
     title: "Archives & disks",
     tag: "bundle, shrink, rescue",
     time: "1 day",
     payoff:
-      "Stage 11 gave you `tar -czf`. Here you learn the whole tool: listing, excluding, " +
+      "GNU text tools, stage 11, gave you `tar -czf`. Here you learn the whole tool: listing, excluding, " +
       "extracting into a chosen directory, incremental backups, and how gzip actually " +
       "shrinks data. Then you go below the files to the disk itself: partition tables " +
       "(GPT and MBR) with `parted`, copying a dying disk with `ddrescue`, and building " +
@@ -140,10 +140,10 @@ mdir -i floppy.img ::`,
   };
 
   /* ================================================================ */
-  /* stage 21: network & downloads                                      */
+  /* stage 9: network & downloads                                      */
   /* ================================================================ */
   const stage21 = {
-    n: 21,
+    n: 9,
     title: "Network & downloads",
     tag: "fetch, verify, talk",
     time: "1 day",
@@ -236,7 +236,7 @@ ip address                    # today's replacement for ifconfig
   /* labs                                                               */
   /* ================================================================ */
   const LABS = (window.COURSE_MINILABS = window.COURSE_MINILABS || {});
-  const L = (LABS.gnu = LABS.gnu || []);
+  const L = (LABS["gnu-system"] = LABS["gnu-system"] || []);
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -746,7 +746,7 @@ ip address                    # today's replacement for ifconfig
 
   const H = "/home/learner";
 
-  /* ---------------- stage 20 practice files ------------------------ */
+  /* ---------------- stage 8 practice files ------------------------ */
   const MAIN_C =
     "#include <stdio.h>\n#include \"util.h\"\n\nint main(void)\n{\n  puts(greeting());\n  return 0;\n}\n";
   const UTIL_C = "#include \"util.h\"\n\nconst char *greeting(void)\n{\n  return \"Hello from the project\";\n}\n";
@@ -834,7 +834,7 @@ ip address                    # today's replacement for ifconfig
       } },
   ];
 
-  /* ---------------- stage 21 practice files ------------------------ */
+  /* ---------------- stage 9 practice files ------------------------ */
   const TOOL10 =
     "tool 1.0 release notes\n======================\n\n" +
     "- first public release\n- reads plain text and CSV\n- prints a summary table\n\n" +
@@ -933,7 +933,7 @@ ip address                    # today's replacement for ifconfig
   /* ---------------- register ---------------------------------------- */
   L.push(
     {
-      at: 20,
+      at: 8,
       title: "DEFLATE in slow motion",
       blurb:
         "Type any text and watch the first half of gzip's DEFLATE at work: every repeat becomes a " +
@@ -942,7 +942,7 @@ ip address                    # today's replacement for ifconfig
       mount: mountDeflate,
     },
     {
-      at: 20,
+      at: 8,
       title: "Try it in the GNU terminal: archives",
       blurb:
         "A real shell in your browser with a `project/` folder and a `big.log` to practice on. " +
@@ -953,13 +953,13 @@ ip address                    # today's replacement for ifconfig
           rows: 14,
           storageKey: "gnu-20",
           files: FILES20,
-          intro: "Stage 20 practice: `project/` (C sources and logs) and `big.log` are in your home directory. Try `ls -R project` first.",
+          intro: "Stage 8 practice: `project/` (C sources and logs) and `big.log` are in your home directory. Try `ls -R project` first.",
           quests: QUESTS20,
         });
       },
     },
     {
-      at: 21,
+      at: 9,
       title: "Try it in the GNU terminal: after the download",
       blurb:
         "The network is not reachable from this sandbox, so these quests work on what downloads leave " +
@@ -970,7 +970,7 @@ ip address                    # today's replacement for ifconfig
           rows: 14,
           storageKey: "gnu-21",
           files: FILES21,
-          intro: "Stage 21 practice: `downloads/`, `mirror/` and `chain.pem` are in your home directory. This sandbox cannot reach the internet, so the quests work on files that downloads already left behind.",
+          intro: "Stage 9 practice: `downloads/`, `mirror/` and `chain.pem` are in your home directory. This sandbox cannot reach the internet, so the quests work on files that downloads already left behind.",
           // the resume quest needs the sandbox's wget; leave it out if no command file registered one
           quests: QUESTS21.filter((q) => q.id !== "g21-resume" || !!(window.GNUSH && window.GNUSH.commands && window.GNUSH.commands.wget)),
         });

@@ -1,5 +1,5 @@
 /* =====================================================================
-   Carino Learn — course: GNU, stages 16 and 17
+   Carino Learn — course: GNU system, stages 4 and 5
    16  Compiling: gcc, binutils & gdb
    17  Building: make & the Autotools
    Plus their inline labs: a compile-pipeline stepper, a "make: what
@@ -11,12 +11,12 @@
 (function () {
   "use strict";
 
-  const C = window.COURSES && window.COURSES.gnu;
+  const C = window.COURSES && window.COURSES["gnu-system"];
   if (!C) return;
 
   /* ---------------------------------------------------------------- 16 */
   const stage16 = {
-    n: 16,
+    n: 4,
     title: "Compiling: gcc, binutils & gdb",
     tag: "source → program",
     time: "1 day",
@@ -151,7 +151,7 @@ gprofng display text -functions test.1.er`,
 
   /* ---------------------------------------------------------------- 17 */
   const stage17 = {
-    n: 17,
+    n: 5,
     title: "Building: make & the Autotools",
     tag: "rebuild only what changed",
     time: "1 day",
@@ -299,7 +299,7 @@ make distcheck              # makes greet-1.0.tar.gz and proves it builds from t
      Labs
      ==================================================================== */
   const LABS = (window.COURSE_MINILABS = window.COURSE_MINILABS || {});
-  const L = (LABS.gnu = LABS.gnu || []);
+  const L = (LABS["gnu-system"] = LABS["gnu-system"] || []);
 
   const esc = (s) =>
     String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -371,7 +371,7 @@ make distcheck              # makes greet-1.0.tar.gz and proves it builds from t
   ];
 
   L.push({
-    at: 16,
+    at: 4,
     title: "From hello.c to hello, one step at a time",
     blurb:
       "`gcc` hides four programs behind one command. Step through the pipeline and see what each one " +
@@ -490,9 +490,9 @@ make distcheck              # makes greet-1.0.tar.gz and proves it builds from t
   // made by gcc (an ELF file), not by touch or echo
   const isElf16 = (sh, name) => data16(sh, name).slice(0, 4) === "\x7fELF";
 
-  /* ---- GNU terminal for stage 16 ---- */
+  /* ---- GNU terminal for stage 4 ---- */
   L.push({
-    at: 16,
+    at: 4,
     title: "Try it in the GNU terminal: compile, inspect, link",
     blurb:
       "A practice folder, `~/c16`, holds `hello.c`, `util.c`, `util.h` and a buggy `warn.c`. Walk the " +
@@ -572,7 +572,7 @@ make distcheck              # makes greet-1.0.tar.gz and proves it builds from t
 
   /* ---- make: what rebuilds? (at 17) ---------------------------------- */
   L.push({
-    at: 17,
+    at: 5,
     title: "make: what rebuilds?",
     blurb:
       "Each box is a file with its modification time. **Touch** a file (as if you saved it in an editor), " +
@@ -884,7 +884,7 @@ make distcheck              # makes greet-1.0.tar.gz and proves it builds from t
     },
   });
 
-  /* ---- GNU terminal for stage 17 ---- */
+  /* ---- GNU terminal for stage 5 ---- */
   const SRC = "/home/learner/src/";
   const GREET = "/home/learner/greet/";
   const T0 = Date.parse("2026-12-15T00:00:00Z"); // the practice sources are older than this
@@ -894,7 +894,7 @@ make distcheck              # makes greet-1.0.tar.gz and proves it builds from t
     a === "--dry-run" || a === "--just-print" || a === "--recon");
 
   L.push({
-    at: 17,
+    at: 5,
     title: "Try it in the GNU terminal: make and the Autotools",
     blurb:
       "`~/src` holds a two-file C program and its `Makefile`; `~/greet` is the start of an Autotools " +
