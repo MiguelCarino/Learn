@@ -69,7 +69,7 @@
   flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
   font-size: 12px; font-weight: 700; border: 1px solid currentColor;
 }
-.g24-ok .g24-mk { color: var(--ok, #22c55e); }
+.g24-ok .g24-mk { color: var(--ok, #6cf489); }
 .g24-no .g24-mk { color: var(--warn, var(--accent, #d4a843)); }
 .g24-no { border-color: var(--accent-dim, var(--border, #3a3226)) !important; }
 .g24-cheat {
@@ -155,13 +155,13 @@
   background: var(--bg-card, #14110c); border: 1px solid var(--border, #3a3226); border-radius: var(--radius, 10px);
   padding: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; transition: border-color .2s ease;
 }
-.g24-card.g24-right { border-color: var(--ok, #22c55e); }
+.g24-card.g24-right { border-color: var(--ok, #6cf489); }
 .g24-card.g24-wrong { border-color: var(--err, #ef4444); }
 .g24-cname { font-weight: 700; color: var(--text, #f2ede4); font-size: var(--fs-body, 16px); }
 .g24-cbtn { display: flex; gap: 8px; flex-wrap: wrap; }
 .g24-cbtn .viz-btn { flex: 1 1 auto; }
 .g24-why { margin: 0; font-size: var(--fs-label, 12px); line-height: 1.5; color: var(--text-sec, #c8c0b0); }
-.g24-right .g24-why b { color: var(--ok, #22c55e); }
+.g24-right .g24-why b { color: var(--ok, #6cf489); }
 .g24-wrong .g24-why b { color: var(--err, #ef4444); }
 
 @media (prefers-reduced-motion: reduce) {

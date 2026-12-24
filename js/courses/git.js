@@ -1075,7 +1075,7 @@ done                                           # cron it weekly. Full history, x
       "snapshots, labels are 41-byte pointers, and grey commits are 'deleted' history " +
       "that never really died. The line below narrates every move.",
     mount(host) {
-      const GOLD = "#eab308", GREEN = "#22c55e", MUTED = "#71717a", TEXT = "#d4d4d8";
+      const GOLD = "#eab308", GREEN = "#6cf489", MUTED = "#71717a", TEXT = "#d4d4d8";
       const POOL = ["a1f9", "b7e2", "c3d8", "d40a", "e951", "f26c", "0b3d", "17e4",
                     "28f5", "39a6", "4ab7", "5bc8", "6cd9", "7de0", "8ef1", "9f02",
                     "a013", "b124", "c235", "d346", "e457", "f568"];
