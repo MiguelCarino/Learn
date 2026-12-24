@@ -263,11 +263,16 @@
     const state = { q: "", toks: [], cat: null, status: null, tryOnly: false, view: "grid", focusId: null, mapFocus: null };
     let shown = E.slice();       // filtered + sorted list currently on screen
 
+    // atlas entries number the stages 0-27 as one path: 0-11 are GNU text tools,
+    // 12-27 are stages 0-15 of GNU system
+    const stageWhere = (n) => (n >= 12 ? { id: "gnu-system", n: n - 12 } : { id: "gnu", n });
     const stageTitle = (n) => {
-      const c = window.COURSES && window.COURSES.gnu;
-      const s = c && Array.isArray(c.stages) ? c.stages.find((x) => x && x.n === n) : null;
+      const w = stageWhere(n);
+      const c = window.COURSES && window.COURSES[w.id];
+      const s = c && Array.isArray(c.stages) ? c.stages.find((x) => x && x.n === w.n) : null;
       return s ? str(s.title) : "";
     };
+    const courseTitle = (n) => { const c = window.COURSES && window.COURSES[stageWhere(n).id]; return c ? str(c.title) : "GNU"; };
 
     host.innerHTML = `
       <div class="ga" id="${me}">
@@ -559,8 +564,8 @@
           e.cmds.map((c) => `<code class="ga-cmd${shellHas(c) ? " is-live" : ""}"${shellHas(c) ? ` title="${esc(tt("In the terminal on this page"))}"` : ""}>${esc(c)}</code>`).join("")}</div></section>` : ""}
         ${tryBlock}
         ${e.example ? `<section class="ga-d-sec"><h4 class="ga-h">${esc(tt("Example"))}</h4><pre class="ga-code"><code>${esc(e.example)}</code></pre></section>` : ""}
-        ${e.stage != null ? `<section class="ga-d-sec"><a class="ga-stage" href="#gnu/stage-${esc(e.stage)}" data-act="stage">
-            <span class="ga-stage-n">${esc(e.stage)}</span><span>${esc(tf("Taught in stage {n}", { n: e.stage }))}${st ? `: <b>${esc(st)}</b>` : ""}</span></a></section>` : ""}
+        ${e.stage != null ? `<section class="ga-d-sec"><a class="ga-stage" href="#${stageWhere(e.stage).id}/stage-${esc(stageWhere(e.stage).n)}" data-act="stage">
+            <span class="ga-stage-n">${esc(stageWhere(e.stage).n)}</span><span>${esc(tf("Taught in {course}, stage {n}", { course: courseTitle(e.stage), n: stageWhere(e.stage).n }))}${st ? `: <b>${esc(st)}</b>` : ""}</span></a></section>` : ""}
         <section class="ga-d-sec"><h4 class="ga-h">${esc(tt("Install"))}</h4>${inst.length ? inst.join("")
           : `<p class="ga-note">${esc(tt("No Fedora or Homebrew package is listed for it here; the project page has the source."))}</p>`}</section>
         ${rel.length ? `<section class="ga-d-sec"><h4 class="ga-h">${esc(tt("Related packages"))}</h4><div class="ga-chips">${

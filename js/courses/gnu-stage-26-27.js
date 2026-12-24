@@ -1,5 +1,5 @@
 /* =====================================================================
-   Carino Learn — course: GNU, stages 26 and 27
+   Carino Learn — course: GNU system, stages 2 and 15
    26  GNU languages & libraries
    27  Capstone: from tarball to installed
    Plus their inline labs: "the same problem in six GNU languages" (the
@@ -15,12 +15,12 @@
 (function () {
   "use strict";
 
-  const C = window.COURSES && window.COURSES.gnu;
+  const C = window.COURSES && window.COURSES["gnu-system"];
   if (!C) return;
 
   /* ---------------------------------------------------------------- 26 */
   const stage26 = {
-    n: 26,
+    n: 14,
     title: "GNU languages & libraries",
     tag: "beyond C and the shell",
     time: "1 day",
@@ -119,7 +119,7 @@ idn2 münchen.de                     # libidn2: xn--mnchen-3ya.de
 printf 'store ana 555-0101\\nfetch ana\\n' | gdbmtool phones.db   # GDBM: a key-value file`,
     lang: "bash",
     walkthrough: [
-      "**`sudo dnf install ...`** installs a dozen GNU languages and library tools in one go. Watch the names: Fedora calls Guile 3 `guile30` (its command is `guile3.0`), GNAT, the Ada compiler, is `gcc-gnat`, and the GLPK solver is in `glpk-utils`. **MIT/GNU Scheme**, **GNU Smalltalk** (`gst`) and **GNU APL** (`apl`) are not in Fedora's repositories: build them from their GNU release tarballs, the way stage 27 builds GNU Hello. (Fedora does have a package called `gst`, but it is an unrelated hardware stress-testing tool, not GNU Smalltalk.)",
+      "**`sudo dnf install ...`** installs a dozen GNU languages and library tools in one go. Watch the names: Fedora calls Guile 3 `guile30` (its command is `guile3.0`), GNAT, the Ada compiler, is `gcc-gnat`, and the GLPK solver is in `glpk-utils`. **MIT/GNU Scheme**, **GNU Smalltalk** (`gst`) and **GNU APL** (`apl`) are not in Fedora's repositories: build them from their GNU release tarballs, the way stage 15 builds GNU Hello. (Fedora does have a package called `gst`, but it is an unrelated hardware stress-testing tool, not GNU Smalltalk.)",
       "**`cat > fact.awk <<'EOF'`** writes a two-line program into a file. The quoted `'EOF'` stops the shell from touching the `$` and `\\` signs inside.",
       "**`function fact(n) { ... }`** — gawk has user functions, recursion, associative arrays, `printf` and more. A `BEGIN` block runs before any input is read, so this program needs no input at all: gawk as a general-purpose language, not just a column cutter.",
       "**`gawk -f fact.awk`** runs the program from a file (`-f`). `tail -n 1` keeps the last line: `10! = 3628800`.",
@@ -135,7 +135,7 @@ printf 'store ana 555-0101\\nfetch ana\\n' | gdbmtool phones.db   # GDBM: a key-
       "**`gcc ... $(pkg-config --cflags --libs guile-3.0)`** — `pkg-config` prints the `-I` and `-l` flags the Guile library needs (from the `guile30-devel` package), so you don't have to know where it is installed. `./embed` prints `Hello, GNU!`.",
       "**`fact-gmp.c`** uses **GMP**, the GNU Multiple Precision Arithmetic Library: `mpz_t` is an integer of any size, `mpz_fac_ui` computes a factorial, and `gmp_printf`'s `%Zd` prints it. `-lgmp` links the library (headers from `gmp-devel`). 50! has 65 digits, far beyond what a C `long` can hold.",
       "**`ldd /usr/bin/gawk`** lists the shared libraries a program loads. On Fedora gawk loads `libgmp`, `libmpfr` (for `-M`) and `libreadline` (for its debugger's command line).",
-      "**`ldd \"$(gcc -print-prog-name=cc1)\"`** — `cc1` is GCC's compiler proper (stage 16). It needs GMP, **MPFR** (floating point with correct rounding) and **MPC** (complex numbers on top of MPFR) to calculate constant expressions at compile time exactly. You cannot build GCC without these three.",
+      "**`ldd \"$(gcc -print-prog-name=cc1)\"`** — `cc1` is GCC's compiler proper (stage 4). It needs GMP, **MPFR** (floating point with correct rounding) and **MPC** (complex numbers on top of MPFR) to calculate constant expressions at compile time exactly. You cannot build GCC without these three.",
       "**`gsl-randist 1 5 gaussian 1.0`** — the **GNU Scientific Library** (GSL) is over a thousand C functions for numerical work: random numbers, statistics, linear algebra, integration, special functions. The package ships two small demo tools; this one prints five random numbers (seed 1) from a normal distribution with standard deviation 1.0.",
       "**`idn2 münchen.de`** — **libidn2** converts internationalized domain names to the ASCII form the Domain Name System (DNS) can look up: `xn--mnchen-3ya.de`. `wget`, GnuTLS and GDB load it. (It needs a UTF-8 locale, the default on Fedora.)",
       "**`gdbmtool phones.db`** — **GDBM**, the GNU database manager, stores keys and values in one file. `store` adds a pair and `fetch` prints `555-0101`. man-db keeps its index of manual pages in GDBM files.",
@@ -168,7 +168,7 @@ printf 'store ana 555-0101\\nfetch ana\\n' | gdbmtool phones.db   # GDBM: a key-
 
   /* ---------------------------------------------------------------- 27 */
   const stage27 = {
-    n: 27,
+    n: 15,
     title: "Capstone: from tarball to installed",
     tag: "capstone",
     time: "2–3 hrs",
@@ -246,7 +246,7 @@ man -l ~/hello.1`,
       "**`wget .../hello-2.12.3.tar.gz`** downloads the release. Every GNU package lives at `https://ftp.gnu.org/gnu/NAME/` (or a nearby mirror through `https://ftpmirror.gnu.org/NAME/`). Open the folder in a browser to see every version ever released.",
       "**`wget ....tar.gz.sig`** downloads the *detached signature*: a small file made by the maintainer's private key over the exact bytes of the tarball.",
       "**`wget .../gnu-keyring.gpg`** downloads the public keys of all GNU maintainers. Fetch it from the GNU server over HTTPS, not from a mirror.",
-      "**`gpg --import gnu-keyring.gpg`** adds those public keys to your keyring (stage 22). It reports how many keys were imported.",
+      "**`gpg --import gnu-keyring.gpg`** adds those public keys to your keyring (stage 10). It reports how many keys were imported.",
       "**`gpg --verify SIG FILE`** checks the signature against the tarball. `Good signature from \"...\"` and exit status 0 mean the file is exactly what that maintainer signed. The warning that the key \"is not certified with a trusted signature\" only means you have not personally marked that key as trusted; it does not mean the check failed. `BAD signature` means stop: do not build it.",
       "**`tar -tzf ... | head -n 3`** lists the archive without extracting (`-t`). A well-made tarball puts everything inside one folder, `hello-2.12.3/`, so unpacking can't scatter files into your home directory.",
       "**`tar -xzf`** extracts (`-x`) a gzip-compressed (`-z`) file (`-f`). `cd hello-2.12.3` and look around: `README`, `INSTALL`, `NEWS`, the `configure` script and the `src/` folder.",
@@ -258,7 +258,7 @@ man -l ~/hello.1`,
       "**`cd ~/.local/stow && stow hello-2.12.3`** — **GNU Stow** makes symbolic links in the parent folder, `~/.local`, pointing into the package folder. If `~/.local/bin` did not exist yet, Stow links the whole folder (`~/.local/bin -> stow/hello-2.12.3/bin`); as soon as a second package needs it, Stow turns it into a real folder of links. `stow -D hello-2.12.3` removes every link again: a clean uninstall.",
       "**`hello`** — Fedora's default `~/.bashrc` adds `~/.local/bin` to `PATH`, so the command is found. If yours does not, add `export PATH=\"$HOME/.local/bin:$PATH\"` to `~/.bashrc`. **`type hello`** shows which file runs.",
       "**`cp src/hello.c src/hello.c.orig`** keeps a pristine copy to compare against. The greeting is on line 148 of `src/hello.c`: `greeting_msg = _(\"Hello, world!\");` (`_()` marks the text for translation with gettext).",
-      "**`sed -i 's/Hello, world!/Hello, GNU!/' src/hello.c`** makes the change in place (stage 8).",
+      "**`sed -i 's/Hello, world!/Hello, GNU!/' src/hello.c`** makes the change in place (GNU text tools, stage 8).",
       "**`diff -u src/hello.c.orig src/hello.c > ~/greeting.patch`** saves the change in unified format: a `---`/`+++` header with both file names, then a hunk `@@ -145,7 +145,7 @@` with three lines of context around one `-` line and one `+` line. `diff` exits with status 1 because the files differ; that is not an error.",
       "**`mv src/hello.c.orig src/hello.c`** puts the original back, so you can watch `patch` redo the change. That is exactly what someone else does with a patch you send them.",
       "**`patch -p0 --dry-run < ~/greeting.patch`** checks that the patch applies cleanly without changing anything: `checking file src/hello.c`. `-p0` uses the file names in the patch as they are (strip zero leading folders); patches made between two whole source trees usually need `-p1`.",
@@ -298,7 +298,7 @@ man -l ~/hello.1`,
      Labs
      ==================================================================== */
   const LABS = (window.COURSE_MINILABS = window.COURSE_MINILABS || {});
-  const L = (LABS.gnu = LABS.gnu || []);
+  const L = (LABS["gnu-system"] = LABS["gnu-system"] || []);
 
   const H = "/home/learner";
   const esc = (s) =>
@@ -358,7 +358,7 @@ man -l ~/hello.1`,
   const cwdOf = (sh) => { try { return sh.fs.cwd || sh.cwd || H; } catch (e) { return H; } };
 
   /* ====================================================================
-     Stage 26 lab 1: the same problem in six GNU languages
+     Stage 14 lab 1: the same problem in six GNU languages
      ==================================================================== */
   const FACT_AWK =
     "function fact(n) { return n < 2 ? 1 : n * fact(n - 1) }\n" +
@@ -470,7 +470,7 @@ man -l ~/hello.1`,
   }
 
   L.push({
-    at: 26,
+    at: 14,
     title: "One problem, six GNU languages",
     blurb:
       "Factorials from 1 to 10, written in gawk, Guile, Gforth, GNU Prolog, GnuCOBOL and GNU Octave. " +
@@ -609,7 +609,7 @@ man -l ~/hello.1`,
   });
 
   /* ====================================================================
-     Stage 26 lab 2: GNU libraries inside everyday programs (ldd, Fedora 45)
+     Stage 14 lab 2: GNU libraries inside everyday programs (ldd, Fedora 45)
      ==================================================================== */
   const LIBS = [
     { id: "gmp", name: "GMP", so: "libgmp",
@@ -647,7 +647,7 @@ man -l ~/hello.1`,
   ];
 
   L.push({
-    at: 26,
+    at: 14,
     title: "GNU libraries inside everyday programs",
     blurb:
       "Pick a library to see which programs load it, or pick a program to see its GNU libraries. " +
@@ -730,7 +730,7 @@ man -l ~/hello.1`,
   });
 
   /* ====================================================================
-     Stage 26 lab 3: GNU terminal practice
+     Stage 14 lab 3: GNU terminal practice
      ==================================================================== */
   const LANGS_CSV =
     "language,paradigm,run_with,fedora_package\n" +
@@ -766,7 +766,7 @@ man -l ~/hello.1`,
   const sameSet = (a, b) => a.length === b.length && a.slice().sort().join("\n") === b.slice().sort().join("\n");
 
   L.push({
-    at: 26,
+    at: 14,
     title: "Try it in the GNU terminal: gawk as a language",
     blurb:
       "The sandbox has gawk, `bc` and `dc` but not the other languages, so this lab makes gawk do the " +
@@ -863,7 +863,7 @@ man -l ~/hello.1`,
   });
 
   /* ====================================================================
-     Stage 27 lab 1: warm-up in the GNU terminal (release, verify, patch, stow)
+     Stage 15 lab 1: warm-up in the GNU terminal (release, verify, patch, stow)
      ==================================================================== */
   const GREET = '#!/bin/sh\n# greet: print a friendly greeting\necho "Hello, world!"\n';
   const linkTarget = (sh, p) => { try { return sh.fs.realpath(p); } catch (e) { return ""; } };
@@ -873,7 +873,7 @@ man -l ~/hello.1`,
   };
 
   L.push({
-    at: 27,
+    at: 15,
     title: "Try it in the GNU terminal: a release in miniature",
     blurb:
       "A warm-up for the capstone with a tiny package, `~/greet-1.0`, a one-line shell script. Be the " +
@@ -963,7 +963,7 @@ man -l ~/hello.1`,
   });
 
   /* ====================================================================
-     Stage 27 lab 2: the capstone quest chain
+     Stage 15 lab 2: the capstone quest chain
      ==================================================================== */
   const RE_TGZ = /^hello-\d+(\.\d+)*\.tar\.gz$/;
   const RE_SIG = /^hello-\d+(\.\d+)*\.tar\.gz\.sig$/;
@@ -1039,7 +1039,7 @@ man -l ~/hello.1`,
   const absFrom = (sh, p) => (p[0] === "/" ? p : p[0] === "~" ? H + p.slice(1) : cwdOf(sh) + "/" + p);
 
   L.push({
-    at: 27,
+    at: 15,
     title: "Capstone: GNU Hello, from tarball to installed",
     blurb:
       "The whole stage in the GNU terminal, one quest at a time: download, verify, unpack, configure, " +

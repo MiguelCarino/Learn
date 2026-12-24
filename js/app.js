@@ -46,6 +46,7 @@
     branch: '<line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path>',
     atom: '<circle cx="12" cy="12" r="1.6"></circle><ellipse cx="12" cy="12" rx="10" ry="4.2"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"></ellipse>',
     speech: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="13" y2="12"></line>',
+    layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline>',
     topology: '<circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>',
   };
   const svg = (name) =>
@@ -75,6 +76,16 @@
       return new Set(Array.isArray(arr) ? arr : []);
     }
     catch { return new Set(); }
+  };
+  /* GNU was one course of 28 stages until December 2026. Its stages 12-27
+     are now stages 0-15 of GNU system: move ticks saved under the old numbers. */
+  const splitGnu = (prog) => {
+    const old = (prog.gnu || []).map(Number);
+    const hi = old.filter((n) => n >= 12).map((n) => n - 12);
+    if (!hi.length) return false;
+    prog.gnu = old.filter((n) => n < 12);
+    prog["gnu-system"] = [...new Set([...(prog["gnu-system"] || []).map(Number), ...hi])].sort((a, b) => a - b);
+    return true;
   };
   const saveDone = (id, set) => {
     memory[id] = [...set];
@@ -255,27 +266,33 @@
   const stageNums = (c) => isLoaded(c)
     ? c.stages.map((s) => s.n)
     : Array.from({ length: stageTotal(c) }, (_, i) => i);
+  // files several courses share (the GNU terminal) load once: url -> promise
+  const lazyFiles = {};
   function loadLazy(c) {
     if (isLoaded(c)) return Promise.resolve();
     if (c.lazy.loading) return c.lazy.loading;
-    const add = (el) => new Promise((ok, fail) => {
-      el.onload = ok;
-      el.onerror = () => fail(new Error("could not load " + (el.src || el.href)));
-      document.head.appendChild(el);
-    });
-    const css = (c.lazy.css || []).map((href) => {
+    const add = (url, make) => {
+      if (lazyFiles[url]) return lazyFiles[url];
+      const el = make();
+      return (lazyFiles[url] = new Promise((ok, fail) => {
+        el.onload = ok;
+        el.onerror = () => { delete lazyFiles[url]; fail(new Error("could not load " + url)); };
+        document.head.appendChild(el);
+      }));
+    };
+    const css = (c.lazy.css || []).map((href) => add(href, () => {
       const l = document.createElement("link");
       l.rel = "stylesheet"; l.href = href;
-      return add(l);
-    });
+      return l;
+    }));
     // async = false: every script downloads at once but they run in list order
-    const js = (c.lazy.js || []).map((src) => {
+    const js = (c.lazy.js || []).map((src) => add(src, () => {
       const sc = document.createElement("script");
       sc.src = src; sc.async = false;
-      return add(sc);
-    });
+      return sc;
+    }));
     c.lazy.loading = Promise.all([...css, ...js])
-      .then(() => { c.lazy.loaded = true; })
+      .then(() => { c.stages.sort((a, b) => a.n - b.n); c.lazy.loaded = true; })
       .catch((err) => { c.lazy.loading = null; throw err; });
     return c.lazy.loading;
   }
@@ -756,6 +773,9 @@
 
   function route(id, params) {
     const anchor = params.path;                            // "stage-3" in #bash/stage-3
+    // old links into the single GNU course: #gnu/stage-14 is now #gnu-system/stage-2
+    const old = id === "gnu" && /^stage-(\d+)$/.exec(anchor || "");
+    if (old && +old[1] >= 12) return location.replace(`#gnu-system/stage-${+old[1] - 12}`);
     if (!id || !window.COURSES[id]) return showOverview();
     if (id !== active) selectCourse(id, anchor);
     else if (anchor) { const t = $("#" + anchor); if (t) t.scrollIntoView({ block: "start" }); }
@@ -818,6 +838,7 @@
     catch { return showAlert("err", tt("That file is not a progress export.")); }
     const prog = data && typeof data.progress === "object" && data.progress;
     if (!prog) return showAlert("err", tt("That file is not a progress export."));
+    splitGnu(prog);
     let modules = 0;
     courseList().forEach((c) => {
       const list = prog[c.id];
@@ -848,6 +869,10 @@
       $("#sliceMenu").hidden = true;
       showAlert("warn", tt("No modules loaded. Reload the page; if it keeps happening, a script was blocked."), true);
       return;
+    }
+    { // move GNU ticks saved under the old single-course numbers
+      const prog = { gnu: [...doneFor("gnu")], "gnu-system": [...doneFor("gnu-system")] };
+      if (splitGnu(prog)) { saveDone("gnu", new Set(prog.gnu)); saveDone("gnu-system", new Set(prog["gnu-system"])); }
     }
     buildSlices();
     wireReset();
