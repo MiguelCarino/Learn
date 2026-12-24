@@ -5,7 +5,7 @@
 ![Carino Learn](screenshot.webp)
 
 Practical, **beginner-friendly** roadmaps for the low-level Linux stack, the web, hospital
-IT, security, the frontier and survival languages. Fifteen hands-on courses, one site. Every stage opens with why it
+IT, security and the frontier. Fourteen hands-on courses, one site. Every stage opens with why it
 matters, ships a runnable snippet with a **line-by-line walkthrough**, and gives you small
 **drills** plus a real exercise. Every course also carries **interactive labs**: a headline
 visualizer at the top plus smaller widgets embedded right after the stages that teach them
@@ -33,10 +33,9 @@ bar once you're inside one. Progress is saved per-course in your browser.
 | 12 | **Quantum Computing** (qubits, gates & the RSA countdown) | Real amplitude math, no hand-waving: qubits, interference as the engine, entanglement, gates & circuits, Deutsch-Jozsa, Grover (with honest overshoot), Shor & what it means for RSA, 2026 hardware reality, and the post-quantum bridge. Qiskit snippets throughout. Labs: a working single-qubit simulator, Bell-pair correlator, geometric Grover, RSA-countdown calculator. 13 stages. |
 | 13 | **DICOM & HL7** (healthcare interoperability) | How hospital systems talk: the HIS/RIS/PACS/EMR map, the patient journey message-by-message, identifiers (MRN · accession · UIDs), the RIS order lifecycle, HL7 v2 anatomy, ADT/ORM/ORU, ACKs & MLLP, the DICOM data model (tags/VRs/part-10), the patient→study→series→instance hierarchy, DIMSE services (C-ECHO/STORE/FIND), retrieval (C-MOVE vs C-GET vs DICOMweb), Modality Worklist, N-services (film printers, MPPS, storage commitment), FHIR, and PHI de-identification. Labs: a clickable HL7 dissector, a RIS order stepper, a header anonymizer, a PACS association stepper, a C-MOVE/C-GET comparator, a film-printer job. 16 stages. |
 | 14 | **ISO 27001** (information security management) | Build, run and audit an ISMS: scope, leadership, objectives, risk assessment & treatment, the full Annex A control library (93 tickable controls), procedures, records and audit — with ready-to-copy document templates per stage. 12 stages. |
-| 15 | **Survival Languages** (24 · 48 · 72 hours) | A plan for someone who needs Spanish, Japanese, Russian or Portuguese in one, two or three days: what to learn first, what to skip and how to make it stick. About a hundred phrases, seven sentence frames, the numbers, survival signs and emergency lines, in three 24-hour tracks. Pick the language and the clock at the top; every stage, deck and cheat-sheet follows. Phrase decks with a hide-and-recall self-test and, where the device has a voice for the language, on-device playback. The one module whose content is translated: the guide reads in en, es, pt-BR, ja or ru, with notes on what the reader's own language already gives them. 10 stages. |
 
 Each course is split into **tracks** (foundations → applied → advanced; 3–4 for most courses, 8 for
-GNU) and ends with a capstone that ties the pieces together. **206 stages across 15 courses, 100 interactive labs.** The acronym-dense
+GNU) and ends with a capstone that ties the pieces together. **196 stages across 14 courses, 92 interactive labs.** The acronym-dense
 Networking and Web Browsers courses expand every acronym on first use and include an
 "acronyms & jargon" glossary reference card.
 
@@ -85,10 +84,6 @@ js/courses/
   crypto.js             #   in viz.js / labs.js are merge-safe)
   quantum.js
   iso27001.js (+ iso27001-data.js)
-  survival.js           # Survival Languages: built from getters, it changes with the
-                        #   language learned and the reader's language
-  survival-data.js      #   the phrase table (es, ja, ru, pt + English), decks, scenes
-  survival-<locale>.js  #   the guide text, one pack per reader language (en is the source)
 js/gnu/                 # the GNU course's in-browser terminal and atlas:
   sh.js                 #   the shell engine and in-memory file system (window.GNUSH)
   cmd-*.js              #   the commands it runs (coreutils, grep, sed, gawk, toolchain...)

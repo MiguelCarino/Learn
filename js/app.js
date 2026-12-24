@@ -813,13 +813,6 @@
       if (active && window.COURSES[active] && isLoaded(window.COURSES[active])) renderCourse(window.COURSES[active]);
       else refreshProgress();
     });
-    // a module whose content depends on a choice made inside it (the language
-    // being learned) asks for a redraw; its ticks may have changed with it
-    window.addEventListener("learn:rerender", () => {
-      if (!active || !window.COURSES[active] || !isLoaded(window.COURSES[active])) return;
-      done = doneFor(active);
-      renderCourse(window.COURSES[active]);
-    });
     CarinoUI.slices({ menu: $("#sliceMenu"), onRoute: route });
   });
 })();
