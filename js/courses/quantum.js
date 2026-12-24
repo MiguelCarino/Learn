@@ -1451,7 +1451,7 @@ print("grover:", sim.run(transpile(g, sim), shots=1000).result().get_counts())
           $('[data-r="tot"]', host).textContent = tot ? `${tot} pairs` : "—";
           $('[data-r="counts"]', host).innerHTML = KEYS.map((k) => {
             const zero = counts[k] === 0 && tot > 0 && (k === "01" || k === "10") && mode === "q";
-            return `<div class="lnx-out"><span>${k}</span><code${zero ? ' style="color:#22c55e"' : ""}>${counts[k]}${zero ? " ← impossible" : ""}</code></div>`;
+            return `<div class="lnx-out"><span>${k}</span><code${zero ? ' style="color:var(--ok)"' : ""}>${counts[k]}${zero ? " ← impossible" : ""}</code></div>`;
           }).join("");
           $('[data-r="logn"]', host).textContent = log.length ? `last ${Math.min(log.length, 24)}` : "—";
           $('[data-r="log"]', host).innerHTML = log.slice(-24).map((k) =>

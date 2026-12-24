@@ -117,7 +117,7 @@
 /* byte colours: gold, blue, green from the tokens */
 .g12-b0 { color: var(--accent, #d4a843); background: var(--accent-faint, rgba(212,168,67,.1)); }
 .g12-b1 { color: var(--info, #60a5fa); background: color-mix(in srgb, var(--info, #60a5fa) 14%, transparent); }
-.g12-b2 { color: var(--ok, #22c55e); background: color-mix(in srgb, var(--ok, #22c55e) 14%, transparent); }
+.g12-b2 { color: var(--ok, #6cf489); background: color-mix(in srgb, var(--ok, #6cf489) 14%, transparent); }
 .g12-fill { color: var(--text-muted, #8a8172); background: transparent; outline: 1px dashed var(--border, #3a3226); outline-offset: -1px; }
 .g12-pad { color: var(--text-muted, #8a8172); background: transparent; }
 .g12-bh.g12-pad { border: 1px dashed var(--border, #3a3226); }
@@ -159,7 +159,7 @@
 .g12-hash-h code { color: var(--accent, #d4a843); font-weight: 600; }
 .g12-hn { color: var(--text-muted, #8a8172); font-size: var(--fs-label, 12px); flex: 1 1 200px; }
 .g12-hd { font-family: var(--mono, monospace); font-size: var(--fs-label, 12px); color: var(--err, #ef4444); }
-.g12-hd.same { color: var(--ok, #22c55e); }
+.g12-hd.same { color: var(--ok, #6cf489); }
 .g12-hv { display: flex; gap: 8px; align-items: flex-start; min-width: 0; }
 .g12-hv code {
   font-size: var(--fs-btn, 13px); color: var(--text-sec, #c8c0b0);

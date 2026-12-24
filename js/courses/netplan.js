@@ -1884,7 +1884,7 @@ sudo netplan try --timeout 60      # auto-reverts unless you confirm with ENTER`
             "default route via " + esc(st.live.gw) + "\n" +
             "DNS              " + esc(st.live.dns) + "\n" +
             (st.live.ssh
-              ? '<span style="color:var(--ok,#22c55e)">ssh session: connected</span>'
+              ? '<span style="color:var(--ok,#6cf489)">ssh session: connected</span>'
               : '<span style="color:var(--live,#ef4444)">ssh session: FROZEN - no route back to you</span>');
           $('[data-a="try"]', host).disabled = !st.edit || trying;
           $('[data-a="confirm"]', host).disabled = !(trying && st.live.ssh);
